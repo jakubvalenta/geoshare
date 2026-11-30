@@ -24,8 +24,8 @@ android {
         minSdk = 25
         // noinspection EditedTargetSdkVersion
         targetSdk = 37
-        versionCode = 57
-        versionName = "6.13.1"
+        versionCode = 58
+        versionName = "6.13.2"
 
         androidResources {
             @Suppress("UnstableApiUsage")
