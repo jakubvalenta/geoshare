@@ -221,7 +221,7 @@
         <item quantity="other">%2$d uygulamadan %1$d görünür</item>
     </plurals>
     <string name="intro_how_to_share_google_maps_screenshot_place">Bırakılan işaretçi</string>
-    <string name="about_text"><![CDATA[<p>%1$s, ücretsiz ve açık kaynaklı bir uygulamadır <a href=\"https://www.gnu.org/licenses/gpl-3.0.txt\">GPL 3.0</a> veya daha sonraki lisans altında dağıtılmaktadır.</p><br><p>Kodu <a href=\"https://github.com/jakubvalenta/geoshare\">GitHub</a>’ta bulabilirsiniz, ayrıca <a href=\"https://github.com/jakubvalenta/geoshare/issues\">sorun bildirebilirsiniz</a>.</p><br><p>Görüşleriniz bizim için değerlidir. Bana <a href=\"mailto:%2$s\">%2$s</a>’ten ulaşabilirsiniz.</p>]]></string>
+    <string name="about_text"><![CDATA[<p>%1$s, ücretsiz ve açık kaynaklı <a href=\"https://www.gnu.org/licenses/gpl-3.0.txt\">GPL 3.0</a> veya daha sonraki lisans altında dağıtılan bir uygulamadır.</p><br><p>Kodu <a href=\"https://github.com/jakubvalenta/geoshare\">GitHub</a>’ta bulabilirsiniz, ayrıca <a href=\"https://github.com/jakubvalenta/geoshare/issues\">sorun bildirebilirsiniz</a>.</p><br><p>Görüşleriniz bizim için değerlidir. Bana <a href=\"mailto:%2$s\">%2$s</a>’ten ulaşabilirsiniz.</p>]]></string>
     <string name="conversion_succeeded_check_experimental">Bu harita bağlantısına yönelik destek deneysel olduğu için konum bilgisi doğru olmayabilir.</string>
     <string name="licenses">Lisanslar</string>
     <string name="conversion_succeeded_check_map_center">Konum, bir işaretçi değil harita merkezi olabilir.</string>
@@ -316,7 +316,7 @@
     <string name="help_share_source_action">%1$s’da deneyin</string>
     <string name="help_share_source_text">Birçok harita uygulamasında, bir konumu %2$s’da açmak için paylaş düğmesini %1$s kullanabilirsiniz.</string>
     <string name="conversion_processing">%1$s bağlantısının türü işleniyor</string>
-    <string name="help_welcome_action">veya bu örneği kopyalayın:</string>
+    <string name="help_welcome_action">Veya bu örneği kopyalayın:</string>
     <string name="help_welcome_text">Harita bağlantınız hazır mı? Bağlantıyı forma girin ve %1$s’e basın.</string>
     <string name="user_preferences_finish_title">Kapanış</string>
     <string name="user_preferences_finish_after_action_succeeded_and_opened_app">Bağlantıyı paylaştıktan ve harita uygulamasını açtıktan sonra uygulamayı kapatın</string>
@@ -330,4 +330,5 @@
     <string name="help_open_by_default_title">Harita bağlantılarını her zaman %1$s’de aç</string>
     <string name="main_source_open">Orijinal bağlantıyı aç</string>
     <string name="conversion_automation_copy_name_succeeded">Otomatik olarak kopyalanan isim</string>
+    <string name="input_waze_warning_route_expired">Rota süresi doldu.</string>
 </resources>
