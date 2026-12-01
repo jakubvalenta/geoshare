@@ -110,7 +110,8 @@ class GoogleMapsHtmlInputImpl @Inject constructor(
                         next = MatchedInput(googleMapsUriInput.get(), redirectUri.toString())
                     } else {
                         // Go to web parsing
-                        next = MatchedInput(googleMapsWebViewInput.get(), match)
+                        val httpsMatch = match.replace("""^http://""".toRegex(), "https://")
+                        next = MatchedInput(googleMapsWebViewInput.get(), httpsMatch)
                     }
                 }
 

@@ -121,6 +121,22 @@ window.APP_INITIALIZATION_STATE=[[[2476371.7645101217, 4.9274546, 52.6901019],[0
     }
 
     @Test
+    fun parse_directionsAddressWithHttpProtocol_goesToWebViewInputAndChangesProtocolToHttps() = runTest {
+        assertEquals(
+            ParseResult.Success(
+                next = MatchedInput(
+                    googleMapsWebViewInput,
+                    "https://maps.google.com/maps?daddr=284%20Paine%27s%20Creek%20Rd,%20Brewster,%20MA%2002631,%20USA",
+                )
+            ),
+            input.parse(
+                "http://maps.google.com/maps?daddr=284%20Paine%27s%20Creek%20Rd,%20Brewster,%20MA%2002631,%20USA",
+                FakeFetchTools("spam")
+            )
+        )
+    }
+
+    @Test
     fun parse_placeList() = runTest {
         assertEquals(
             ParseResult.Success(
