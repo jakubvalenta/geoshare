@@ -354,7 +354,10 @@ class GoogleMapsAddressApiInputBehaviorTest(private val testServerParams: TestSe
             } else {
                 WGS84Point(name = "284 Paine's Creek Rd, Brewster, MA 02631, USA", source = Source.URI)
             },
-            "http://maps.google.com/maps?daddr=284%20Paine%27s%20Creek%20Rd,%20Brewster,%20MA%2002631,%20USA"
+            "http://maps.google.com/maps?daddr=284%20Paine%27s%20Creek%20Rd,%20Brewster,%20MA%2002631,%20USA",
+            fallbackNames = setOf(
+                @Suppress("GrazieInspectionRunner", "SpellCheckingInspection") "284 Paine's Creek Rd, Brewster, MA 02631, États-Unis",
+            )
         )
 
         // Directions with geocode parameter, which can get stuck at intermediate URI with zero coordinates during web parsing
