@@ -1,0 +1,1 @@
+- Fixed Google Maps directions links with HTTP protocol.
