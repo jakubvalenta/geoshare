@@ -609,7 +609,7 @@ class MainViewModel @Inject constructor(
     }
 
     private companion object {
-        private const val TAG = "MainViewModel"
+        const val TAG = "MainViewModel"
     }
 }
 

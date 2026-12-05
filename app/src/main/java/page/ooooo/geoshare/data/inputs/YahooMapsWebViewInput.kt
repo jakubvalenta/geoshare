@@ -100,6 +100,6 @@ class YahooMapsWebViewInput @Inject constructor(
     override fun toString() = TAG
 
     private companion object {
-        private const val TAG = "YahooMapsWebViewInput"
+        const val TAG = "YahooMapsWebViewInput"
     }
 }

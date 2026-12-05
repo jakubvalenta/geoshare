@@ -135,6 +135,6 @@ class OpenStreetMapUriInput @Inject constructor(
     override fun toString() = "OpenStreetMapUriInput"
 
     private companion object {
-        private const val HASH = """[A-Za-z0-9_~]+-+"""
+        const val HASH = """[A-Za-z0-9_~]+-+"""
     }
 }

@@ -154,7 +154,7 @@ class WazeUriInput @Inject constructor(
     override fun toString() = "WazeUriInput"
 
     private companion object {
-        private const val HASH =
+        const val HASH =
             @Suppress("GrazieInspectionRunner", "SpellCheckingInspection") """[0-9bcdefghjkmnpqrstuvwxyz]+"""
     }
 }

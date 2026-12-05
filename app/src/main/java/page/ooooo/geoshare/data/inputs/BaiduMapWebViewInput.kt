@@ -113,6 +113,6 @@ class BaiduMapWebViewInput @Inject constructor(
     override fun toString() = TAG
 
     private companion object {
-        private const val TAG = "BaiduMapWebViewInput"
+        const val TAG = "BaiduMapWebViewInput"
     }
 }

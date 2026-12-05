@@ -107,6 +107,6 @@ class GoogleMapsPlaceListInputImpl @Inject constructor(
     override fun toString() = TAG
 
     private companion object {
-        private const val TAG = "GoogleMapsPlaceListInput"
+        const val TAG = "GoogleMapsPlaceListInput"
     }
 }

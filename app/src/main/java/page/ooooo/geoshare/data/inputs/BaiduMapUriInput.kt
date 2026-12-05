@@ -124,9 +124,9 @@ class BaiduMapUriInput @Inject constructor(
     override fun toString() = "BaiduMapUriInput"
 
     private companion object {
-        private const val X = """(\d+(?:\.\d+)?)"""
-        private const val Y = """(\d+(?:\.\d+)?)"""
-        private const val CENTER = """@$X,$Y,${Z}z.*"""
-        private const val WAYPOINT = """1\$\$\$\$$X,$Y\$\$([^$]+)"""
+        const val X = """(\d+(?:\.\d+)?)"""
+        const val Y = """(\d+(?:\.\d+)?)"""
+        const val CENTER = """@$X,$Y,${Z}z.*"""
+        const val WAYPOINT = """1\$\$\$\$$X,$Y\$\$([^$]+)"""
     }
 }

@@ -377,6 +377,6 @@ class BillingImpl(
         "BillingResult(responseCode=${responseCode},onPurchasesUpdatedSubResponseCode=${onPurchasesUpdatedSubResponseCode},debugMessage=${debugMessage})"
 
     private companion object {
-        private const val TAG = "Billing"
+        const val TAG = "Billing"
     }
 }

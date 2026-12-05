@@ -58,6 +58,6 @@ class ConversionActivity : ComponentActivity() {
     }
 
     private companion object {
-        private const val TAG = "ConversionActivity"
+        const val TAG = "ConversionActivity"
     }
 }

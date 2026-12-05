@@ -78,6 +78,6 @@ class HereWeGoUriInput @Inject constructor(
     override fun toString() = "HereWegoUriInput"
 
     private companion object {
-        private const val SIMPLIFIED_BASE64 = """[A-Za-z0-9+/]+=*"""
+        const val SIMPLIFIED_BASE64 = """[A-Za-z0-9+/]+=*"""
     }
 }

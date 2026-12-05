@@ -455,8 +455,8 @@ interface SetPreference : TextPreference<Set<String>?> {
             default
         }
 
-    companion object {
-        private const val TAG = "SetPreference"
+    private companion object {
+        const val TAG = "SetPreference"
     }
 }
 

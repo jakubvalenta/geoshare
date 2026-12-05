@@ -81,6 +81,6 @@ class GeoUriInput @Inject constructor(
     override fun toString() = "GeoUriInput"
 
     private companion object {
-        private const val NAME_REGEX = """\((.+)\)"""
+        const val NAME_REGEX = """\((.+)\)"""
     }
 }

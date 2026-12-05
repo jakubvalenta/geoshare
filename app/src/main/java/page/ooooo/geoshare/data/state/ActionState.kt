@@ -141,7 +141,7 @@ data class AutomationRequested(
     override fun toString() = "$TAG(points=$points)"
 
     private companion object {
-        private const val TAG = "AutomationRequested"
+        const val TAG = "AutomationRequested"
     }
 }
 

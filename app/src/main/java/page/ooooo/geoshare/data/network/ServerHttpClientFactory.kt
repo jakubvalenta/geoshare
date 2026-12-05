@@ -244,6 +244,6 @@ class ServerHttpClientFactory @Inject constructor(
     }
 
     private companion object {
-        private const val TAG = "ServerHttpClient"
+        const val TAG = "ServerHttpClient"
     }
 }
