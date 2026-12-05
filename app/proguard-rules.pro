@@ -19,3 +19,8 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
+
+# Fix reproducible build. The problems started after v6.12.2. See https://github.com/jakubvalenta/geoshare/issues/707
+-keep class kotlinx.coroutines.flow.FlowKt__LimitKt {
+    *** *emitAbort*(...);
+}
