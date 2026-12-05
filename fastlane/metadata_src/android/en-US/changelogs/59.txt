@@ -1,1 +1,3 @@
+- Added support for sending points to the MyBMW and MINI apps.
 - Fixed Google Maps directions links with HTTP protocol.
+- Fixed the remembering of app state after rotating screen.
