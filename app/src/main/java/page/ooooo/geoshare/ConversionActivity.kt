@@ -25,8 +25,8 @@ class ConversionActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        Log.i(TAG, "Creating activity with data \"${intent.data}\"")
-        mainViewModel.onCreateOrNewIntent(intent)
+        Log.i(TAG, "Creating activity with intent ${intent.action} ${intent.data}")
+        mainViewModel.consumeIntent(intent)
 
         enableEdgeToEdge()
         setContent {
@@ -53,11 +53,11 @@ class ConversionActivity : ComponentActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        Log.i(TAG, "New intent: ${intent.data}")
-        mainViewModel.onCreateOrNewIntent(intent)
+        Log.i(TAG, "New intent ${intent.action} ${intent.data}")
+        mainViewModel.consumeIntent(intent)
     }
 
     private companion object {
-        private const val TAG = "ConversionActivity"
+        const val TAG = "ConversionActivity"
     }
 }

@@ -599,13 +599,17 @@ class MainViewModel @Inject constructor(
 
     // Lifecycle
 
-    fun onCreateOrNewIntent(intent: Intent) {
-        setSource(intent.getUriString().orEmpty())
-        start(true)
+    fun consumeIntent(intent: Intent) {
+        val newSource = intent.getUriString()
+        intent.action = null // Consume
+        if (newSource != null) {
+            setSource(newSource)
+            start(true)
+        }
     }
 
     private companion object {
-        private const val TAG = "MainViewModel"
+        const val TAG = "MainViewModel"
     }
 }
 

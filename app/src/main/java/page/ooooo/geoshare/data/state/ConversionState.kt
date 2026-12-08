@@ -278,7 +278,7 @@ data class PermissionGrantedBasicInput(
         "$TAG(source=$source, matchedInput=$matchedInput, permission=$permission, results=$results, lastAttempt=$lastAttempt)"
 
     private companion object {
-        private const val TAG = "PermissionGrantedBasicInput"
+        const val TAG = "PermissionGrantedBasicInput"
     }
 }
 
@@ -368,7 +368,7 @@ data class PermissionGrantedWebViewInput(
         "$TAG(source=$source, matchedInput=$matchedInput, permission=$permission, results=$results)"
 
     private companion object {
-        private const val TAG = "PermissionGrantedWebViewInput"
+        const val TAG = "PermissionGrantedWebViewInput"
     }
 }
 
@@ -440,7 +440,7 @@ data class DataParsed(
         "$TAG(source=$source, matchedInput=$matchedInput, permission=$permission, results=$results)"
 
     private companion object {
-        private const val TAG = "DataParsed"
+        const val TAG = "DataParsed"
     }
 }
 

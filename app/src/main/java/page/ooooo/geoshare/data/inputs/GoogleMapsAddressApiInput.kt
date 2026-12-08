@@ -90,6 +90,6 @@ class GoogleMapsAddressApiInput @Inject constructor(
     override fun toString() = TAG
 
     private companion object {
-        private const val TAG = "GoogleMapsAddressApiInput"
+        const val TAG = "GoogleMapsAddressApiInput"
     }
 }

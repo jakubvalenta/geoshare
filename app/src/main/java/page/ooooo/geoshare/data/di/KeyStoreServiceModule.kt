@@ -43,8 +43,8 @@ class FakeKeyStoreTools : KeyStoreTools {
         }
     }
 
-    companion object {
-        private const val CERT_PEM = """
+    private companion object {
+        const val CERT_PEM = """
 -----BEGIN CERTIFICATE-----
 MIIBrzCCATagAwIBAgIUZPRFIKvljY6kBKRSwGF1Zr9eWnMwCgYIKoZIzj0EAwIw
 DzENMAsGA1UEAwwEdGVzdDAeFw0yNjA1MjgwOTA0MjFaFw0zNjA1MjUwOTA0MjFa

@@ -83,6 +83,6 @@ class MapyComUriInput @Inject constructor(
     override fun toString() = "MapsComUriInput"
 
     private companion object {
-        private const val COORDS = """(\d{1,2}(?:\.\d{1,16})?)[NS], (\d{1,3}(?:\.\d{1,16})?)[WE]"""
+        const val COORDS = """(\d{1,2}(?:\.\d{1,16})?)[NS], (\d{1,3}(?:\.\d{1,16})?)[WE]"""
     }
 }
