@@ -10,6 +10,7 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import page.ooooo.geoshare.data.database.AppDatabase
+import page.ooooo.geoshare.data.database.CacheDao
 import page.ooooo.geoshare.data.database.InitialLinks
 import page.ooooo.geoshare.data.database.InitialServersImpl
 import page.ooooo.geoshare.data.database.LinkDao
@@ -27,6 +28,11 @@ class DatabaseModule {
     @Provides
     fun provideServerDao(appDatabase: AppDatabase): ServerDao {
         return appDatabase.getServerDao()
+    }
+
+    @Provides
+    fun provideCacheDao(appDatabase: AppDatabase): CacheDao {
+        return appDatabase.getCacheDao()
     }
 
     @Provides
