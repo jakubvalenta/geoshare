@@ -53,6 +53,8 @@ import page.ooooo.geoshare.ui.components.UserPreferenceAutomationControls
 import page.ooooo.geoshare.ui.components.UserPreferenceAutomationDelayControls
 import page.ooooo.geoshare.ui.components.UserPreferenceAutomationDelayListItem
 import page.ooooo.geoshare.ui.components.UserPreferenceAutomationListItem
+import page.ooooo.geoshare.ui.components.UserPreferenceCacheControls
+import page.ooooo.geoshare.ui.components.UserPreferenceCacheListItem
 import page.ooooo.geoshare.ui.components.UserPreferenceConnectionPermissionControls
 import page.ooooo.geoshare.ui.components.UserPreferenceConnectionPermissionListItem
 import page.ooooo.geoshare.ui.components.UserPreferenceCoordinateFormatControls
@@ -76,6 +78,7 @@ enum class UserPreferenceGroupId {
     APPEARANCE_DYNAMIC_COLOR,
     AUTOMATION,
     AUTOMATION_DELAY,
+    CACHE,
     CONNECTION_PERMISSION,
     COORDINATE_FORMAT,
     DEVELOPER_OPTIONS,
@@ -280,15 +283,23 @@ private fun UserPreferenceListPane(
             ) {
                 UserPreferenceConnectionPermissionListItem(
                     index = 0,
-                    count = 2,
+                    count = 3,
                     selected = currentGroupId == UserPreferenceGroupId.CONNECTION_PERMISSION,
                     values = values,
                     modifier = Modifier.testTag("geoShareUserPreferencesGroup_${UserPreferenceGroupId.CONNECTION_PERMISSION}"),
                     onClick = { onNavigateToGroup(UserPreferenceGroupId.CONNECTION_PERMISSION) },
                 )
-                UserPreferenceServerListItem(
+                UserPreferenceCacheListItem(
                     index = 1,
-                    count = 2,
+                    count = 3,
+                    selected = currentGroupId == UserPreferenceGroupId.CACHE,
+                    values = values,
+                    modifier = Modifier.testTag("geoShareUserPreferencesGroup_${UserPreferenceGroupId.CACHE}"),
+                    onClick = { onNavigateToGroup(UserPreferenceGroupId.CACHE) },
+                )
+                UserPreferenceServerListItem(
+                    index = 2,
+                    count = 3,
                     selected = currentGroupId == UserPreferenceGroupId.SERVERS,
                     values = values,
                     modifier = Modifier.testTag("geoShareUserPreferencesGroup_${UserPreferenceGroupId.SERVERS}"),
@@ -482,6 +493,15 @@ private fun UserPreferenceDetailPane(
             billingAppNameResId = billingAppNameResId,
             billingFeatures = billingFeatures,
             billingStatus = billingStatus,
+            onBack = onBack,
+            onNavigateToBillingScreen = onNavigateToBillingScreen,
+            onValueChange = onValueChange,
+            values = values,
+            wide = wide,
+        )
+
+        UserPreferenceGroupId.CACHE -> UserPreferenceCacheControls(
+            billingAppNameResId = billingAppNameResId,
             onBack = onBack,
             onNavigateToBillingScreen = onNavigateToBillingScreen,
             onValueChange = onValueChange,
