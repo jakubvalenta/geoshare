@@ -10,6 +10,7 @@ import androidx.activity.viewModels
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dagger.hilt.android.AndroidEntryPoint
+import page.ooooo.geoshare.data.cache.CacheCleanupWorker
 import page.ooooo.geoshare.ui.BillingViewModel
 import page.ooooo.geoshare.ui.MainNavigation
 import page.ooooo.geoshare.ui.MainViewModel
@@ -24,6 +25,8 @@ class ConversionActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        CacheCleanupWorker.schedule(this)
 
         Log.i(TAG, "Creating activity with intent ${intent.action} ${intent.data}")
         mainViewModel.consumeIntent(intent)
