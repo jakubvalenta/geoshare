@@ -28,6 +28,10 @@
     <string name="user_preferences_connection_title">Spojení s mapovou službou</string>
     <string name="user_preferences_automation_title">Automatizace</string>
     <string name="user_preferences_connection_description">Pro podporu krátkých odkazů a odkazů, které neobsahují zeměpisné souřadnice v URL, se %1$s může spojit s danou mapovou službou (Google Mapy, Apple Mapy atd.).</string>
+    <string name="user_preferences_cache_option_1_hour">1 hodina</string>
+    <string name="user_preferences_cache_option_24_hours">24 hodin</string>
+    <string name="user_preferences_cache_option_off">Vypnuto</string>
+    <string name="user_preferences_cache_title">Mezipaměť</string>
     <string name="yes">Ano</string>
     <string name="user_preferences_connection_option_ask">Zeptat se před spojením</string>
     <string name="no">Ne</string>
