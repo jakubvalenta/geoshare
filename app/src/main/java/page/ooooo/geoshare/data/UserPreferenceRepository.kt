@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import page.ooooo.geoshare.data.preferences.AutomationDelayPreference
 import page.ooooo.geoshare.data.preferences.AutomationPreference
+import page.ooooo.geoshare.data.preferences.CacheExpirationPreference
 import page.ooooo.geoshare.data.preferences.CachedPurchasePreference
 import page.ooooo.geoshare.data.preferences.CachedServerTokenPreference
 import page.ooooo.geoshare.data.preferences.ChangelogShownForVersionCodePreference
@@ -49,6 +50,7 @@ class DefaultUserPreferenceRepository @Inject constructor(
             UserPreferenceValues(
                 automation = AutomationPreference.getValue(it),
                 automationDelay = AutomationDelayPreference.getValue(it),
+                cacheExpiration = CacheExpirationPreference.getValue(it),
                 cachedPurchase = CachedPurchasePreference.getValue(it),
                 cachedServerToken = CachedServerTokenPreference.getValue(it),
                 changelogShownForVersionCode = ChangelogShownForVersionCodePreference.getValue(it),
