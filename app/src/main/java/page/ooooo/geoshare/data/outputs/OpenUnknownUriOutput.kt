@@ -5,6 +5,9 @@ import androidx.compose.runtime.Composable
 import page.ooooo.geoshare.data.android.AppDetails
 import page.ooooo.geoshare.data.android.UriActivity
 
+/**
+ * Opens a source string as a URI in [activity].
+ */
 class OpenUnknownUriOutput(
     override val activity: UriActivity,
 ) : StringOutput, Output.HasActivity<UriActivity> {

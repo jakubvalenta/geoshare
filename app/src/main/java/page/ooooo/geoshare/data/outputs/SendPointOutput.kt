@@ -8,9 +8,9 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import page.ooooo.geoshare.R
 import page.ooooo.geoshare.data.android.AppDetails
-import page.ooooo.geoshare.data.android.PackageNames
 import page.ooooo.geoshare.data.android.TextActivity
 import page.ooooo.geoshare.data.formatters.GoogleMapsUriFormatter
+import page.ooooo.geoshare.data.formatters.packageNameToGoogleMapsUriFlavor
 import page.ooooo.geoshare.data.geo.CoordinateConverter
 import page.ooooo.geoshare.data.geo.Point
 import page.ooooo.geoshare.data.geo.Srs
@@ -36,7 +36,7 @@ class SendPointOutput @Inject constructor(
     fun getUriString(value: Point): String? =
         GoogleMapsUriFormatter.formatDisplayUriString(
             coordinateConverter.toSrs(value, Srs.GCJ02_MAINLAND_CHINA),
-            PackageNames.getGoogleMapsUriFlavor(activity.packageName),
+            activity.packageName.packageNameToGoogleMapsUriFlavor(),
             uriQuote,
         )
 

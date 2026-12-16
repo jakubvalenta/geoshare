@@ -12,7 +12,7 @@ import page.ooooo.geoshare.data.uri.UriQuote
 import javax.inject.Inject
 
 /**
- * This output creates a 'magicearth:' navigation URI and opens it in [activity].
+ * Creates a 'magicearth:' navigation URI and opens it in [activity].
  *
  * We need this output, because Magic Earth doesn't properly support google.navigation: URIs.
  */

@@ -2,6 +2,7 @@ package page.ooooo.geoshare.data.preferences
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import page.ooooo.geoshare.data.android.MimeType
 import page.ooooo.geoshare.data.database.InitialLinks
 import page.ooooo.geoshare.data.database.UUIDSerializer
 import java.util.UUID
@@ -104,6 +105,11 @@ data class OpenDisplayCartesIGNUrlAutomation(override val packageName: String?) 
 @Serializable
 @SerialName("OPEN_DISPLAY_MAGIC_EARTH_URI")
 data class OpenDisplayMagicEarthUriAutomation(override val packageName: String?) : ActivityAutomation
+
+@Serializable
+@SerialName("OPEN_EXPLICIT_INTENT")
+data class OpenExplicitIntentAutomation(override val packageName: String?, val action: String, val mimeType: MimeType) :
+    ActivityAutomation
 
 @Serializable
 @SerialName("OPEN_APP_GOOGLE_MAPS_NAVIGATE_TO")

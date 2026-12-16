@@ -39,6 +39,10 @@
             <action android:name="android.intent.action.SENDTO" />
             <data android:scheme="mailto" />
         </intent>
+        <intent>
+            <action android:name="com.navngo.igo.javaclient.NAVIGATE_TO" />
+            <data android:mimeType="vnd.navngo.igo.item/address" />
+        </intent>
     </queries>
 
     <uses-permission android:name="android.permission.INTERNET" />

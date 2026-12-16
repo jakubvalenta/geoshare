@@ -5,17 +5,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import page.ooooo.geoshare.R
 import page.ooooo.geoshare.data.android.AppDetails
-import page.ooooo.geoshare.data.android.PackageNames
 import page.ooooo.geoshare.data.android.UriActivity
 import page.ooooo.geoshare.data.formatters.GoogleMapsUriFormatter
 import page.ooooo.geoshare.data.geo.CoordinateConverter
 import page.ooooo.geoshare.data.geo.Point
+import page.ooooo.geoshare.data.geo.packageNameToSrs
 import page.ooooo.geoshare.data.uri.UriQuote
 import javax.inject.Inject
 
 /**
- * This output creates a 'google.streetview:' URI, which some apps support to launch street view, and opens it in
- * [activity].
+ * Creates a 'google.streetview:' URI, which some apps support to launch street view, and opens it in [activity].
  */
 class OpenStreetViewGoogleUriOutput @Inject constructor(
     override val activity: UriActivity,
@@ -26,7 +25,7 @@ class OpenStreetViewGoogleUriOutput @Inject constructor(
 
     override fun getUriString(value: Point) =
         GoogleMapsUriFormatter.formatStreetViewUriString(
-            coordinateConverter.toSrs(value, PackageNames.getSrs(activity.packageName)),
+            coordinateConverter.toSrs(value, activity.packageName.packageNameToSrs()),
             uriQuote,
         )
 

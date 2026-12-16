@@ -12,7 +12,7 @@ import page.ooooo.geoshare.data.uri.UriQuote
 import javax.inject.Inject
 
 /**
- * This output creates a Cartes IGN URL and opens it in [activity].
+ * Creates a Cartes IGN URL and opens it in [activity].
  *
  * We need this output, because Cartes IGN doesn't properly support geo: URIs.
  */

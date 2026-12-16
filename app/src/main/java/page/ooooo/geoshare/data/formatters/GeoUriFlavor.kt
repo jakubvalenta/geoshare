@@ -1,5 +1,7 @@
 package page.ooooo.geoshare.data.formatters
 
+import page.ooooo.geoshare.data.android.PackageNames
+
 data class GeoUriFlavor(
     val pin: PinFlavor,
     val zoom: ZoomFlavor,
@@ -42,3 +44,42 @@ data class GeoUriFlavor(
         val Best = GeoUriFlavor(pin = PinFlavor.COORDS_AND_NAME_IN_Q, zoom = ZoomFlavor.ANY)
     }
 }
+
+fun String?.packageNameToGeoUriFlavor(): GeoUriFlavor =
+    when {
+        this == PackageNames.ALL_IN_ONE ||
+            this == PackageNames.AMAP ||
+            this == PackageNames.HERE_WEGO ||
+            this == PackageNames.GOOGLE_MAPS ||
+            this == PackageNames.GMAPS_WV ||
+            this == PackageNames.MAPS_ME ||
+            this == PackageNames.MAPY_COM ||
+            this == PackageNames.ORGANIC_MAPS ||
+            this == PackageNames.OSMAND ||
+            this == PackageNames.OSMAND_PLUS ||
+            this == PackageNames.SYGIC ||
+            this == PackageNames.VESPUCCI ||
+            this?.startsWith(PackageNames.COMAPS_PREFIX) == true ->
+            GeoUriFlavor.Best
+
+        this == PackageNames.BAIDU_MAP ->
+            GeoUriFlavor(pin = GeoUriFlavor.PinFlavor.NOT_AVAILABLE, zoom = GeoUriFlavor.ZoomFlavor.ALONE_ONLY)
+
+        this?.startsWith(PackageNames.GARMIN_PREFIX) == true ->
+            GeoUriFlavor(
+                pin = GeoUriFlavor.PinFlavor.COORDS_AND_NAME_IN_Q,
+                zoom = GeoUriFlavor.ZoomFlavor.NOT_AVAILABLE,
+            )
+
+        this == PackageNames.KOMOOT ->
+            GeoUriFlavor(pin = GeoUriFlavor.PinFlavor.COORDS_ONLY_IN_Q, zoom = GeoUriFlavor.ZoomFlavor.ANY)
+
+        this == PackageNames.LOCUS_MAP ->
+            GeoUriFlavor(pin = GeoUriFlavor.PinFlavor.NAME_ONLY_IN_Q, zoom = GeoUriFlavor.ZoomFlavor.ANY)
+
+        this == PackageNames.OEFFI ->
+            GeoUriFlavor(pin = GeoUriFlavor.PinFlavor.COORDS_ONLY_IN_Q, zoom = GeoUriFlavor.ZoomFlavor.ANY)
+
+        else ->
+            GeoUriFlavor.Safe
+    }

@@ -1,6 +1,7 @@
 package page.ooooo.geoshare.data.android
 
 import android.content.Context
+import android.content.Intent
 import page.ooooo.geoshare.data.log.Log
 import java.io.File
 
@@ -19,11 +20,17 @@ enum class UriScheme {
 }
 
 enum class MimeType(val value: String) {
-    TEXT_PLAIN("text/plain")
+    IGO_ADDRESS("vnd.navngo.igo.item/address"),
+    TEXT_PLAIN("text/plain"),
 }
 
 sealed interface AppActivity {
     val packageName: String
+}
+
+data class ExplicitIntentActivity(override val packageName: String, val action: String, val mimeType: MimeType) : AppActivity {
+    fun launch(context: Context, intent: Intent): Boolean =
+        context.startActivityOrFalse(intent)
 }
 
 data class FileActivity(override val packageName: String, val fileType: FileType) : AppActivity {
@@ -55,13 +62,16 @@ fun Iterable<AppActivity>.sorted(): List<AppActivity> =
     sortedWith(
         compareBy<AppActivity> { activity ->
             when (activity) {
-                is FileActivity -> 2
-                is TextActivity -> 1
-                is UriActivity -> 0
+                is ExplicitIntentActivity -> 0
+                is FileActivity -> 3
+                is TextActivity -> 2
+                is UriActivity -> 1
             }
         }
             .thenBy { activity ->
                 when (activity) {
+                    is ExplicitIntentActivity -> null
+
                     is FileActivity -> when (activity.fileType) {
                         FileType.GPX -> 0
                         FileType.GPX_ONE_POINT -> 1

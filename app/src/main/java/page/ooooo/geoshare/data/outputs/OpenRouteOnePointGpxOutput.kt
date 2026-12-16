@@ -16,7 +16,7 @@ import java.io.File
 import javax.inject.Inject
 
 /**
- * When executed, this output creates a GPX route starting at current device location and opens it in [activity].
+ * Creates a GPX route starting at current device location and opens it in [activity].
  *
  * It's only useful for TomTom, because TomTom doesn't support geo: URIs.
  */

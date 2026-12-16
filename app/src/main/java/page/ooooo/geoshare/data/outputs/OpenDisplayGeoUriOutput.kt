@@ -4,11 +4,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import page.ooooo.geoshare.R
 import page.ooooo.geoshare.data.android.AppDetails
-import page.ooooo.geoshare.data.android.PackageNames
 import page.ooooo.geoshare.data.android.UriActivity
 import page.ooooo.geoshare.data.formatters.GeoUriFormatter
+import page.ooooo.geoshare.data.formatters.packageNameToGeoUriFlavor
 import page.ooooo.geoshare.data.geo.CoordinateConverter
 import page.ooooo.geoshare.data.geo.Point
+import page.ooooo.geoshare.data.geo.packageNameToSrs
 import page.ooooo.geoshare.data.uri.UriQuote
 import javax.inject.Inject
 
@@ -24,8 +25,8 @@ class OpenDisplayGeoUriOutput @Inject constructor(
 
     override fun getUriString(value: Point) =
         GeoUriFormatter.formatGeoUriString(
-            coordinateConverter.toSrs(value, PackageNames.getSrs(activity.packageName)),
-            PackageNames.getGeoUriFlavor(activity.packageName),
+            coordinateConverter.toSrs(value, activity.packageName.packageNameToSrs()),
+            activity.packageName.packageNameToGeoUriFlavor(),
             uriQuote,
         )
 

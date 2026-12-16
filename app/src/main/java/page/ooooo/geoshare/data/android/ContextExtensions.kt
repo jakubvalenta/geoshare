@@ -22,11 +22,13 @@ import java.util.Locale
 
 private const val TAG = "ContextExtensions"
 
-private fun Context.startActivityOrFalse(intent: Intent): Boolean =
+fun Context.startActivityOrFalse(intent: Intent): Boolean =
     try {
         startActivity(intent)
         true
     } catch (_: ActivityNotFoundException) {
+        false
+    } catch (_: SecurityException) {
         false
     }
 
