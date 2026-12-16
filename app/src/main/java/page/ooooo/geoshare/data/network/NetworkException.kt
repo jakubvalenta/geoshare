@@ -76,6 +76,14 @@ class TooManyRequestsNetworkException(val response: HttpResponse, cause: Throwab
     override fun getDetails() = "Request URL: ${response.request.url}"
 }
 
+class UnavailableForLegalReasonsNetworkException(val response: HttpResponse, cause: Throwable) :
+    UnrecoverableNetworkException(cause) {
+        override fun getMessage(resources: Resources) =
+            resources.getString(R.string.network_exception_unavailable_for_legal_reasons)
+
+        override fun getDetails() = "Request URL: ${response.request.url}"
+    }
+
 class UnauthorizedNetworkException(val response: HttpResponse, cause: Throwable) :
     UnrecoverableNetworkException(cause) {
     override fun getMessage(resources: Resources) =
