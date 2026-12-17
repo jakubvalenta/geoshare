@@ -11,6 +11,7 @@ import kotlinx.coroutines.CoroutineScope
 import page.ooooo.geoshare.R
 import page.ooooo.geoshare.data.AppRepository
 import page.ooooo.geoshare.data.DefaultAppRepository
+import page.ooooo.geoshare.data.android.AppCategory
 import page.ooooo.geoshare.data.android.AppDetail
 import page.ooooo.geoshare.data.android.FileActivity
 import page.ooooo.geoshare.data.android.FileType
@@ -37,7 +38,7 @@ object AppRepositoryModule {
 val fakeActivities = listOf(
     UriActivity(PackageNames.COMAPS_FDROID, UriScheme.GEO),
     UriActivity(PackageNames.COMAPS_FDROID, UriScheme.GOOGLE_NAVIGATION),
-    TextActivity(PackageNames.CONVERSATIONS, MimeType.TEXT_PLAIN, isMessagingApp = true),
+    TextActivity(PackageNames.CONVERSATIONS, MimeType.TEXT_PLAIN, appCategory = AppCategory.MESSAGING),
     UriActivity(PackageNames.GMAPS_WV, UriScheme.GEO),
     UriActivity(PackageNames.GOOGLE_MAPS, UriScheme.GEO),
     UriActivity(PackageNames.GOOGLE_MAPS, UriScheme.GOOGLE_NAVIGATION),

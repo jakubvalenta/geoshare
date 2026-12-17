@@ -1,7 +1,8 @@
 package page.ooooo.geoshare.data
 
 import page.ooooo.geoshare.data.android.AppActivity
-import page.ooooo.geoshare.data.android.ExplicitIntentActivity
+import page.ooooo.geoshare.data.android.IgoActivity
+import page.ooooo.geoshare.data.android.AppCategory
 import page.ooooo.geoshare.data.android.FileActivity
 import page.ooooo.geoshare.data.android.FileType
 import page.ooooo.geoshare.data.android.MimeType
@@ -9,7 +10,6 @@ import page.ooooo.geoshare.data.android.PackageNames
 import page.ooooo.geoshare.data.android.TextActivity
 import page.ooooo.geoshare.data.android.UriActivity
 import page.ooooo.geoshare.data.android.UriScheme
-import page.ooooo.geoshare.data.android.isMessagingApp
 import page.ooooo.geoshare.data.android.sorted
 import page.ooooo.geoshare.data.database.Link
 import page.ooooo.geoshare.data.geo.CoordinateConverter
@@ -27,7 +27,7 @@ import page.ooooo.geoshare.data.outputs.NoopOutput
 import page.ooooo.geoshare.data.outputs.OpenDisplayCartesIGNUrlOutput
 import page.ooooo.geoshare.data.outputs.OpenDisplayGeoUriOutput
 import page.ooooo.geoshare.data.outputs.OpenDisplayMagicEarthUriOutput
-import page.ooooo.geoshare.data.outputs.OpenExplicitIntentOutput
+import page.ooooo.geoshare.data.outputs.OpenIgoOutput
 import page.ooooo.geoshare.data.outputs.OpenNavigationGoogleUriOutput
 import page.ooooo.geoshare.data.outputs.OpenNavigationMagicEarthUriOutput
 import page.ooooo.geoshare.data.outputs.OpenPointsGpxOutput
@@ -68,7 +68,7 @@ import page.ooooo.geoshare.data.preferences.NoopAutomation
 import page.ooooo.geoshare.data.preferences.OpenDisplayCartesIGNUrlAutomation
 import page.ooooo.geoshare.data.preferences.OpenDisplayGeoUriAutomation
 import page.ooooo.geoshare.data.preferences.OpenDisplayMagicEarthUriAutomation
-import page.ooooo.geoshare.data.preferences.OpenExplicitIntentAutomation
+import page.ooooo.geoshare.data.preferences.OpenIgoAutomation
 import page.ooooo.geoshare.data.preferences.OpenNavigationGoogleUriAutomation
 import page.ooooo.geoshare.data.preferences.OpenNavigationMagicEarthUriAutomation
 import page.ooooo.geoshare.data.preferences.OpenPointsGpxAutomation
@@ -168,7 +168,12 @@ class OutputRepository @Inject constructor(
 
     fun getAppsOutputs(activities: List<AppActivity>, hiddenApps: Set<String>?): AppsOutputs =
         activities
-            .partition { activity -> !activity.isMessagingApp() }
+            .partition { activity ->
+                when (activity.appCategory) {
+                    AppCategory.MAP -> true
+                    AppCategory.MESSAGING -> false
+                }
+            }
             .let { (mapActivities, messagingActivities) ->
                 val mapAppsOutputs = mapActivities.toOutputsForApps(hiddenApps)
                 AppsOutputs(
@@ -231,9 +236,9 @@ class OutputRepository @Inject constructor(
     fun getSourceAppsOutputs(activities: List<AppActivity>): List<AppOutputs<Output<String>>> =
         activities.mapNotNull { activity ->
             when (activity) {
-                // Don't show an item for file or Intent activities, because we don't know how to create a file or
+                // Don't show an item for file or Igo activities, because we don't know how to create a file or Igo
                 // Intent from the source, which is a URI or a text
-                is FileActivity, is ExplicitIntentActivity -> null
+                is FileActivity, is IgoActivity -> null
 
                 is TextActivity -> AppOutputs(
                     packageName = activity.packageName,
@@ -261,8 +266,8 @@ class OutputRepository @Inject constructor(
 
     private fun AppActivity.toOutputs(): List<Output<*>> =
         when (this) {
-            is ExplicitIntentActivity -> listOf(
-                OpenExplicitIntentOutput(this, coordinateConverter),
+            is IgoActivity -> listOf(
+                OpenIgoOutput(this, coordinateConverter),
             )
 
             is FileActivity ->
@@ -388,12 +393,10 @@ fun ActivityAutomation.toOutput(
                 )
             }
 
-        is OpenExplicitIntentAutomation ->
+        // TODO Test
+        is OpenIgoAutomation ->
             packageName?.let { packageName ->
-                OpenExplicitIntentOutput(
-                    ExplicitIntentActivity(packageName, action, mimeType),
-                    coordinateConverter,
-                )
+                OpenIgoOutput(IgoActivity(packageName), coordinateConverter)
             }
 
         is OpenNavigationGoogleUriAutomation ->

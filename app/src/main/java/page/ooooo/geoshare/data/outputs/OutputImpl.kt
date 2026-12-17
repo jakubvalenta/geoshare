@@ -14,7 +14,9 @@ import page.ooooo.geoshare.R
 import page.ooooo.geoshare.data.android.AppDetails
 import page.ooooo.geoshare.data.android.FileActivity
 import page.ooooo.geoshare.data.android.UriActivity
+import page.ooooo.geoshare.data.android.openFileInApp
 import page.ooooo.geoshare.data.android.openFileWithChooser
+import page.ooooo.geoshare.data.android.openUriInApp
 import page.ooooo.geoshare.data.android.openUriWithChooser
 import page.ooooo.geoshare.data.android.writeToContentProvider
 import page.ooooo.geoshare.data.geo.Point
@@ -67,7 +69,7 @@ sealed interface OpenPointUriOutput :
 
     override suspend fun execute(value: Point, context: Context) =
         getUriString(value)
-            ?.let { uriString -> activity.launch(context, uriString) }
+            ?.let { uriString -> context.openUriInApp(uriString, activity.packageName) }
             .toActionResult(openedApp = true)
 
     override fun getIcon(appDetails: AppDetails) =
@@ -114,7 +116,7 @@ sealed interface OpenPointsFileOutput :
             .deleteAllAndWriteFile("${System.currentTimeMillis()}.gpx") {
                 write(value, this)
             }
-            ?.let { file -> activity.launch(context, file, log) }
+            ?.let { file -> context.openFileInApp(file, activity.packageName, log) }
             .toActionResult(openedApp = true)
 
     override fun getIcon(appDetails: AppDetails) =

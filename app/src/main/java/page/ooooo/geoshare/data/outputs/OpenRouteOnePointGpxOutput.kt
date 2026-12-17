@@ -8,6 +8,7 @@ import kotlinx.collections.immutable.persistentListOf
 import page.ooooo.geoshare.R
 import page.ooooo.geoshare.data.android.AppDetails
 import page.ooooo.geoshare.data.android.FileActivity
+import page.ooooo.geoshare.data.android.openFileInApp
 import page.ooooo.geoshare.data.formatters.GpxFormatter
 import page.ooooo.geoshare.data.geo.CoordinateConverter
 import page.ooooo.geoshare.data.geo.Point
@@ -39,7 +40,7 @@ class OpenRouteOnePointGpxOutput @Inject constructor(
                 // Don't use a .gpx extension but use .xml instead, because that's what TomTom requires
                 .deleteAllAndWriteFile("${System.currentTimeMillis()}.xml") {
                     write(location, value, this)
-                }?.let { file -> activity.launch(context, file, log) }
+                }?.let { file -> context.openFileInApp(file, activity.packageName, log) }
         }.toActionResult(openedApp = true)
 
     @Composable

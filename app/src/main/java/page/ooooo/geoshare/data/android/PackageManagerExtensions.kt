@@ -54,10 +54,10 @@ suspend fun PackageManager.queryActivities(
         // Igo
         for (packageName in queryPackageNames(
             Intent("com.navngo.igo.javaclient.NAVIGATE_TO").apply {
-                type = MimeType.IGO_ADDRESS.value
+                type = "vnd.navngo.igo.item/address"
             },
         )) {
-            add(ExplicitIntentActivity(packageName, "com.navngo.igo.javaclient.NAVIGATE_TO", MimeType.IGO_ADDRESS))
+            add(IgoActivity(packageName))
         }
 
         // Magic Earth URI
@@ -86,7 +86,7 @@ suspend fun PackageManager.queryActivities(
         )) {
             // Allow only selected apps, so that the app list is not flooded with apps no one will use
             when (packageName) {
-                in allowedMessagingApps -> add(TextActivity(packageName, MimeType.TEXT_PLAIN, isMessagingApp = true))
+                in allowedMessagingApps -> add(TextActivity(packageName, MimeType.TEXT_PLAIN, AppCategory.MESSAGING))
                 in allowedTextReceiverApps -> add(TextActivity(packageName, MimeType.TEXT_PLAIN))
             }
         }

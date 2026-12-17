@@ -1,9 +1,9 @@
 package page.ooooo.geoshare.data.android
 
-import android.content.Context
-import android.content.Intent
-import page.ooooo.geoshare.data.log.Log
-import java.io.File
+enum class AppCategory {
+    MAP,
+    MESSAGING,
+}
 
 enum class FileType {
     GPX,
@@ -20,40 +20,36 @@ enum class UriScheme {
 }
 
 enum class MimeType(val value: String) {
-    IGO_ADDRESS("vnd.navngo.igo.item/address"),
     TEXT_PLAIN("text/plain"),
 }
 
 sealed interface AppActivity {
     val packageName: String
+    val appCategory: AppCategory
 }
 
-data class ExplicitIntentActivity(override val packageName: String, val action: String, val mimeType: MimeType) : AppActivity {
-    fun launch(context: Context, intent: Intent): Boolean =
-        context.startActivityOrFalse(intent)
-}
+data class FileActivity(
+    override val packageName: String,
+    val fileType: FileType,
+    override val appCategory: AppCategory = AppCategory.MAP,
+) : AppActivity
 
-data class FileActivity(override val packageName: String, val fileType: FileType) : AppActivity {
-    fun launch(context: Context, file: File, log: Log): Boolean =
-        context.openFileInApp(file, packageName, log)
-}
+data class IgoActivity(
+    override val packageName: String,
+    override val appCategory: AppCategory = AppCategory.MAP,
+) : AppActivity
 
 data class TextActivity(
     override val packageName: String,
     val mimeType: MimeType,
-    val isMessagingApp: Boolean = false,
-) : AppActivity {
-    fun launch(context: Context, text: String): Boolean =
-        context.sendTextViaApp(text, packageName, mimeType)
-}
+    override val appCategory: AppCategory = AppCategory.MAP,
+) : AppActivity
 
-data class UriActivity(override val packageName: String, val uriScheme: UriScheme) : AppActivity {
-    fun launch(context: Context, uriString: String): Boolean =
-        context.openUriInApp(uriString, packageName)
-}
-
-fun AppActivity.isMessagingApp(): Boolean =
-    (this as? TextActivity)?.isMessagingApp == true
+data class UriActivity(
+    override val packageName: String,
+    val uriScheme: UriScheme,
+    override val appCategory: AppCategory = AppCategory.MAP,
+) : AppActivity
 
 fun Iterable<AppActivity>.getPackageNames(): Set<String> =
     map { it.packageName }.toSet()
@@ -62,20 +58,20 @@ fun Iterable<AppActivity>.sorted(): List<AppActivity> =
     sortedWith(
         compareBy<AppActivity> { activity ->
             when (activity) {
-                is ExplicitIntentActivity -> 0
                 is FileActivity -> 3
+                is IgoActivity -> 0
                 is TextActivity -> 2
                 is UriActivity -> 1
             }
         }
             .thenBy { activity ->
                 when (activity) {
-                    is ExplicitIntentActivity -> null
-
                     is FileActivity -> when (activity.fileType) {
                         FileType.GPX -> 0
                         FileType.GPX_ONE_POINT -> 1
                     }
+
+                    is IgoActivity -> null
 
                     is TextActivity -> null
 

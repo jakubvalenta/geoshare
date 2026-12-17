@@ -9,7 +9,7 @@ import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import page.ooooo.geoshare.BuildConfig
 import page.ooooo.geoshare.data.android.AppActivity
-import page.ooooo.geoshare.data.android.ExplicitIntentActivity
+import page.ooooo.geoshare.data.android.IgoActivity
 import page.ooooo.geoshare.data.android.FileActivity
 import page.ooooo.geoshare.data.android.FileType
 import page.ooooo.geoshare.data.android.TextActivity
@@ -256,10 +256,6 @@ object AutomationPreference : OptionsPreference<Automation> {
 
     private fun AppActivity.toAutomations(): List<Automation> =
         when (this) {
-            is ExplicitIntentActivity -> listOf(
-                OpenExplicitIntentAutomation(packageName, action, mimeType)
-            )
-
             is FileActivity ->
                 when (fileType) {
                     FileType.GPX -> listOf(
@@ -272,8 +268,12 @@ object AutomationPreference : OptionsPreference<Automation> {
                     )
                 }
 
+            is IgoActivity -> listOf(
+                OpenIgoAutomation(packageName),
+            )
+
             is TextActivity -> listOf(
-                SendPointAutomation(packageName)
+                SendPointAutomation(packageName),
             )
 
             is UriActivity ->

@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.compose.runtime.Composable
 import page.ooooo.geoshare.data.android.AppDetails
 import page.ooooo.geoshare.data.android.UriActivity
+import page.ooooo.geoshare.data.android.openUriInApp
 
 /**
  * Opens a source string as a URI in [activity].
@@ -14,8 +15,7 @@ class OpenUnknownUriOutput(
     override val id = "OpenUnknownUriOutput(activity=$activity)"
 
     override suspend fun execute(value: String, context: Context) =
-        activity
-            .launch(context, value)
+        context.openUriInApp(value, activity.packageName)
             .toActionResult(openedApp = true)
 
     @Composable

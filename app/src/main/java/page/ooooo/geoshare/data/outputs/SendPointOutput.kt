@@ -9,6 +9,7 @@ import androidx.compose.ui.res.stringResource
 import page.ooooo.geoshare.R
 import page.ooooo.geoshare.data.android.AppDetails
 import page.ooooo.geoshare.data.android.TextActivity
+import page.ooooo.geoshare.data.android.sendTextViaApp
 import page.ooooo.geoshare.data.formatters.GoogleMapsUriFormatter
 import page.ooooo.geoshare.data.formatters.packageNameToGoogleMapsUriFlavor
 import page.ooooo.geoshare.data.geo.CoordinateConverter
@@ -45,7 +46,7 @@ class SendPointOutput @Inject constructor(
 
     override suspend fun execute(value: Point, context: Context) =
         getUriString(value)
-            ?.let { text -> activity.launch(context, text) }
+            ?.let { text -> context.sendTextViaApp(text, activity.packageName, activity.mimeType) }
             .toActionResult(openedApp = true)
 
     @Composable

@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.compose.runtime.Composable
 import page.ooooo.geoshare.data.android.AppDetails
 import page.ooooo.geoshare.data.android.TextActivity
+import page.ooooo.geoshare.data.android.sendTextViaApp
 
 class SendStringOutput(
     override val activity: TextActivity,
@@ -11,8 +12,7 @@ class SendStringOutput(
     override val id = "SendStringOutput(activity=$activity)"
 
     override suspend fun execute(value: String, context: Context) =
-        activity
-            .launch(context, value)
+        context.sendTextViaApp(value, activity.packageName, activity.mimeType)
             .toActionResult(openedApp = true)
 
     @Composable

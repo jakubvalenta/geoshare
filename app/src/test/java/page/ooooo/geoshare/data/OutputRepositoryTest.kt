@@ -5,6 +5,7 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.mockito.kotlin.mock
+import page.ooooo.geoshare.data.android.AppCategory
 import page.ooooo.geoshare.data.android.FileActivity
 import page.ooooo.geoshare.data.android.FileType
 import page.ooooo.geoshare.data.android.MimeType
@@ -338,7 +339,11 @@ class OutputRepositoryTest {
                         packageName = PackageNames.SIGNAL,
                         outputs = listOf(
                             SendPointOutput(
-                                TextActivity(PackageNames.SIGNAL, MimeType.TEXT_PLAIN, isMessagingApp = true),
+                                TextActivity(
+                                    PackageNames.SIGNAL,
+                                    MimeType.TEXT_PLAIN,
+                                    appCategory = AppCategory.MESSAGING,
+                                ),
                                 coordinateConverter,
                                 uriQuote
                             ),
@@ -379,7 +384,7 @@ class OutputRepositoryTest {
                     FileActivity(PackageNames.GOOGLE_MAPS, FileType.GPX),
                     UriActivity(PackageNames.CARTES_IGN, UriScheme.CARTES_IGN),
                     UriActivity(PackageNames.MAGIC_EARTH, UriScheme.MAGIC_EARTH),
-                    TextActivity(PackageNames.SIGNAL, MimeType.TEXT_PLAIN, isMessagingApp = true),
+                    TextActivity(PackageNames.SIGNAL, MimeType.TEXT_PLAIN, appCategory = AppCategory.MESSAGING),
                     FileActivity(PackageNames.TOMTOM, FileType.GPX_ONE_POINT),
                 ),
                 emptySet(),
@@ -408,7 +413,11 @@ class OutputRepositoryTest {
                         packageName = PackageNames.SIGNAL,
                         outputs = listOf(
                             SendPointOutput(
-                                TextActivity(PackageNames.SIGNAL, MimeType.TEXT_PLAIN, isMessagingApp = true),
+                                TextActivity(
+                                    PackageNames.SIGNAL,
+                                    MimeType.TEXT_PLAIN,
+                                    appCategory = AppCategory.MESSAGING
+                                ),
                                 coordinateConverter,
                                 uriQuote,
                             ),
@@ -419,7 +428,7 @@ class OutputRepositoryTest {
             outputRepository.getAppsOutputs(
                 listOf(
                     TextActivity(PackageNames.MY_BMW_ROW, MimeType.TEXT_PLAIN),
-                    TextActivity(PackageNames.SIGNAL, MimeType.TEXT_PLAIN, isMessagingApp = true),
+                    TextActivity(PackageNames.SIGNAL, MimeType.TEXT_PLAIN, appCategory = AppCategory.MESSAGING),
                 ),
                 emptySet(),
             ),
