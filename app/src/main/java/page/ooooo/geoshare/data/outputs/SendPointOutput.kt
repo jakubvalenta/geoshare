@@ -24,7 +24,7 @@ class SendPointOutput @Inject constructor(
     override val activity: TextActivity,
     private val coordinateConverter: CoordinateConverter,
     private val uriQuote: UriQuote,
-) : PointOutput.WithoutLocation, Output.HasActivity<TextActivity> {
+) : PointOutput.WithoutLocation {
     override val category = OutputCategory.OPEN_APP
     override val id = "SendPointOutput(activity=$activity)"
 

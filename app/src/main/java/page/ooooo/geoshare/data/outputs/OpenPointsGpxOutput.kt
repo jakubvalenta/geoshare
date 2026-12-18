@@ -18,7 +18,7 @@ class OpenPointsGpxOutput @Inject constructor(
     override val activity: FileActivity,
     private val coordinateConverter: CoordinateConverter,
     private val log: Log,
-) : PointsOutput.WithoutLocation, Output.HasActivity<FileActivity> {
+) : PointsOutput.WithoutLocation {
     override val category = OutputCategory.OPEN_APP
     override val id = "OpenPointsGpxOutput(activity=$activity)"
 

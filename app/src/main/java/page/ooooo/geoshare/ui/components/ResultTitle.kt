@@ -148,7 +148,7 @@ private fun ActionFailed.getMessage(appDetails: AppDetails): String? =
         OutputCategory.OPEN_APP ->
             stringResource(
                 R.string.conversion_succeeded_open_app_failed,
-                appDetails[action.output.activity.packageName]?.label.orEmpty(),
+                action.output.activity?.let { activity -> appDetails[activity.packageName]?.label }.orEmpty(),
             )
         OutputCategory.SAVE_TO_CONTACT -> stringResource(R.string.output_save_to_contact_failed)
         OutputCategory.SAVE_FILE -> stringResource(R.string.conversion_succeeded_save_gpx_failed)
@@ -178,7 +178,7 @@ private fun ActionAutomationFailed.getMessage(appDetails: AppDetails): String? =
         OutputCategory.OPEN_APP ->
             stringResource(
                 R.string.conversion_automation_open_app_failed,
-                appDetails[activity.packageName]?.label.orEmpty(),
+                action.output.activity?.let { activity -> appDetails[activity.packageName]?.label }.orEmpty(),
             )
 
         OutputCategory.SAVE_TO_CONTACT -> stringResource(R.string.output_save_to_contact_automation_failed)
@@ -197,7 +197,7 @@ private fun ActionWaiting.getMessage(appDetails: AppDetails, counter: Duration):
             pluralStringResource(
                 R.plurals.conversion_automation_open_app_waiting,
                 counterSec,
-                appDetails[activity.packageName]?.label.orEmpty(),
+                action.output.activity?.let { activity -> appDetails[activity.packageName]?.label }.orEmpty(),
                 counterSec,
             )
 

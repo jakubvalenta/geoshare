@@ -24,7 +24,7 @@ class OpenRouteOnePointGpxOutput @Inject constructor(
     override val activity: FileActivity,
     private val coordinateConverter: CoordinateConverter,
     private val log: Log,
-) : PointOutput.WithLocation, Output.HasActivity<FileActivity> {
+) : PointOutput.WithLocation {
     override val category = OutputCategory.OPEN_APP
     override val id = "OpenRouteOnePointGpxOutput(activity=$activity)"
 

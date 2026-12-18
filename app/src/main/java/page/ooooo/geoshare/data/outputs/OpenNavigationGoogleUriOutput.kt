@@ -21,7 +21,7 @@ class OpenNavigationGoogleUriOutput @Inject constructor(
     override val activity: UriActivity,
     private val coordinateConverter: CoordinateConverter,
     private val uriQuote: UriQuote,
-) : PointOutput.WithoutLocation, Output.HasActivity<UriActivity> {
+) : PointOutput.WithoutLocation {
     override val category = OutputCategory.OPEN_APP
     override val id = "OpenNavigationGoogleUriOutput(activity=$activity)"
 

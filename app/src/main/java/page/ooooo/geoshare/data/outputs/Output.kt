@@ -29,6 +29,8 @@ sealed interface Output<T> {
 
     val category: OutputCategory
 
+    val activity: AppActivity? get() = null
+
     fun toAction(value: T): Action<T>
 
     /**
@@ -51,11 +53,6 @@ sealed interface Output<T> {
 
     @Composable
     fun automationDescription(): String? = null
-
-    interface HasActivity<T : AppActivity> {
-        @Suppress("EmptyMethod")
-        val activity: T
-    }
 }
 
 sealed interface PointOutput : Output<Point> {

@@ -10,7 +10,7 @@ import page.ooooo.geoshare.data.android.sendTextViaApp
 
 class SendStringOutput(
     override val activity: TextActivity,
-) : StringOutput, Output.HasActivity<TextActivity> {
+) : StringOutput {
     override val category = OutputCategory.OPEN_APP
     override val id = "SendStringOutput(activity=$activity)"
 

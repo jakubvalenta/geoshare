@@ -18,7 +18,7 @@ import javax.inject.Inject
 class OpenIgoOutput @Inject constructor(
     override val activity: IgoActivity,
     private val coordinateConverter: CoordinateConverter,
-) : PointOutput.WithoutLocation, Output.HasActivity<IgoActivity> {
+) : PointOutput.WithoutLocation {
     override val category = OutputCategory.OPEN_APP
     override val id = "OpenIgoOutput(activity=$activity)"
 

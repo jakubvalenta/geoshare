@@ -145,7 +145,7 @@ fun UserPreferenceAutomationControls(
             },
             optionGroups = state.optionGroups.map { optionGroup ->
                 optionGroup.sortedBy { option ->
-                    (option.output as? Output.HasActivity<*>)?.let { appDetails[it.activity.packageName]?.label }
+                    option.output.activity?.let { activity -> appDetails[activity.packageName]?.label }
                 }
             },
             enabled = enabled,

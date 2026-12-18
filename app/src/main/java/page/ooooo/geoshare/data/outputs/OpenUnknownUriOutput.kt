@@ -11,7 +11,7 @@ import page.ooooo.geoshare.data.android.openUriInApp
  */
 class OpenUnknownUriOutput(
     override val activity: UriActivity,
-) : StringOutput, Output.HasActivity<UriActivity> {
+) : StringOutput {
     override val category = OutputCategory.OPEN_APP
     override val id = "OpenUnknownUriOutput(activity=$activity)"
 
