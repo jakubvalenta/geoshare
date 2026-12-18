@@ -1,10 +1,12 @@
 package page.ooooo.geoshare.data.outputs
 
+import android.content.Context
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import page.ooooo.geoshare.R
 import page.ooooo.geoshare.data.android.AppDetails
 import page.ooooo.geoshare.data.android.UriActivity
+import page.ooooo.geoshare.data.android.openUriInApp
 import page.ooooo.geoshare.data.formatters.GeoUriFormatter
 import page.ooooo.geoshare.data.formatters.packageNameToGeoUriFlavor
 import page.ooooo.geoshare.data.geo.CoordinateConverter
@@ -20,16 +22,19 @@ class OpenDisplayGeoUriOutput @Inject constructor(
     override val activity: UriActivity,
     private val coordinateConverter: CoordinateConverter,
     private val uriQuote: UriQuote,
-) : OpenPointUriOutput {
+) : PointOutput.WithoutLocation, Output.HasActivity<UriActivity> {
     override val category = OutputCategory.OPEN_APP
     override val id = "OpenDisplayGeoUriOutput(activity=$activity)"
 
-    override fun getUriString(value: Point) =
+    fun getUriString(value: Point) =
         GeoUriFormatter.formatGeoUriString(
             coordinateConverter.toSrs(value, activity.packageName.packageNameToSrs()),
             activity.packageName.packageNameToGeoUriFlavor(),
             uriQuote,
         )
+
+    override suspend fun execute(value: Point, context: Context) =
+        context.openUriInApp(getUriString(value), activity.packageName).toActionResult(openedApp = true)
 
     @Composable
     override fun label(appDetails: AppDetails) =

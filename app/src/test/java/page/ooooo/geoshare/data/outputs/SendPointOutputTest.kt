@@ -23,37 +23,26 @@ class SendPointOutputTest {
 
     @Test
     fun getUriString_whenPointIsWGS84AndWithinMainlandChina_returnsUriWithConvertedCoordinates() {
-        assertEquals(
-            "https://maps.google.com/?q=31.2285067%2C121.475524",
-            output.getUriString(
-                WGS84Point(31.23044166868017, 121.47099209401793, source = Source.GENERATED)
-            ),
-        )
+        val point = WGS84Point(31.23044166868017, 121.47099209401793, source = Source.GENERATED)
+        assertEquals("https://maps.google.com/?q=31.2285067%2C121.475524", output.getUriString(point))
     }
 
     @Test
     fun getUriString_whenPointIsGCJ02AndWithinMainlandChinaAndLinkSrsIsGCJ02MainlandChina_returnsUriWithUnchangedCoordinates() {
-        assertEquals(
-            "https://maps.google.com/?q=31.2285069%2C121.4755246",
-            output.getUriString(
-                GCJ02Point(31.22850685422705, 121.47552456472106, source = Source.GENERATED)
-            ),
-        )
+        val point = GCJ02Point(31.22850685422705, 121.47552456472106, source = Source.GENERATED)
+        assertEquals("https://maps.google.com/?q=31.2285069%2C121.4755246", output.getUriString(point))
     }
 
     @Test
     fun getUriString_whenPointDoesNotHaveCoordinates_returnsUriWithSearchQuery() {
-        assertEquals(
-            "https://maps.google.com/?q=foo%20bar",
-            output.getUriString(
-                GCJ02Point(name = "foo bar", source = Source.GENERATED)
-            ),
-        )
+        val point = GCJ02Point(name = "foo bar", source = Source.GENERATED)
+        assertEquals("https://maps.google.com/?q=foo%20bar", output.getUriString(point))
     }
 
     @Test
     fun isEnabled_whenPointDoesNotHaveCoordinates_returnsTrue() {
-        assertTrue(output.isEnabled(WGS84Point(name = "foo bar", source = Source.GENERATED)))
+        val point = WGS84Point(name = "foo bar", source = Source.GENERATED)
+        assertTrue(output.isEnabled(point))
     }
 
     @Test
@@ -67,35 +56,37 @@ class SendPointOutputTest {
         SendPointOutput(TextActivity(packageName, MimeType.TEXT_PLAIN), coordinateConverter, uriQuote)
 
     @Test
+    fun getUriString_whenAppIsMessagingApp_returnsQParamUri() {
+        val output = outputFor(PackageNames.SIGNAL)
+        val point = WGS84Point(1.5, 2.5, source = Source.GENERATED)
+        assertEquals("https://maps.google.com/?q=1.5%2C2.5", output.getUriString(point))
+    }
+
+    @Test
     fun getUriString_whenAppRequiresPlacePathFlavor_returnsPlaceUri() {
-        assertEquals(
-            "https://www.google.com/maps/place/48.1374,11.5755",
-            outputFor(PackageNames.MY_BMW_ROW).getUriString(WGS84Point(48.1374, 11.5755, source = Source.GENERATED)),
-        )
+        val output = outputFor(PackageNames.MY_BMW_ROW)
+        val point = WGS84Point(48.1374, 11.5755, source = Source.GENERATED)
+        assertEquals("https://www.google.com/maps/place/48.1374,11.5755", output.getUriString(point))
     }
 
     @Test
     fun getUriString_whenAppRequiresPlacePathFlavorAndPointIsWGS84AndWithinMainlandChina_returnsUriWithConvertedCoordinates() {
-        assertEquals(
-            "https://www.google.com/maps/place/31.2285067,121.475524",
-            outputFor(PackageNames.MY_BMW_ROW).getUriString(
-                WGS84Point(31.23044166868017, 121.47099209401793, source = Source.GENERATED)
-            ),
-        )
+        val output = outputFor(PackageNames.MY_BMW_ROW)
+        val point = WGS84Point(31.23044166868017, 121.47099209401793, source = Source.GENERATED)
+        assertEquals("https://www.google.com/maps/place/31.2285067,121.475524", output.getUriString(point))
+    }
+
+    @Test
+    fun getUriString_whenAppRequiresPlacePathFlavorAndPointDoesNotHaveCoordinates_returnsNull() {
+        val output = outputFor(PackageNames.MY_BMW_ROW)
+        val point = WGS84Point(name = "foo bar", source = Source.GENERATED)
+        assertNull(output.getUriString(point))
     }
 
     @Test
     fun isEnabled_whenAppRequiresPlacePathFlavorAndPointDoesNotHaveCoordinates_returnsFalse() {
+        val output = outputFor(PackageNames.MY_BMW_ROW)
         val point = WGS84Point(name = "foo bar", source = Source.GENERATED)
-        assertNull(outputFor(PackageNames.MY_BMW_ROW).getUriString(point))
-        assertFalse(outputFor(PackageNames.MY_BMW_ROW).isEnabled(point))
-    }
-
-    @Test
-    fun getUriString_whenAppIsMessagingApp_returnsQParamUri() {
-        assertEquals(
-            "https://maps.google.com/?q=1.5%2C2.5",
-            outputFor(PackageNames.SIGNAL).getUriString(WGS84Point(1.5, 2.5, source = Source.GENERATED)),
-        )
+        assertFalse(output.isEnabled(point))
     }
 }

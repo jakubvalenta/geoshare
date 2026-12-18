@@ -221,9 +221,10 @@ fun LinkForm(
                 modifier = Modifier.testTag("geoShareLinkFormAppEnabled"),
                 enabled = enabled,
             ) {
+                val output = ShareLinkUriOutput(link, coordinateConverter, uriQuote)
                 AppEnabledBox(
                     label = link.groupOrName,
-                    icon = ShareLinkUriOutput(link, coordinateConverter, uriQuote).getIcon(appDetails),
+                    icon = output.getIcon(appDetails),
                 )
             }
             HorizontalDivider()
@@ -234,11 +235,11 @@ fun LinkForm(
                 modifier = Modifier.testTag("geoShareLinkFormSheetEnabled"),
                 enabled = enabled,
             ) {
-                val copyOutput = CopyLinkUriOutput(link, coordinateConverter, uriQuote)
+                val output = CopyLinkUriOutput(link, coordinateConverter, uriQuote)
                 SheetEnabledBox(
-                    headlineText = copyOutput.label(appDetails),
-                    supportingText = copyOutput.getDescription(WGS84Point(NaivePoint.example)),
-                    icon = copyOutput.getIcon(appDetails),
+                    headlineText = output.label(appDetails),
+                    supportingText = output.getDescription(WGS84Point(NaivePoint.example)),
+                    icon = output.getIcon(appDetails),
                 )
             }
             HorizontalDivider()
@@ -249,9 +250,9 @@ fun LinkForm(
                 modifier = Modifier.testTag("geoShareLinkFormChipEnabled"),
                 enabled = enabled,
             ) {
-                val copyOutput = CopyLinkUriOutput(link, coordinateConverter, uriQuote)
+                val output = CopyLinkUriOutput(link, coordinateConverter, uriQuote)
                 ChipEnabledBox(
-                    label = copyOutput.label(appDetails),
+                    label = output.label(appDetails),
                     icon = link.icon,
                     onClick = { onSetChipEnabled(!chipEnabled) },
                 )

@@ -17,11 +17,11 @@ class ShareLinkUriOutput @Inject constructor(
     val link: Link,
     private val coordinateConverter: CoordinateConverter,
     private val uriQuote: UriQuote,
-) : SharePointUriOutput {
+) : PointOutput.WithoutLocation {
     override val category = OutputCategory.SHARE_URI
     override val id = "ShareLinkUriOutput(link.uuid=${link.uuid})"
 
-    override fun getUriString(value: Point) =
+    fun getUriString(value: Point) =
         UriFormatter.formatUriString(
             coordinateConverter.toSrs(value, link.srs),
             link.coordsUriTemplate,

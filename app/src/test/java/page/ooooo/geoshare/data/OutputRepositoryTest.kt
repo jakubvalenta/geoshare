@@ -104,9 +104,9 @@ class OutputRepositoryTest {
     fun getPointCopyOutputs_returnsOutputsThatDoNotRequirePackageName() {
         assertEquals(
             listOf(
-                CopyCoordsDecOutput(coordinateConverter, uriQuote),
-                CopyCoordsDegMinSecOutput(coordinateConverter, uriQuote),
-                CopyNameOutput(uriQuote),
+                CopyCoordsDecOutput(coordinateConverter),
+                CopyCoordsDegMinSecOutput(coordinateConverter),
+                CopyNameOutput,
                 CopyGeoUriOutput(coordinateConverter, uriQuote),
                 CopyLinkUriOutput(FakeAppleMapsDisplayLink, coordinateConverter, uriQuote),
                 CopyLinkUriOutput(FakeAppleMapsNavigationLink, coordinateConverter, uriQuote),
@@ -644,9 +644,9 @@ class OutputRepositoryTest {
                     NoopOutput,
                 ),
                 listOf(
-                    CopyCoordsDecOutput(coordinateConverter, uriQuote),
-                    CopyCoordsDegMinSecOutput(coordinateConverter, uriQuote),
-                    CopyNameOutput(uriQuote),
+                    CopyCoordsDecOutput(coordinateConverter),
+                    CopyCoordsDegMinSecOutput(coordinateConverter),
+                    CopyNameOutput,
                     CopyGeoUriOutput(coordinateConverter, uriQuote),
                     ShareDisplayGeoUriOutput(coordinateConverter, uriQuote),
                     ShareNavigationGoogleUriOutput(coordinateConverter, uriQuote),
@@ -782,8 +782,8 @@ class OutputRepositoryTest {
             listOf(
                 CopyLinkUriOutput(FakeAppleMapsNavigationLink, coordinateConverter, uriQuote),
                 CopyLinkUriOutput(FakeAppleMapsDisplayLink, coordinateConverter, uriQuote),
-                CopyCoordsDecOutput(coordinateConverter, uriQuote),
-                CopyCoordsDegMinSecOutput(coordinateConverter, uriQuote),
+                CopyCoordsDecOutput(coordinateConverter),
+                CopyCoordsDegMinSecOutput(coordinateConverter),
                 CopyGeoUriOutput(coordinateConverter, uriQuote),
                 CopyLinkUriOutput(FakeGoogleMapsNavigationLink, coordinateConverter, uriQuote),
                 CopyLinkUriOutput(FakeGoogleMapsStreetViewLink, coordinateConverter, uriQuote),

@@ -1,10 +1,15 @@
 package page.ooooo.geoshare.data.outputs
 
+import android.content.Context
 import android.content.res.Resources
+import android.net.Uri
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import page.ooooo.geoshare.R
 import page.ooooo.geoshare.data.android.AppDetails
+import page.ooooo.geoshare.data.android.writeToContentProvider
 import page.ooooo.geoshare.data.formatters.GpxFormatter
 import page.ooooo.geoshare.data.geo.CoordinateConverter
 import page.ooooo.geoshare.data.geo.Points
@@ -12,7 +17,7 @@ import javax.inject.Inject
 
 class SavePointsGpxOutput @Inject constructor(
     private val coordinateConverter: CoordinateConverter,
-) : SavePointsFileOutput {
+) : PointsOutput.WithFile {
     override val category = OutputCategory.SAVE_FILE
     override val id = "SavePointsGpxOutput"
 
@@ -25,8 +30,15 @@ class SavePointsGpxOutput @Inject constructor(
 
     override val mimeType = "text/xml"
 
-    override fun write(value: Points, writer: Appendable) {
+    fun write(value: Points, writer: Appendable) {
         GpxFormatter.writeGpxPoints(coordinateConverter.toWGS84(value), writer)
+    }
+
+    override suspend fun execute(uri: Uri, value: Points, context: Context) = withContext(Dispatchers.IO) {
+        context.writeToContentProvider(uri) {
+            write(value, this)
+        }
+            .toActionResult()
     }
 
     @Composable

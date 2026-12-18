@@ -115,9 +115,9 @@ class OutputRepository @Inject constructor(
 ) {
     fun getPointCopyOutputs(links: List<Link>): List<Output<Point>> =
         listOf(
-            CopyCoordsDecOutput(coordinateConverter, uriQuote),
-            CopyCoordsDegMinSecOutput(coordinateConverter, uriQuote),
-            CopyNameOutput(uriQuote),
+            CopyCoordsDecOutput(coordinateConverter),
+            CopyCoordsDegMinSecOutput(coordinateConverter),
+            CopyNameOutput,
             CopyGeoUriOutput(coordinateConverter, uriQuote),
             *links
                 .filter { it.sheetEnabled }
@@ -322,16 +322,16 @@ fun BasicAutomation.toOutput(
 ): Output<*> =
     when (this) {
         is CopyCoordsDecAutomation ->
-            CopyCoordsDecOutput(coordinateConverter, uriQuote)
+            CopyCoordsDecOutput(coordinateConverter)
 
         is CopyCoordsDegMinSecAutomation ->
-            CopyCoordsDegMinSecOutput(coordinateConverter, uriQuote)
+            CopyCoordsDegMinSecOutput(coordinateConverter)
 
         is CopyGeoUriAutomation ->
             CopyGeoUriOutput(coordinateConverter, uriQuote)
 
         is CopyNameAutomation ->
-            CopyNameOutput(uriQuote)
+            CopyNameOutput
 
         is NoopAutomation ->
             NoopOutput

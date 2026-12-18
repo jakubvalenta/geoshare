@@ -1,10 +1,12 @@
 package page.ooooo.geoshare.data.outputs
 
+import android.content.Context
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import page.ooooo.geoshare.R
 import page.ooooo.geoshare.data.android.AppDetails
 import page.ooooo.geoshare.data.android.UriActivity
+import page.ooooo.geoshare.data.android.openUriInApp
 import page.ooooo.geoshare.data.formatters.UriFormatter
 import page.ooooo.geoshare.data.geo.CoordinateConverter
 import page.ooooo.geoshare.data.geo.Point
@@ -20,16 +22,21 @@ class OpenDisplayCartesIGNUrlOutput @Inject constructor(
     override val activity: UriActivity,
     private val coordinateConverter: CoordinateConverter,
     private val uriQuote: UriQuote,
-) : OpenPointUriOutput {
+) : PointOutput.WithoutLocation, Output.HasActivity<UriActivity> {
     override val category = OutputCategory.OPEN_APP
     override val id = "OpenDisplayCartesIGNUrlOutput(activity=$activity)"
 
-    override fun getUriString(value: Point) =
+    fun getUriString(value: Point) =
         UriFormatter.formatUriString(
             coordinateConverter.toWGS84(value),
             "https://cartes-ign.ign.fr?lng={lon}&lat={lat}&z={z}",
             uriQuote = uriQuote,
         )
+
+    override suspend fun execute(value: Point, context: Context) =
+        getUriString(value)
+            ?.let { uriString -> context.openUriInApp(uriString, activity.packageName) }
+            .toActionResult(openedApp = true)
 
     @Composable
     override fun label(appDetails: AppDetails) =
@@ -37,6 +44,9 @@ class OpenDisplayCartesIGNUrlOutput @Inject constructor(
 
     override fun getMenuIcon(appDetails: AppDetails) =
         ResourceIconDescriptor(R.drawable.location_on_24px)
+
+    override fun getIcon(appDetails: AppDetails) =
+        appDetails[activity.packageName]?.let { DrawableIconDescriptor(it.icon) }
 
     @Composable
     override fun automationLabel(appDetails: AppDetails) =

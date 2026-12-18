@@ -34,11 +34,12 @@ class OpenRouteOnePointGpxOutput @Inject constructor(
 
     override suspend fun execute(location: Point?, value: Point, context: Context) =
         location?.let { location ->
-            File(context.filesDir, "routes")
+            File(context.filesDir, "routes").run {
+                deleteRecursively()
                 // Don't use a .gpx extension but use .xml instead, because that's what TomTom requires
-                .deleteAllAndWriteFile("${System.currentTimeMillis()}.xml") {
-                    write(location, value, this)
-                }?.let { file -> context.openFileInApp(file, activity.packageName, log) }
+                writeFile("${System.currentTimeMillis()}.xml") { write(location, value, this) }
+                    ?.let { file -> context.openFileInApp(file, activity.packageName, log) }
+            }
         }.toActionResult(openedApp = true)
 
     @Composable

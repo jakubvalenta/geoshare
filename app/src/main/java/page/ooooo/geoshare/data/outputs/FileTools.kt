@@ -5,8 +5,7 @@ import java.io.FileNotFoundException
 import java.text.SimpleDateFormat
 import java.util.Locale
 
-fun File.deleteAllAndWriteFile(filename: String, block: Appendable.() -> Unit): File? {
-    deleteRecursively()
+fun File.writeFile(filename: String, block: Appendable.() -> Unit): File? {
     try {
         mkdirs()
     } catch (_: SecurityException) {

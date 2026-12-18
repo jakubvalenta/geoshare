@@ -20,21 +20,13 @@ class OpenStreetViewGoogleUriOutputTest {
 
     @Test
     fun getUriString_whenPointIsWGS84AndWithinMainlandChinaAndPackageNameRequiresGCJ02MainlandChina_returnsUriWithConvertedCoordinates() {
-        assertEquals(
-            "google.streetview:cbll=31.2285067,121.475524",
-            output.getUriString(
-                WGS84Point(31.23044166868017, 121.47099209401793, source = Source.GENERATED)
-            ),
-        )
+        val point = WGS84Point(31.23044166868017, 121.47099209401793, source = Source.GENERATED)
+        assertEquals("google.streetview:cbll=31.2285067,121.475524", output.getUriString(point))
     }
 
     @Test
     fun getUriString_whenPointIsGCJ02AndWithinMainlandChinaAndPackageNameRequiresGCJ02MainlandChina_returnsUriWithUnchangedCoordinates() {
-        assertEquals(
-            "google.streetview:cbll=31.2285069,121.4755246",
-            output.getUriString(
-                GCJ02Point(31.22850685422705, 121.47552456472106, source = Source.GENERATED)
-            ),
-        )
+        val point = GCJ02Point(31.22850685422705, 121.47552456472106, source = Source.GENERATED)
+        assertEquals("google.streetview:cbll=31.2285069,121.4755246", output.getUriString(point))
     }
 }

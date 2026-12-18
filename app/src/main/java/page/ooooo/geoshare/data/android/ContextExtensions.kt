@@ -1,6 +1,8 @@
 package page.ooooo.geoshare.data.android
 
 import android.content.ActivityNotFoundException
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
@@ -11,6 +13,7 @@ import android.provider.Settings
 import android.widget.Toast
 import androidx.activity.result.ActivityResultLauncher
 import androidx.core.content.FileProvider
+import androidx.core.content.getSystemService
 import androidx.core.net.toUri
 import page.ooooo.geoshare.BuildConfig
 import page.ooooo.geoshare.R
@@ -21,6 +24,13 @@ import java.io.FileNotFoundException
 import java.util.Locale
 
 private const val TAG = "ContextExtensions"
+
+fun Context.copyToClipboard(text: String): Boolean {
+    val clipboardManager = getSystemService<ClipboardManager>() ?: return false
+    @Suppress("UsePropertyAccessSyntax")
+    clipboardManager.setPrimaryClip(ClipData.newPlainText(null, text))
+    return true
+}
 
 fun Context.startActivityOrFalse(intent: Intent): Boolean =
     try {
