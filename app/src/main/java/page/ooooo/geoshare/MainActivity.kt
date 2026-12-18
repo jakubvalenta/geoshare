@@ -8,6 +8,7 @@ import androidx.activity.viewModels
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dagger.hilt.android.AndroidEntryPoint
+import page.ooooo.geoshare.data.cache.CacheCleanupWorker
 import page.ooooo.geoshare.ui.BillingViewModel
 import page.ooooo.geoshare.ui.MainNavigation
 import page.ooooo.geoshare.ui.UserPreferenceViewModel
@@ -20,6 +21,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        CacheCleanupWorker.schedule(this)
         enableEdgeToEdge()
         setContent {
             val dynamicColor by userPreferenceViewModel.dynamicColor.collectAsStateWithLifecycle()
