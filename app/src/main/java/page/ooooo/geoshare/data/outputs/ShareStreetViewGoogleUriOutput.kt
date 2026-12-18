@@ -14,6 +14,7 @@ class ShareStreetViewGoogleUriOutput @Inject constructor(
     private val coordinateConverter: CoordinateConverter,
     private val uriQuote: UriQuote,
 ) : SharePointUriOutput {
+    override val category = OutputCategory.SHARE_URI
     override val id = "ShareStreetViewGoogleUriOutput"
 
     override fun getUriString(value: Point) =

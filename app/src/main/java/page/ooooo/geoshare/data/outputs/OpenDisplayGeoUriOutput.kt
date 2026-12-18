@@ -21,6 +21,7 @@ class OpenDisplayGeoUriOutput @Inject constructor(
     private val coordinateConverter: CoordinateConverter,
     private val uriQuote: UriQuote,
 ) : OpenPointUriOutput {
+    override val category = OutputCategory.OPEN_APP
     override val id = "OpenDisplayGeoUriOutput(activity=$activity)"
 
     override fun getUriString(value: Point) =

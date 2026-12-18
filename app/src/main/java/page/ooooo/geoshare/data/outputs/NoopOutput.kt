@@ -7,6 +7,7 @@ import page.ooooo.geoshare.R
 import page.ooooo.geoshare.data.android.AppDetails
 
 object NoopOutput : StringOutput {
+    override val category = OutputCategory.NOOP
     override val id = "NoopOutput"
 
     override suspend fun execute(value: String, context: Context) = ActionResult.SUCCEEDED

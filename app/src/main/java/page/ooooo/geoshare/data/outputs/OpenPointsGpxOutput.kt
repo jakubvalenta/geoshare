@@ -16,6 +16,7 @@ class OpenPointsGpxOutput @Inject constructor(
     private val coordinateConverter: CoordinateConverter,
     override val log: Log,
 ) : OpenPointsFileOutput {
+    override val category = OutputCategory.OPEN_APP
     override val id = "OpenPointsGpxOutput(activity=$activity)"
 
     override fun write(value: Points, writer: Appendable) {
@@ -25,6 +26,9 @@ class OpenPointsGpxOutput @Inject constructor(
     @Composable
     override fun label(appDetails: AppDetails) =
         stringResource(R.string.output_gpx_points_open)
+
+    override fun getMenuIcon(appDetails: AppDetails) =
+        ResourceIconDescriptor(R.drawable.route_24px)
 
     @Composable
     override fun automationLabel(appDetails: AppDetails) =

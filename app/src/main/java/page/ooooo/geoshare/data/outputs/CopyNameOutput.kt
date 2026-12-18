@@ -16,6 +16,7 @@ import javax.inject.Inject
 class CopyNameOutput @Inject constructor(
     override val uriQuote: UriQuote,
 ) : CopyPointTextOutput {
+    override val category = OutputCategory.COPY_NAME
     override val id = "CopyNameOutput"
 
     override fun getText(value: Point) =
@@ -25,9 +26,8 @@ class CopyNameOutput @Inject constructor(
     override fun label(appDetails: AppDetails) =
         stringResource(R.string.conversion_succeeded_copy_name)
 
-    @Composable
-    override fun automationSuccessText(appDetails: AppDetails) =
-        stringResource(R.string.conversion_automation_copy_name_succeeded)
+    override fun getMenuIcon(appDetails: AppDetails) =
+        ResourceIconDescriptor(R.drawable.content_copy_24px)
 
     override fun equals(other: Any?): Boolean {
         if (this === other) return true

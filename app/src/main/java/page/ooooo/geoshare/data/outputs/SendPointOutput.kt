@@ -4,7 +4,6 @@ import android.content.Context
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import page.ooooo.geoshare.R
 import page.ooooo.geoshare.data.android.AppDetails
@@ -25,13 +24,8 @@ class SendPointOutput @Inject constructor(
     override val activity: TextActivity,
     private val coordinateConverter: CoordinateConverter,
     private val uriQuote: UriQuote,
-) :
-    PointOutput.WithoutLocation,
-    Output.HasActivity<TextActivity>,
-    Output.HasErrorText,
-    Output.HasAutomationDelay,
-    Output.HasAutomationErrorText {
-
+) : PointOutput.WithoutLocation, Output.HasActivity<TextActivity> {
+    override val category = OutputCategory.OPEN_APP
     override val id = "SendPointOutput(activity=$activity)"
 
     fun getUriString(value: Point): String? =
@@ -60,28 +54,8 @@ class SendPointOutput @Inject constructor(
         appDetails[activity.packageName]?.let { DrawableIconDescriptor(it.icon) }
 
     @Composable
-    override fun errorText(appDetails: AppDetails) =
-        stringResource(R.string.conversion_succeeded_open_app_failed, appDetails[activity.packageName]?.label.orEmpty())
-
-    @Composable
     override fun automationLabel(appDetails: AppDetails) =
         stringResource(R.string.output_send_via, appDetails[activity.packageName]?.label.orEmpty())
-
-    @Composable
-    override fun automationErrorText(appDetails: AppDetails) =
-        stringResource(
-            R.string.conversion_automation_open_app_failed,
-            appDetails[activity.packageName]?.label.orEmpty()
-        )
-
-    @Composable
-    override fun automationWaitingText(counterSec: Int, appDetails: AppDetails) =
-        pluralStringResource(
-            R.plurals.conversion_automation_open_app_waiting,
-            counterSec,
-            appDetails[activity.packageName]?.label.orEmpty(),
-            counterSec,
-        )
 
     override fun equals(other: Any?): Boolean {
         if (this === other) return true

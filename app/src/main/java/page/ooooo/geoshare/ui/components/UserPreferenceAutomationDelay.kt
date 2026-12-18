@@ -27,7 +27,7 @@ import page.ooooo.geoshare.data.billing.BillingStatus
 import page.ooooo.geoshare.data.billing.Feature
 import page.ooooo.geoshare.data.geo.CoordinateConverter
 import page.ooooo.geoshare.data.geo.Geometries
-import page.ooooo.geoshare.data.outputs.Output
+import page.ooooo.geoshare.data.preferences.Automation
 import page.ooooo.geoshare.data.preferences.AutomationDelayPreference
 import page.ooooo.geoshare.data.preferences.SavePointsGpxAutomation
 import page.ooooo.geoshare.data.preferences.UserPreferenceValues
@@ -54,7 +54,7 @@ fun UserPreferenceAutomationDelayListItem(
 
     val enabled = billingStatus is BillingStatus.Purchased &&
         AutomationFeature in billingFeatures &&
-        state.option.output is Output.HasAutomationDelay
+        state.option.automation is Automation.HasDelay
 
     SegmentedListItem(
         selected = selected,

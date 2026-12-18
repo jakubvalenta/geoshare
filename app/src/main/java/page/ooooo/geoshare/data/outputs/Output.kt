@@ -9,11 +9,25 @@ import page.ooooo.geoshare.data.android.AppDetails
 import page.ooooo.geoshare.data.geo.Point
 import page.ooooo.geoshare.data.geo.Points
 
+enum class OutputCategory {
+    NOOP,
+    COPY_COORDS,
+    COPY_LINK,
+    COPY_NAME,
+    OPEN_APP,
+    SAVE_FILE,
+    SAVE_TO_CONTACT,
+    SHARE_FILE,
+    SHARE_URI,
+}
+
 sealed interface Output<T> {
     /**
      * A unique id of the output and its parameters. Used as a LazyList key, testTag, etc.
      */
     val id: String
+
+    val category: OutputCategory
 
     fun toAction(value: T): Action<T>
 
@@ -41,31 +55,6 @@ sealed interface Output<T> {
     interface HasActivity<T : AppActivity> {
         @Suppress("EmptyMethod")
         val activity: T
-    }
-
-    interface HasErrorText {
-        @Composable
-        fun errorText(appDetails: AppDetails): String
-    }
-
-    interface HasSuccessText {
-        @Composable
-        fun successText(appDetails: AppDetails): String
-    }
-
-    interface HasAutomationErrorText {
-        @Composable
-        fun automationErrorText(appDetails: AppDetails): String
-    }
-
-    interface HasAutomationSuccessText {
-        @Composable
-        fun automationSuccessText(appDetails: AppDetails): String
-    }
-
-    interface HasAutomationDelay {
-        @Composable
-        fun automationWaitingText(counterSec: Int, appDetails: AppDetails): String
     }
 }
 

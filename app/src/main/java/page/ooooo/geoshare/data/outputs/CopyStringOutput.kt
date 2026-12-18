@@ -9,7 +9,8 @@ import androidx.core.content.getSystemService
 import page.ooooo.geoshare.R
 import page.ooooo.geoshare.data.android.AppDetails
 
-object CopyStringOutput : StringOutput, Output.HasSuccessText {
+object CopyStringOutput : StringOutput {
+    override val category = OutputCategory.COPY_LINK
     override val id = "CopyStringOutput"
 
     override suspend fun execute(value: String, context: Context) =
@@ -27,8 +28,4 @@ object CopyStringOutput : StringOutput, Output.HasSuccessText {
 
     override fun getMenuIcon(appDetails: AppDetails) =
         ResourceIconDescriptor(R.drawable.content_copy_24px)
-
-    @Composable
-    override fun successText(appDetails: AppDetails) =
-        stringResource(R.string.copying_finished)
 }

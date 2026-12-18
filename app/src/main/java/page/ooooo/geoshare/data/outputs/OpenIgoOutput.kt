@@ -3,7 +3,6 @@ package page.ooooo.geoshare.data.outputs
 import android.content.Context
 import android.content.Intent
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import page.ooooo.geoshare.R
 import page.ooooo.geoshare.data.android.AppDetails
@@ -19,11 +18,8 @@ import javax.inject.Inject
 class OpenIgoOutput @Inject constructor(
     override val activity: IgoActivity,
     private val coordinateConverter: CoordinateConverter,
-) : PointOutput.WithoutLocation,
-    Output.HasActivity<IgoActivity>,
-    Output.HasErrorText,
-    Output.HasAutomationDelay,
-    Output.HasAutomationErrorText {
+) : PointOutput.WithoutLocation, Output.HasActivity<IgoActivity> {
+    override val category = OutputCategory.OPEN_APP
     override val id = "OpenIgoOutput(activity=$activity)"
 
     override fun isEnabled(value: Point) =
@@ -56,29 +52,6 @@ class OpenIgoOutput @Inject constructor(
 
     override fun getMenuIcon(appDetails: AppDetails) =
         ResourceIconDescriptor(R.drawable.navigation_24px)
-
-    @Composable
-    override fun errorText(appDetails: AppDetails) =
-        stringResource(
-            R.string.conversion_succeeded_open_app_failed,
-            appDetails[activity.packageName]?.label.orEmpty(),
-        )
-
-    @Composable
-    override fun automationErrorText(appDetails: AppDetails) =
-        stringResource(
-            R.string.conversion_automation_open_app_failed,
-            appDetails[activity.packageName]?.label.orEmpty(),
-        )
-
-    @Composable
-    override fun automationWaitingText(counterSec: Int, appDetails: AppDetails) =
-        pluralStringResource(
-            R.plurals.conversion_automation_open_app_waiting,
-            counterSec,
-            appDetails[activity.packageName]?.label.orEmpty(),
-            counterSec,
-        )
 
     @Composable
     override fun automationLabel(appDetails: AppDetails) =

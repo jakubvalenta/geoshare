@@ -25,11 +25,11 @@ import page.ooooo.geoshare.data.outputs.BasicAction
 import page.ooooo.geoshare.data.outputs.FileAction
 import page.ooooo.geoshare.data.outputs.LocationAction
 import page.ooooo.geoshare.data.outputs.NoopAction
-import page.ooooo.geoshare.data.outputs.Output
 import page.ooooo.geoshare.data.outputs.PointOutput
 import page.ooooo.geoshare.data.outputs.PointsOutput
 import page.ooooo.geoshare.data.outputs.StringOutput
 import page.ooooo.geoshare.data.preferences.ActivityAutomation
+import page.ooooo.geoshare.data.preferences.Automation
 import page.ooooo.geoshare.data.preferences.AutomationDelayPreference
 import page.ooooo.geoshare.data.preferences.AutomationPreference
 import page.ooooo.geoshare.data.preferences.BasicAutomation
@@ -129,9 +129,9 @@ data class AutomationRequested(
                 is PointsOutput -> output.toAction(points)
                 is StringOutput -> NoopAction
             }
-            if (output is Output.HasAutomationDelay) {
+            if (automation is Automation.HasDelay) {
                 val delay = stateContext.userPreferenceRepository.getValue(AutomationDelayPreference)
-                return ActionWaiting(action, output, isAutomation = true, delay = delay)
+                return ActionWaiting(action, isAutomation = true, delay = delay)
             }
             return ActionReady(action, isAutomation = true)
         }
@@ -147,7 +147,6 @@ data class AutomationRequested(
 
 data class ActionWaiting(
     val action: Action<*>,
-    val output: Output.HasAutomationDelay,
     @Suppress("SameParameterValue") val isAutomation: Boolean,
     val delay: Duration,
 ) : ActionState {
@@ -160,7 +159,7 @@ data class ActionWaiting(
         ActionCompleted(ActionResult.FAILED)
     }
 
-    override fun toString() = "ActionWaiting(action=$action, output=$output, isAutomation=$isAutomation, delay=$delay)"
+    override fun toString() = "ActionWaiting(action=$action, isAutomation=$isAutomation, delay=$delay)"
 }
 
 data class ActionReady(
@@ -214,39 +213,20 @@ data class ActionRan(
     val isAutomation: Boolean,
 ) : ActionState {
     override suspend fun transition(stateContext: ActionStateContext): ActionState =
-        action.output.let { output ->
-            if (!isAutomation) {
-                when (actionResult) {
-                    ActionResult.SUCCEEDED, ActionResult.SUCCEEDED_AND_OPENED_APP ->
-                        if (output is Output.HasSuccessText) {
-                            ActionSucceeded(actionResult, output)
-                        } else {
-                            ActionCompleted(actionResult)
-                        }
+        if (!isAutomation) {
+            when (actionResult) {
+                ActionResult.SUCCEEDED, ActionResult.SUCCEEDED_AND_OPENED_APP ->
+                    ActionSucceeded(action, actionResult)
 
-                    ActionResult.FAILED ->
-                        if (output is Output.HasErrorText) {
-                            ActionFailed(output)
-                        } else {
-                            ActionCompleted(actionResult)
-                        }
-                }
-            } else {
-                when (actionResult) {
-                    ActionResult.SUCCEEDED, ActionResult.SUCCEEDED_AND_OPENED_APP ->
-                        if (output is Output.HasAutomationSuccessText) {
-                            ActionAutomationSucceeded(actionResult, output)
-                        } else {
-                            ActionCompleted(actionResult)
-                        }
+                ActionResult.FAILED -> ActionFailed(action)
+            }
+        } else {
+            when (actionResult) {
+                ActionResult.SUCCEEDED, ActionResult.SUCCEEDED_AND_OPENED_APP ->
+                    ActionAutomationSucceeded(action, actionResult)
 
-                    ActionResult.FAILED ->
-                        if (output is Output.HasAutomationErrorText) {
-                            ActionAutomationFailed(output)
-                        } else {
-                            ActionCompleted(actionResult)
-                        }
-                }
+                ActionResult.FAILED ->
+                    ActionAutomationFailed(action)
             }
         }
 
@@ -254,8 +234,8 @@ data class ActionRan(
 }
 
 data class ActionSucceeded(
+    val action: Action<*>,
     val actionResult: ActionResult,
-    val output: Output.HasSuccessText,
 ) : ActionState {
     override suspend fun transition(stateContext: ActionStateContext): ActionState {
         try {
@@ -266,12 +246,12 @@ data class ActionSucceeded(
         return ActionCompleted(actionResult)
     }
 
-    override fun toString() = "ActionSucceeded(actionResult=$actionResult, output=$output)"
+    override fun toString() = "ActionSucceeded(action=$action, actionResult=$actionResult)"
 }
 
 data class ActionAutomationSucceeded(
+    val action: Action<*>,
     val actionResult: ActionResult,
-    val output: Output.HasAutomationSuccessText,
 ) : ActionState {
     override suspend fun transition(stateContext: ActionStateContext): ActionState {
         try {
@@ -282,11 +262,11 @@ data class ActionAutomationSucceeded(
         return ActionCompleted(actionResult)
     }
 
-    override fun toString() = "ActionAutomationSucceeded(actionResult=$actionResult, output=$output)"
+    override fun toString() = "ActionAutomationSucceeded(action=$action, actionResult=$actionResult)"
 }
 
 data class ActionFailed(
-    val output: Output.HasErrorText,
+    val action: Action<*>,
 ) : ActionState {
     override suspend fun transition(stateContext: ActionStateContext): ActionState {
         try {
@@ -297,11 +277,11 @@ data class ActionFailed(
         return ActionCompleted(ActionResult.FAILED)
     }
 
-    override fun toString() = "ActionFailed(output=$output)"
+    override fun toString() = "ActionFailed(action=$action)"
 }
 
 data class ActionAutomationFailed(
-    val output: Output.HasAutomationErrorText,
+    val action: Action<*>,
 ) : ActionState {
     override suspend fun transition(stateContext: ActionStateContext): ActionState {
         try {
@@ -312,7 +292,7 @@ data class ActionAutomationFailed(
         return ActionCompleted(ActionResult.FAILED)
     }
 
-    override fun toString() = "ActionAutomationFailed(output=$output)"
+    override fun toString() = "ActionAutomationFailed(action=$action)"
 }
 
 data class ActionCompleted(
@@ -368,7 +348,7 @@ data class LocationReceived(
     val location: Point?,
 ) : ActionState {
     override suspend fun transition(stateContext: ActionStateContext): ActionState = if (location == null) {
-        LocationFindingFailed(ActionResult.FAILED)
+        LocationFindingFailed(action, ActionResult.FAILED, isAutomation)
     } else {
         LocationActionReady(action, isAutomation, location)
     }
@@ -377,7 +357,9 @@ data class LocationReceived(
 }
 
 data class LocationFindingFailed(
+    val action: LocationAction<*>,
     val actionResult: ActionResult,
+    val isAutomation: Boolean,
 ) : ActionState {
     override suspend fun transition(stateContext: ActionStateContext): ActionState {
         try {

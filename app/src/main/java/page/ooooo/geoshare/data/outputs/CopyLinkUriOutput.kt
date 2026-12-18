@@ -16,6 +16,7 @@ class CopyLinkUriOutput @Inject constructor(
     private val coordinateConverter: CoordinateConverter,
     override val uriQuote: UriQuote,
 ) : CopyPointTextOutput {
+    override val category = OutputCategory.COPY_LINK
     override val id = "CopyLinkUriOutput"
 
     override fun getText(value: Point) =
@@ -30,12 +31,11 @@ class CopyLinkUriOutput @Inject constructor(
     override fun label(appDetails: AppDetails) =
         stringResource(R.string.conversion_succeeded_copy_link, link.name)
 
+    override fun getMenuIcon(appDetails: AppDetails) =
+        ResourceIconDescriptor(R.drawable.content_copy_24px)
+
     override fun getIcon(appDetails: AppDetails) =
         link.icon
-
-    @Composable
-    override fun automationSuccessText(appDetails: AppDetails) =
-        stringResource(R.string.conversion_automation_copy_link_succeeded)
 
     override fun equals(other: Any?): Boolean {
         if (this === other) return true

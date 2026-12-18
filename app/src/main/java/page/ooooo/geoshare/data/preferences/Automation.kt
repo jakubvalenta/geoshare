@@ -7,7 +7,9 @@ import page.ooooo.geoshare.data.database.UUIDSerializer
 import java.util.UUID
 
 @Serializable
-sealed interface Automation
+sealed interface Automation {
+    interface HasDelay
+}
 
 sealed interface BasicAutomation : Automation
 
@@ -95,85 +97,85 @@ object NoopAutomation : BasicAutomation
 
 @Serializable
 @SerialName("OPEN_APP")
-data class OpenDisplayGeoUriAutomation(override val packageName: String?) : ActivityAutomation
+data class OpenDisplayGeoUriAutomation(override val packageName: String?) : ActivityAutomation, Automation.HasDelay
 
 @Serializable
 @SerialName("OPEN_DISPLAY_CARTES_IGN_URL")
-data class OpenDisplayCartesIGNUrlAutomation(override val packageName: String?) : ActivityAutomation
+data class OpenDisplayCartesIGNUrlAutomation(override val packageName: String?) : ActivityAutomation, Automation.HasDelay
 
 @Serializable
 @SerialName("OPEN_DISPLAY_MAGIC_EARTH_URI")
-data class OpenDisplayMagicEarthUriAutomation(override val packageName: String?) : ActivityAutomation
+data class OpenDisplayMagicEarthUriAutomation(override val packageName: String?) : ActivityAutomation, Automation.HasDelay
 
 @Serializable
 @SerialName("OPEN_IGO")
-data class OpenIgoAutomation(override val packageName: String?) : ActivityAutomation
+data class OpenIgoAutomation(override val packageName: String?) : ActivityAutomation, Automation.HasDelay
 
 @Serializable
 @SerialName("OPEN_APP_GOOGLE_MAPS_NAVIGATE_TO")
-data class OpenNavigationGoogleUriAutomation(override val packageName: String?) : ActivityAutomation
+data class OpenNavigationGoogleUriAutomation(override val packageName: String?) : ActivityAutomation, Automation.HasDelay
 
 @Serializable
 @SerialName("OPEN_APP_MAGIC_EARTH_NAVIGATE_TO")
-data class OpenNavigationMagicEarthUriAutomation(override val packageName: String?) : ActivityAutomation
+data class OpenNavigationMagicEarthUriAutomation(override val packageName: String?) : ActivityAutomation, Automation.HasDelay
 
 @Serializable
 @SerialName("OPEN_APP_GOOGLE_MAPS_STREET_VIEW")
-data class OpenStreetViewGoogleUriAutomation(override val packageName: String?) : ActivityAutomation
+data class OpenStreetViewGoogleUriAutomation(override val packageName: String?) : ActivityAutomation, Automation.HasDelay
 
 @Serializable
 @SerialName("OPEN_GPX_POINTS")
-data class OpenPointsGpxAutomation(override val packageName: String?) : ActivityAutomation
+data class OpenPointsGpxAutomation(override val packageName: String?) : ActivityAutomation, Automation.HasDelay
 
 @Serializable
 @SerialName("OPEN_GPX_ROUTE_MANY")
-data class OpenRouteGpxAutomation(override val packageName: String?) : ActivityAutomation
+data class OpenRouteGpxAutomation(override val packageName: String?) : ActivityAutomation, Automation.HasDelay
 
 @Serializable
 @SerialName("OPEN_APP_GPX_ROUTE")
-data class OpenRouteOnePointGpxAutomation(override val packageName: String?) : ActivityAutomation
+data class OpenRouteOnePointGpxAutomation(override val packageName: String?) : ActivityAutomation, Automation.HasDelay
 
 @Serializable
 @SerialName("SAVE_GPX_POINT")
-object SavePointGpxAutomation : BasicAutomation
+object SavePointGpxAutomation : BasicAutomation, Automation.HasDelay
 
 @Serializable
 @SerialName("SAVE_GPX")
-object SavePointsGpxAutomation : BasicAutomation
+object SavePointsGpxAutomation : BasicAutomation, Automation.HasDelay
 
 @Serializable
 @SerialName("SAVE_GPX_ROUTE_MANY")
-object SaveRouteGpxAutomation : BasicAutomation
+object SaveRouteGpxAutomation : BasicAutomation, Automation.HasDelay
 
 @Serializable
 @SerialName("SAVE_POINT_TO_CONTACT")
-object SavePointToContactAutomation : BasicAutomation
+object SavePointToContactAutomation : BasicAutomation, Automation.HasDelay
 
 @Serializable
 @SerialName("SEND_POINT")
-data class SendPointAutomation(override val packageName: String?) : ActivityAutomation
+data class SendPointAutomation(override val packageName: String?) : ActivityAutomation, Automation.HasDelay
 
 @Serializable
 @SerialName("SHARE")
-object ShareDisplayGeoUriAutomation : BasicAutomation
+object ShareDisplayGeoUriAutomation : BasicAutomation, Automation.HasDelay
 
 @Serializable
 @SerialName("SHARE_LINK_URI")
 data class ShareLinkUriAutomation(@Serializable(with = UUIDSerializer::class) override val linkUUID: UUID) :
-    LinkAutomation
+    LinkAutomation, Automation.HasDelay
 
 @Serializable
 @SerialName("SHARE_GPX_ROUTE")
-object ShareRouteGpxAutomation : BasicAutomation
+object ShareRouteGpxAutomation : BasicAutomation, Automation.HasDelay
 
 @Serializable
 @SerialName("SHARE_POINTS_GPX")
-object SharePointsGpxAutomation : BasicAutomation
+object SharePointsGpxAutomation : BasicAutomation, Automation.HasDelay
 
 @Serializable
 @SerialName("SHARE_NAVIGATION_GOOGLE_URI")
-object ShareNavigationGoogleUriAutomation : BasicAutomation
+object ShareNavigationGoogleUriAutomation : BasicAutomation, Automation.HasDelay
 
 @Serializable
 @SerialName("SHARE_STREET_VIEW_GOOGLE_URI")
-object ShareStreetViewGoogleUriAutomation : BasicAutomation
+object ShareStreetViewGoogleUriAutomation : BasicAutomation, Automation.HasDelay

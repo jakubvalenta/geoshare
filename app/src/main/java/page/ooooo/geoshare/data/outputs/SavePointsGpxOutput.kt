@@ -13,6 +13,7 @@ import javax.inject.Inject
 class SavePointsGpxOutput @Inject constructor(
     private val coordinateConverter: CoordinateConverter,
 ) : SavePointsFileOutput {
+    override val category = OutputCategory.SAVE_FILE
     override val id = "SavePointsGpxOutput"
 
     override fun getFilename(resources: Resources) =
@@ -31,6 +32,9 @@ class SavePointsGpxOutput @Inject constructor(
     @Composable
     override fun label(appDetails: AppDetails) =
         stringResource(R.string.conversion_succeeded_save_gpx)
+
+    override fun getMenuIcon(appDetails: AppDetails) =
+        ResourceIconDescriptor(R.drawable.download_24px)
 
     override fun equals(other: Any?): Boolean {
         if (this === other) return true

@@ -15,6 +15,7 @@ class CopyCoordsDecOutput @Inject constructor(
     private val coordinateConverter: CoordinateConverter,
     override val uriQuote: UriQuote,
 ) : CopyPointTextOutput {
+    override val category = OutputCategory.COPY_COORDS
     override val id = "CopyCoordsDecOutput"
 
     override fun getText(value: Point) =
@@ -24,13 +25,12 @@ class CopyCoordsDecOutput @Inject constructor(
     override fun label(appDetails: AppDetails) =
         stringResource(R.string.conversion_succeeded_copy_coordinates)
 
+    override fun getMenuIcon(appDetails: AppDetails) =
+        ResourceIconDescriptor(R.drawable.content_copy_24px)
+
     @Composable
     override fun automationDescription() =
         CoordinateFormatter.formatDecCoords(WGS84Point.Kilimanjaro)
-
-    @Composable
-    override fun automationSuccessText(appDetails: AppDetails) =
-        stringResource(R.string.conversion_automation_copy_succeeded)
 
     override fun equals(other: Any?): Boolean {
         if (this === other) return true

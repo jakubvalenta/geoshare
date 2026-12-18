@@ -12,6 +12,7 @@ import javax.inject.Inject
 class ShareRouteGpxOutput @Inject constructor(
     private val coordinateConverter: CoordinateConverter,
 ) : SharePointsFileOutput {
+    override val category = OutputCategory.SHARE_FILE
     override val id = "ShareRouteGpxOutput"
 
     override fun write(value: Points, writer: Appendable) {
@@ -21,6 +22,9 @@ class ShareRouteGpxOutput @Inject constructor(
     @Composable
     override fun label(appDetails: AppDetails) =
         stringResource(R.string.output_gpx_route_share)
+
+    override fun getMenuIcon(appDetails: AppDetails) =
+        ResourceIconDescriptor(R.drawable.route_24px)
 
     override fun equals(other: Any?): Boolean {
         if (this === other) return true

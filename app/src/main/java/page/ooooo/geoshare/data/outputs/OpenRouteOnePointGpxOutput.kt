@@ -2,7 +2,6 @@ package page.ooooo.geoshare.data.outputs
 
 import android.content.Context
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import kotlinx.collections.immutable.persistentListOf
 import page.ooooo.geoshare.R
@@ -25,9 +24,8 @@ class OpenRouteOnePointGpxOutput @Inject constructor(
     override val activity: FileActivity,
     private val coordinateConverter: CoordinateConverter,
     private val log: Log,
-) : PointOutput.WithLocation, Output.HasActivity<FileActivity>, Output.HasErrorText, Output.HasAutomationDelay,
-    Output.HasAutomationErrorText {
-
+) : PointOutput.WithLocation, Output.HasActivity<FileActivity> {
+    override val category = OutputCategory.OPEN_APP
     override val id = "OpenRouteOnePointGpxOutput(activity=$activity)"
 
     fun write(location: Point, value: Point, writer: Appendable) {
@@ -58,27 +56,8 @@ class OpenRouteOnePointGpxOutput @Inject constructor(
     )
 
     @Composable
-    override fun errorText(appDetails: AppDetails) = stringResource(
-        R.string.conversion_succeeded_open_app_failed,
-        appDetails[activity.packageName]?.label.orEmpty(),
-    )
-
-    @Composable
     override fun automationLabel(appDetails: AppDetails) = stringResource(
         R.string.conversion_succeeded_open_app_navigate_to, appDetails[activity.packageName]?.label.orEmpty()
-    )
-
-    @Composable
-    override fun automationErrorText(appDetails: AppDetails) = stringResource(
-        R.string.conversion_automation_open_app_failed, appDetails[activity.packageName]?.label.orEmpty()
-    )
-
-    @Composable
-    override fun automationWaitingText(counterSec: Int, appDetails: AppDetails) = pluralStringResource(
-        R.plurals.conversion_automation_open_app_waiting,
-        counterSec,
-        appDetails[activity.packageName]?.label.orEmpty(),
-        counterSec,
     )
 
     override fun equals(other: Any?): Boolean {
