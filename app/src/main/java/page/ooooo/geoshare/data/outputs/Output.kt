@@ -29,6 +29,7 @@ sealed interface Output<T> {
 
     val category: OutputCategory
 
+    @Suppress("SameReturnValue")
     val activity: AppActivity? get() = null
 
     fun toAction(value: T): Action<T>
