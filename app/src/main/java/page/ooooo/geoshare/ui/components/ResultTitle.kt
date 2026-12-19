@@ -33,7 +33,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -64,7 +63,6 @@ import page.ooooo.geoshare.data.log.FakeLog
 import page.ooooo.geoshare.data.outputs.ActionResult
 import page.ooooo.geoshare.data.outputs.OpenDisplayGeoUriOutput
 import page.ooooo.geoshare.data.outputs.OpenRouteOnePointGpxOutput
-import page.ooooo.geoshare.data.outputs.OutputCategory
 import page.ooooo.geoshare.data.outputs.SavePointsGpxOutput
 import page.ooooo.geoshare.data.state.ActionAutomationFailed
 import page.ooooo.geoshare.data.state.ActionAutomationSucceeded
@@ -89,12 +87,14 @@ import page.ooooo.geoshare.data.state.LocationRationaleShown
 import page.ooooo.geoshare.data.state.LocationReceived
 import page.ooooo.geoshare.data.uri.DefaultUriQuote
 import page.ooooo.geoshare.ui.UserPreferenceGroupId
-import page.ooooo.geoshare.ui.components.ResultTitleState.*
+import page.ooooo.geoshare.ui.components.ResultTitleState.Failed
+import page.ooooo.geoshare.ui.components.ResultTitleState.Loading
+import page.ooooo.geoshare.ui.components.ResultTitleState.Succeeded
+import page.ooooo.geoshare.ui.components.ResultTitleState.Waiting
 import page.ooooo.geoshare.ui.theme.AppTheme
 import page.ooooo.geoshare.ui.theme.LocalSpacing
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
-import kotlin.time.DurationUnit
 
 private sealed interface ResultTitleState {
     data class Failed(val message: String) : ResultTitleState
@@ -109,13 +109,13 @@ private fun ActionState.toResultTitleState(appDetails: AppDetails, counter: Dura
         ActionState.Initial -> null
         ActivityFinishingRequested -> null
         is ActionCompleted -> null
-        is ActionFailed -> this.getMessage(appDetails)?.let { message -> Failed(message) }
-        is ActionSucceeded -> this.getMessage()?.let { message -> Succeeded(message) }
-        is ActionAutomationFailed -> this.getMessage(appDetails)?.let { message -> Failed(message) }
-        is ActionAutomationSucceeded -> this.getMessage()?.let { message -> Succeeded(message) }
+        is ActionFailed -> action.output.errorMessage(appDetails)?.let { Failed(it) }
+        is ActionSucceeded -> action.output.successMessage()?.let { Succeeded(it) }
+        is ActionAutomationFailed -> action.output.automationErrorMessage(appDetails)?.let { Failed(it) }
+        is ActionAutomationSucceeded -> action.output.automationSuccessMessage()?.let { Succeeded(it) }
         is ActionRan -> null
         is ActionReady -> null
-        is ActionWaiting -> this.getMessage(appDetails, counter)?.let { message -> Waiting(this.delay, message) }
+        is ActionWaiting -> action.output.automationWaitingMessage(appDetails, counter)?.let { Waiting(delay, it) }
         is AutomationRequested -> null
         is BasicActionReady -> null
         is FileActionReady -> null
@@ -128,91 +128,6 @@ private fun ActionState.toResultTitleState(appDetails: AppDetails, counter: Dura
         is LocationRationaleShown -> null
         is LocationReceived -> null
     }
-
-@Composable
-private fun ActionSucceeded.getMessage(): String? =
-    when (action.output.category) {
-        OutputCategory.NOOP -> null
-        OutputCategory.COPY_COORDS, OutputCategory.COPY_LINK, OutputCategory.COPY_NAME -> stringResource(R.string.copying_finished)
-        OutputCategory.OPEN_APP -> null
-        OutputCategory.SAVE_TO_CONTACT -> null
-        OutputCategory.SAVE_FILE -> stringResource(R.string.conversion_succeeded_save_gpx_succeeded)
-        OutputCategory.SHARE_FILE, OutputCategory.SHARE_URI -> null
-    }
-
-@Composable
-private fun ActionFailed.getMessage(appDetails: AppDetails): String? =
-    when (action.output.category) {
-        OutputCategory.NOOP -> null
-        OutputCategory.COPY_COORDS, OutputCategory.COPY_LINK, OutputCategory.COPY_NAME -> null
-        OutputCategory.OPEN_APP ->
-            stringResource(
-                R.string.conversion_succeeded_open_app_failed,
-                action.output.activity?.let { activity -> appDetails[activity.packageName]?.label }.orEmpty(),
-            )
-        OutputCategory.SAVE_TO_CONTACT -> stringResource(R.string.output_save_to_contact_failed)
-        OutputCategory.SAVE_FILE -> stringResource(R.string.conversion_succeeded_save_gpx_failed)
-        OutputCategory.SHARE_FILE -> stringResource(R.string.output_gpx_route_share_failed)
-        OutputCategory.SHARE_URI -> stringResource(R.string.conversion_succeeded_apps_not_found)
-    }
-
-@Composable
-private fun ActionAutomationSucceeded.getMessage(): String? =
-    when (action.output.category) {
-        OutputCategory.NOOP -> null
-        OutputCategory.COPY_COORDS -> stringResource(R.string.conversion_automation_copy_succeeded)
-        OutputCategory.COPY_LINK -> stringResource(R.string.conversion_automation_copy_link_succeeded)
-        OutputCategory.COPY_NAME -> stringResource(R.string.conversion_automation_copy_name_succeeded)
-        OutputCategory.OPEN_APP -> null
-        OutputCategory.SAVE_TO_CONTACT -> null
-        OutputCategory.SAVE_FILE -> stringResource(R.string.conversion_automation_save_gpx_succeeded)
-        OutputCategory.SHARE_FILE -> stringResource(R.string.output_gpx_route_share_automation_succeeded)
-        OutputCategory.SHARE_URI -> stringResource(R.string.conversion_succeeded_apps_not_found)
-    }
-
-@Composable
-private fun ActionAutomationFailed.getMessage(appDetails: AppDetails): String? =
-    when (action.output.category) {
-        OutputCategory.NOOP -> null
-        OutputCategory.COPY_COORDS, OutputCategory.COPY_LINK, OutputCategory.COPY_NAME -> null
-        OutputCategory.OPEN_APP ->
-            stringResource(
-                R.string.conversion_automation_open_app_failed,
-                action.output.activity?.let { activity -> appDetails[activity.packageName]?.label }.orEmpty(),
-            )
-
-        OutputCategory.SAVE_TO_CONTACT -> stringResource(R.string.output_save_to_contact_automation_failed)
-        OutputCategory.SAVE_FILE -> stringResource(R.string.conversion_succeeded_save_gpx_failed)
-        OutputCategory.SHARE_FILE -> stringResource(R.string.output_gpx_route_share_automation_failed)
-        OutputCategory.SHARE_URI -> stringResource(R.string.conversion_automation_share_failed)
-    }
-
-@Composable
-private fun ActionWaiting.getMessage(appDetails: AppDetails, counter: Duration): String? {
-    val counterSec = counter.toInt(DurationUnit.SECONDS)
-    return when (action.output.category) {
-        OutputCategory.NOOP -> null
-        OutputCategory.COPY_COORDS, OutputCategory.COPY_LINK, OutputCategory.COPY_NAME -> null
-        OutputCategory.OPEN_APP ->
-            pluralStringResource(
-                R.plurals.conversion_automation_open_app_waiting,
-                counterSec,
-                action.output.activity?.let { activity -> appDetails[activity.packageName]?.label }.orEmpty(),
-                counterSec,
-            )
-
-        OutputCategory.SAVE_TO_CONTACT -> null
-
-        OutputCategory.SAVE_FILE ->
-            pluralStringResource(R.plurals.conversion_automation_save_gpx_waiting, counterSec, counterSec)
-
-        OutputCategory.SHARE_FILE ->
-            pluralStringResource(R.plurals.output_gpx_route_share_automation_waiting, counterSec, counterSec)
-
-        OutputCategory.SHARE_URI ->
-            pluralStringResource(R.plurals.conversion_automation_share_waiting, counterSec, counterSec)
-    }
-}
 
 @Composable
 fun ResultTitle(
