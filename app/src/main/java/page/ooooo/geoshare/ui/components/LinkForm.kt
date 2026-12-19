@@ -256,7 +256,7 @@ fun LinkForm(
                 val output = CopyLinkUriOutput(link, coordinateConverter, uriQuote)
                 ChipEnabledBox(
                     label = output.getLabel(appDetails, resources),
-                    icon = link.icon,
+                    icon = output.getLinkIcon(),
                     onClick = { onSetChipEnabled(!chipEnabled) },
                 )
             }
@@ -469,7 +469,7 @@ private fun SheetEnabledBox(headlineText: String, supportingText: String?, icon:
 }
 
 @Composable
-private fun ChipEnabledBox(label: String, icon: IconDescriptor, onClick: () -> Unit) {
+private fun ChipEnabledBox(label: String, icon: IconDescriptor?, onClick: () -> Unit) {
     val spacing = LocalSpacing.current
 
     Surface(
@@ -482,7 +482,7 @@ private fun ChipEnabledBox(label: String, icon: IconDescriptor, onClick: () -> U
             StyledChip(
                 label = { Text(label) },
                 modifier = Modifier.widthIn(min = 150.dp),
-                icon = { IconFromDescriptor(icon, contentDescription = null) },
+                icon = icon?.let { { IconFromDescriptor(it, contentDescription = null) } },
                 onClick = onClick,
             )
         }

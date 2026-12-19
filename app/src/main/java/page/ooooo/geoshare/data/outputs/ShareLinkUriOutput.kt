@@ -2,10 +2,13 @@ package page.ooooo.geoshare.data.outputs
 
 import android.content.Context
 import android.content.res.Resources
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Search
 import page.ooooo.geoshare.R
 import page.ooooo.geoshare.data.android.AppDetails
 import page.ooooo.geoshare.data.android.openUriInDefaultApp
 import page.ooooo.geoshare.data.database.Link
+import page.ooooo.geoshare.data.database.LinkType
 import page.ooooo.geoshare.data.formatters.UriFormatter
 import page.ooooo.geoshare.data.geo.CoordinateConverter
 import page.ooooo.geoshare.data.geo.Point
@@ -19,7 +22,12 @@ class ShareLinkUriOutput @Inject constructor(
 ) : PointOutput.WithoutLocation {
     override val id = "ShareLinkUriOutput(link.uuid=${link.uuid})"
     override val category = OutputCategory.SHARE_URI
-    override val icon = link.icon
+    override val icon = when (link.type) {
+        LinkType.DISPLAY -> ResourceIconDescriptor(R.drawable.location_on_24px)
+        LinkType.NAVIGATION -> ResourceIconDescriptor(R.drawable.navigation_24px)
+        LinkType.SEARCH -> ImageVectorIconDescriptor(Icons.Default.Search)
+        LinkType.STREET_VIEW -> ResourceIconDescriptor(R.drawable.streetview_24px)
+    }
 
     fun getUriString(value: Point) =
         UriFormatter.formatUriString(
