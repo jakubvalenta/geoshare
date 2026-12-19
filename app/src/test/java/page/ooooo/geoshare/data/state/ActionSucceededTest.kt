@@ -1,5 +1,6 @@
 package page.ooooo.geoshare.data.state
 
+import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
@@ -16,12 +17,13 @@ import kotlin.time.measureTime
 class ActionSucceededTest {
     private val coordinateConverter: CoordinateConverter = mock()
     private val output = SavePointsGpxOutput(coordinateConverter)
+    private val action = output.toAction(persistentListOf())
     private val actionResult = ActionResult.SUCCEEDED_AND_OPENED_APP
     private val actionStateContext: ActionStateContext = mock()
 
     @Test
     fun transition_whenExecutionIsNotCancelled_waitsAndReturnsActionCompleted() = runTest {
-        val state = ActionSucceeded(actionResult, output)
+        val state = ActionSucceeded(action, actionResult)
         val workDuration = testScheduler.timeSource.measureTime {
             assertEquals(
                 ActionCompleted(actionResult),
@@ -33,7 +35,7 @@ class ActionSucceededTest {
 
     @Test
     fun transition_whenExecutionIsCancelled_returnsActionCompleted() = runTest {
-        val state = ActionSucceeded(actionResult, output)
+        val state = ActionSucceeded(action, actionResult)
         var res: ActionState? = null
         val job = launch {
             res = state.transition(actionStateContext)

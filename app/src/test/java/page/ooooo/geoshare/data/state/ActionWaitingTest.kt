@@ -34,7 +34,7 @@ class ActionWaitingTest {
 
     @Test
     fun transition_whenExecutionIsNotCancelled_waitsAndReturnsActionReady() = runTest {
-        val state = ActionWaiting(action, output, isAutomation = true, 3.seconds)
+        val state = ActionWaiting(action, isAutomation = true, 3.seconds)
         val workDuration = testScheduler.timeSource.measureTime {
             assertEquals(
                 ActionReady(action, isAutomation = true),
@@ -46,7 +46,7 @@ class ActionWaitingTest {
 
     @Test
     fun transition_whenExecutionIsNotCancelledAndDelayIsNotPositive_doesNotWaitAndReturnsActionReady() = runTest {
-        val state = ActionWaiting(action, output, isAutomation = true, (-1).seconds)
+        val state = ActionWaiting(action, isAutomation = true, (-1).seconds)
         val workDuration = testScheduler.timeSource.measureTime {
             assertEquals(
                 ActionReady(action, isAutomation = true),
@@ -58,7 +58,7 @@ class ActionWaitingTest {
 
     @Test
     fun transition_whenExecutionIsCancelled_returnsActionCompleted() = runTest {
-        val state = ActionWaiting(action, output, isAutomation = true, 3.seconds)
+        val state = ActionWaiting(action, isAutomation = true, 3.seconds)
         var res: ActionState? = null
         val job = launch {
             res = state.transition(actionStateContext)

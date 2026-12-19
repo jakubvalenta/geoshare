@@ -136,7 +136,7 @@ class AutomationRequestedTest {
     @Test
     fun transition_whenBillingStatusIsLoadingAndCachedProductIsAKnownProduct_returnsActionReady() = runTest {
         val automation = CopyCoordsDecAutomation
-        val action = CopyCoordsDecOutput(coordinateConverter, uriQuote).toAction(points.last())
+        val action = CopyCoordsDecOutput(coordinateConverter).toAction(points.last())
         val billing = FakeBilling(context)
         val userPreferenceRepository = FakeUserPreferenceRepository(
             UserPreferenceValues(
@@ -198,7 +198,7 @@ class AutomationRequestedTest {
     @Test
     fun transition_whenBillingStatusContainsAutomationFeature_returnsActionReady() = runTest {
         val automation = CopyCoordsDecAutomation
-        val action = CopyCoordsDecOutput(coordinateConverter, uriQuote).toAction(points.last())
+        val action = CopyCoordsDecOutput(coordinateConverter).toAction(points.last())
         val billing = FakeBilling(
             context,
             initialStatus = BillingStatus.Purchased(
@@ -233,7 +233,7 @@ class AutomationRequestedTest {
     @Test
     fun transition_whenBillingStatusIsLoadingAndItBecomesPurchasedWithinTimeout_returnsActionReady() = runTest {
         val automation = CopyCoordsDecAutomation
-        val action = CopyCoordsDecOutput(coordinateConverter, uriQuote).toAction(points.last())
+        val action = CopyCoordsDecOutput(coordinateConverter).toAction(points.last())
         val billing = FakeBilling(context)
         val userPreferenceRepository = FakeUserPreferenceRepository(
             UserPreferenceValues(automation = automation)
@@ -342,7 +342,7 @@ class AutomationRequestedTest {
     @Test
     fun transition_whenUserPreferenceAutomationIsCopyCoords_returnsActionReady() = runTest {
         val automation = CopyCoordsDecAutomation
-        val action = CopyCoordsDecOutput(coordinateConverter, uriQuote).toAction(points.last())
+        val action = CopyCoordsDecOutput(coordinateConverter).toAction(points.last())
         val billing = FakeBilling(
             context,
             initialStatus = BillingStatus.Purchased(
@@ -402,7 +402,7 @@ class AutomationRequestedTest {
         )
         val state = AutomationRequested(points)
         assertEquals(
-            ActionWaiting(action, output, isAutomation = true, delay = delay),
+            ActionWaiting(action, isAutomation = true, delay = delay),
             state.transition(stateContext),
         )
     }
@@ -435,7 +435,7 @@ class AutomationRequestedTest {
         )
         val state = AutomationRequested(points)
         assertEquals(
-            ActionWaiting(action, output, isAutomation = true, delay = delay),
+            ActionWaiting(action, isAutomation = true, delay = delay),
             state.transition(stateContext),
         )
     }
@@ -496,7 +496,7 @@ class AutomationRequestedTest {
         )
         val state = AutomationRequested(points)
         assertEquals(
-            ActionWaiting(action, output, isAutomation = true, delay = delay),
+            ActionWaiting(action, isAutomation = true, delay = delay),
             state.transition(stateContext),
         )
     }
@@ -533,7 +533,7 @@ class AutomationRequestedTest {
         )
         val state = AutomationRequested(points)
         assertEquals(
-            ActionWaiting(action, output, isAutomation = true, delay = delay),
+            ActionWaiting(action, isAutomation = true, delay = delay),
             state.transition(stateContext),
         )
     }

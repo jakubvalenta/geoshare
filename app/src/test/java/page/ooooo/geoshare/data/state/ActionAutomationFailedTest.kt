@@ -10,6 +10,8 @@ import page.ooooo.geoshare.data.android.PackageNames
 import page.ooooo.geoshare.data.android.UriActivity
 import page.ooooo.geoshare.data.android.UriScheme
 import page.ooooo.geoshare.data.geo.CoordinateConverter
+import page.ooooo.geoshare.data.geo.Source
+import page.ooooo.geoshare.data.geo.WGS84Point
 import page.ooooo.geoshare.data.outputs.ActionResult
 import page.ooooo.geoshare.data.outputs.OpenDisplayGeoUriOutput
 import page.ooooo.geoshare.data.uri.FakeUriQuote
@@ -25,12 +27,13 @@ class ActionAutomationFailedTest {
         coordinateConverter,
         uriQuote,
     )
+    private val action = output.toAction(WGS84Point(source = Source.GENERATED))
     private val actionResult = ActionResult.FAILED
     private val actionStateContext: ActionStateContext = mock()
 
     @Test
     fun transition_whenExecutionIsNotCancelled_waitsAndReturnsActionCompleted() = runTest {
-        val state = ActionAutomationFailed(output)
+        val state = ActionAutomationFailed(action)
         val workDuration = testScheduler.timeSource.measureTime {
             assertEquals(
                 ActionCompleted(actionResult),
@@ -42,7 +45,7 @@ class ActionAutomationFailedTest {
 
     @Test
     fun transition_whenExecutionIsCancelled_returnsActionCompleted() = runTest {
-        val state = ActionAutomationFailed(output)
+        val state = ActionAutomationFailed(action)
         var res: ActionState? = null
         val job = launch {
             res = state.transition(actionStateContext)

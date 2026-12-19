@@ -218,7 +218,8 @@ data class ActionRan(
                 ActionResult.SUCCEEDED, ActionResult.SUCCEEDED_AND_OPENED_APP ->
                     ActionSucceeded(action, actionResult)
 
-                ActionResult.FAILED -> ActionFailed(action)
+                ActionResult.FAILED ->
+                    ActionFailed(action)
             }
         } else {
             when (actionResult) {
@@ -348,7 +349,7 @@ data class LocationReceived(
     val location: Point?,
 ) : ActionState {
     override suspend fun transition(stateContext: ActionStateContext): ActionState = if (location == null) {
-        LocationFindingFailed(action, ActionResult.FAILED, isAutomation)
+        LocationFindingFailed(ActionResult.FAILED)
     } else {
         LocationActionReady(action, isAutomation, location)
     }
@@ -356,11 +357,7 @@ data class LocationReceived(
     override fun toString() = "LocationReceived(action=$action, isAutomation=$isAutomation, location=$location)"
 }
 
-data class LocationFindingFailed(
-    val action: LocationAction<*>,
-    val actionResult: ActionResult,
-    val isAutomation: Boolean,
-) : ActionState {
+data class LocationFindingFailed(val actionResult: ActionResult) : ActionState {
     override suspend fun transition(stateContext: ActionStateContext): ActionState {
         try {
             delay(3.seconds)
