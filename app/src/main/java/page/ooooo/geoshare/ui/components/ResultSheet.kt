@@ -16,6 +16,7 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
@@ -46,6 +47,7 @@ import page.ooooo.geoshare.data.geo.WGS84Point
 import page.ooooo.geoshare.data.log.DefaultLog
 import page.ooooo.geoshare.data.outputs.Action
 import page.ooooo.geoshare.data.outputs.DrawableIconDescriptor
+import page.ooooo.geoshare.data.outputs.IconDescriptor
 import page.ooooo.geoshare.data.outputs.OpenUnknownUriOutput
 import page.ooooo.geoshare.data.outputs.Output
 import page.ooooo.geoshare.data.outputs.PlaceholderIconDescriptor
@@ -66,104 +68,118 @@ fun ResultSheet(
 ) {
     val state by state.collectAsStateWithLifecycle()
 
-    when (state) {
-        is ResultSheetState.PointCopy -> (state as? ResultSheetState.PointCopy)?.run {
-            ResultSheet(
-                initialSheetValue = initialSheetValue,
-                onDismissRequest = onDismissRequest,
-            ) { onHide ->
-                ResultSheetDefaultContent(
-                    appDetails = appDetails,
-                    value = point,
-                    outputs = outputs,
-                    title = pointTitle(point, pointCount, pointIndex),
-                    onHide = onHide,
-                    onExecute = onExecute,
-                )
-            }
-        }
+    ResultSheet(
+        appDetails = appDetails,
+        state = state,
+        initialSheetValue = initialSheetValue,
+        onDismissRequest = onDismissRequest,
+        onExecute = onExecute,
+    )
+}
 
-        is ResultSheetState.PointOpen -> (state as? ResultSheetState.PointOpen)?.run {
-            ResultSheet(
-                initialSheetValue = initialSheetValue,
-                onDismissRequest = onDismissRequest,
-            ) { onHide ->
-                ResultSheetOpenPointContent(
-                    appDetails = appDetails,
-                    appsOutputs = appsOutputs,
-                    value = point,
-                    title = pointTitle(point, pointCount, pointIndex),
-                    onHide = onHide,
-                    onExecute = onExecute,
-                )
-            }
-        }
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ResultSheet(
+    appDetails: StateFlow<AppDetails>,
+    state: ResultSheetState?,
+    initialSheetValue: SheetValue = SheetValue.Hidden,
+    onDismissRequest: () -> Unit,
+    onExecute: (action: Action<*>) -> Unit,
+) {
+    with(state) {
+        when (this) {
+            is ResultSheetState.PointCopy ->
+                ResultSheet(
+                    initialSheetValue = initialSheetValue,
+                    onDismissRequest = onDismissRequest,
+                ) { onHide ->
+                    ResultSheetDefaultContent(
+                        appDetails = appDetails,
+                        value = point,
+                        outputs = outputs,
+                        title = pointTitle(point, pointCount, pointIndex),
+                        onHide = onHide,
+                        onExecute = onExecute,
+                    )
+                }
 
-        is ResultSheetState.PointSave -> (state as? ResultSheetState.PointSave)?.run {
-            ResultSheet(
-                initialSheetValue = initialSheetValue,
-                onDismissRequest = onDismissRequest,
-            ) { onHide ->
-                ResultSheetDefaultContent(
-                    appDetails = appDetails,
-                    value = point,
-                    outputs = outputs,
-                    title = pointTitle(point, pointCount, pointIndex),
-                    onHide = onHide,
-                    onExecute = onExecute,
-                )
-            }
-        }
+            is ResultSheetState.PointOpen ->
+                ResultSheet(
+                    initialSheetValue = initialSheetValue,
+                    onDismissRequest = onDismissRequest,
+                ) { onHide ->
+                    ResultSheetOpenPointContent(
+                        appDetails = appDetails,
+                        appsOutputs = appsOutputs,
+                        value = point,
+                        title = pointTitle(point, pointCount, pointIndex),
+                        onHide = onHide,
+                        onExecute = onExecute,
+                    )
+                }
 
-        is ResultSheetState.PointsSave -> (state as? ResultSheetState.PointsSave)?.run {
-            ResultSheet(
-                initialSheetValue = initialSheetValue,
-                onDismissRequest = onDismissRequest,
-            ) { onHide ->
-                ResultSheetDefaultContent(
-                    appDetails = appDetails,
-                    value = points,
-                    outputs = outputs,
-                    title = stringResource(R.string.conversion_succeeded_point_all, points.size),
-                    onHide = onHide,
-                    onExecute = onExecute,
-                )
-            }
-        }
+            is ResultSheetState.PointSave ->
+                ResultSheet(
+                    initialSheetValue = initialSheetValue,
+                    onDismissRequest = onDismissRequest,
+                ) { onHide ->
+                    ResultSheetDefaultContent(
+                        appDetails = appDetails,
+                        value = point,
+                        outputs = outputs,
+                        title = pointTitle(point, pointCount, pointIndex),
+                        onHide = onHide,
+                        onExecute = onExecute,
+                    )
+                }
 
-        is ResultSheetState.PointsShare -> (state as? ResultSheetState.PointsShare)?.run {
-            ResultSheet(
-                initialSheetValue = initialSheetValue,
-                onDismissRequest = onDismissRequest,
-            ) { onHide ->
-                ResultSheetDefaultContent(
-                    appDetails = appDetails,
-                    value = points,
-                    outputs = outputs,
-                    title = stringResource(R.string.conversion_succeeded_point_all, points.size),
-                    onHide = onHide,
-                    onExecute = onExecute,
-                )
-            }
-        }
+            is ResultSheetState.PointsSave ->
+                ResultSheet(
+                    initialSheetValue = initialSheetValue,
+                    onDismissRequest = onDismissRequest,
+                ) { onHide ->
+                    ResultSheetDefaultContent(
+                        appDetails = appDetails,
+                        value = points,
+                        outputs = outputs,
+                        title = stringResource(R.string.conversion_succeeded_point_all, points.size),
+                        onHide = onHide,
+                        onExecute = onExecute,
+                    )
+                }
 
-        is ResultSheetState.SourceShare -> (state as? ResultSheetState.SourceShare)?.run {
-            ResultSheet(
-                initialSheetValue = initialSheetValue,
-                onDismissRequest = onDismissRequest,
-            ) { onHide ->
-                ResultSheetSourceContent(
-                    appDetailsForSource = appDetailsForSource,
-                    appsOutputs = appsOutputs,
-                    copyOutput = copyOutput,
-                    value = source,
-                    onHide = onHide,
-                    onExecute = onExecute,
-                )
-            }
-        }
+            is ResultSheetState.PointsShare ->
+                ResultSheet(
+                    initialSheetValue = initialSheetValue,
+                    onDismissRequest = onDismissRequest,
+                ) { onHide ->
+                    ResultSheetDefaultContent(
+                        appDetails = appDetails,
+                        value = points,
+                        outputs = outputs,
+                        title = stringResource(R.string.conversion_succeeded_point_all, points.size),
+                        onHide = onHide,
+                        onExecute = onExecute,
+                    )
+                }
 
-        null -> {}
+            is ResultSheetState.SourceShare ->
+                ResultSheet(
+                    initialSheetValue = initialSheetValue,
+                    onDismissRequest = onDismissRequest,
+                ) { onHide ->
+                    ResultSheetSourceContent(
+                        appDetailsForSource = appDetailsForSource,
+                        appsOutputs = appsOutputs,
+                        copyOutput = copyOutput,
+                        value = source,
+                        onHide = onHide,
+                        onExecute = onExecute,
+                    )
+                }
+
+            null -> {}
+        }
     }
 }
 
@@ -208,13 +224,15 @@ private fun <T> ResultSheetDefaultContent(
     onExecute: (action: Action<*>) -> Unit,
     onHide: () -> Unit,
 ) {
+    val resources = LocalResources.current
+
     val appDetails by appDetails.collectAsStateWithLifecycle()
 
     SheetSection(title = title) {
         outputs.zipWithNextFirstNull { prevOutput, output ->
             val enabled = output.isEnabled(value)
             SheetListItem(
-                headlineText = output.label(appDetails),
+                headlineText = output.getLabel(appDetails, resources),
                 enabled = enabled,
                 onClick = {
                     onHide()
@@ -225,8 +243,8 @@ private fun <T> ResultSheetDefaultContent(
                 } else {
                     stringResource(R.string.not_available)
                 },
-                icon = output.getIcon(appDetails),
-                prevIcon = prevOutput?.getIcon(appDetails),
+                icon = output.getSheetItemIcon(appDetails),
+                prevIcon = prevOutput?.getSheetItemIcon(appDetails),
             )
         }
     }
@@ -294,13 +312,16 @@ private fun ResultSheetSourceContent(
                                 onHide()
                                 onExecute(defaultOutput.toAction(value))
                             },
-                            icon = defaultOutput.getIcon(appDetailsForSource) ?: PlaceholderIconDescriptor,
+                            icon = defaultOutput.getSheetItemIcon(appDetailsForSource),
                         )
                     }
                 }
         }
     }
 }
+
+private fun Output<*>.getSheetItemIcon(appDetails: AppDetails): IconDescriptor? =
+    getActivityIcon(appDetails) ?: getLinkIcon() ?: icon
 
 // Previews
 

@@ -1,10 +1,9 @@
 package page.ooooo.geoshare.data.outputs
 
 import android.content.Context
+import android.content.res.Resources
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.res.stringResource
 import page.ooooo.geoshare.R
 import page.ooooo.geoshare.data.android.AppDetails
 import page.ooooo.geoshare.data.android.TextActivity
@@ -25,8 +24,9 @@ class SendPointOutput @Inject constructor(
     private val coordinateConverter: CoordinateConverter,
     private val uriQuote: UriQuote,
 ) : PointOutput.WithoutLocation {
-    override val category = OutputCategory.OPEN_APP
     override val id = "SendPointOutput(activity=$activity)"
+    override val category = OutputCategory.OPEN_APP
+    override val icon = ImageVectorIconDescriptor(Icons.AutoMirrored.Default.Send)
 
     fun getUriString(value: Point): String? =
         GoogleMapsUriFormatter.formatDisplayUriString(
@@ -43,19 +43,11 @@ class SendPointOutput @Inject constructor(
             ?.let { text -> context.sendTextViaApp(text, activity.packageName, activity.mimeType) }
             .toActionResult(openedApp = true)
 
-    @Composable
-    override fun label(appDetails: AppDetails) =
-        stringResource(R.string.output_send)
+    override fun getLabel(appDetails: AppDetails, resources: Resources) =
+        resources.getString(R.string.output_send)
 
-    override fun getMenuIcon(appDetails: AppDetails) =
-        ImageVectorIconDescriptor(Icons.AutoMirrored.Default.Send)
-
-    override fun getIcon(appDetails: AppDetails) =
-        appDetails[activity.packageName]?.let { DrawableIconDescriptor(it.icon) }
-
-    @Composable
-    override fun automationLabel(appDetails: AppDetails) =
-        stringResource(R.string.output_send_via, appDetails[activity.packageName]?.label.orEmpty())
+    override fun getAutomationLabel(appDetails: AppDetails, resources: Resources) =
+        resources.getString(R.string.output_send_via, appDetails[activity.packageName]?.label.orEmpty())
 
     override fun equals(other: Any?): Boolean {
         if (this === other) return true

@@ -16,6 +16,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Devices
 import androidx.compose.ui.tooling.preview.Preview
@@ -37,6 +38,7 @@ import page.ooooo.geoshare.data.di.getFakeAppDetails
 import page.ooooo.geoshare.data.geo.CoordinateConverter
 import page.ooooo.geoshare.data.geo.Geometries
 import page.ooooo.geoshare.data.log.DefaultLog
+import page.ooooo.geoshare.data.outputs.IconDescriptor
 import page.ooooo.geoshare.data.outputs.NoopOutput
 import page.ooooo.geoshare.data.outputs.Output
 import page.ooooo.geoshare.data.preferences.AutomationPreference
@@ -174,19 +176,20 @@ private fun AutomationPreferenceValue(
     modifier: Modifier = Modifier,
     descriptionEnabled: Boolean = true,
 ) {
+    val resources = LocalResources.current
+
     Row(
         modifier,
         horizontalArrangement = Arrangement.spacedBy(LocalSpacing.current.tiny),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        val icon = output.getIcon(appDetails)
-        if (icon != null) {
+        output.getAutomationIcon(appDetails)?.let { icon ->
             CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurfaceVariant) {
                 IconFromDescriptor(icon, contentDescription = null)
             }
         }
-        val label = output.automationLabel(appDetails)
-        val description = if (descriptionEnabled) output.automationDescription() else null
+        val label = output.getAutomationLabel(appDetails, resources)
+        val description = if (descriptionEnabled) output.automationDescription(resources) else null
         if (description != null) {
             Column {
                 Text(label)
@@ -201,6 +204,11 @@ private fun AutomationPreferenceValue(
         }
     }
 }
+
+private fun Output<*>.getAutomationIcon(appDetails: AppDetails): IconDescriptor? =
+    getActivityIcon(appDetails) ?: getLinkIcon() ?: icon
+
+// Previews
 
 @Preview(showBackground = true)
 @Composable

@@ -3,15 +3,15 @@ package page.ooooo.geoshare.data.outputs
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.res.stringResource
+import android.content.res.Resources
 import androidx.core.content.getSystemService
 import page.ooooo.geoshare.R
 import page.ooooo.geoshare.data.android.AppDetails
 
 object CopyStringOutput : StringOutput {
-    override val category = OutputCategory.COPY_LINK
     override val id = "CopyStringOutput"
+    override val category = OutputCategory.COPY_LINK
+    override val icon = ResourceIconDescriptor(R.drawable.content_copy_24px)
 
     override suspend fun execute(value: String, context: Context) =
         context.getSystemService<ClipboardManager>()
@@ -19,13 +19,9 @@ object CopyStringOutput : StringOutput {
             ?.let { true }
             .toActionResult()
 
-    @Composable
-    override fun label(appDetails: AppDetails) =
-        stringResource(R.string.conversion_succeeded_skip)
+    override fun getLabel(appDetails: AppDetails, resources: Resources) =
+        resources.getString(R.string.conversion_succeeded_skip)
 
     override fun getDescription(value: String) =
         value
-
-    override fun getMenuIcon(appDetails: AppDetails) =
-        ResourceIconDescriptor(R.drawable.content_copy_24px)
 }

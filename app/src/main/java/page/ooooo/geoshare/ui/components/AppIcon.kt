@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -38,6 +39,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -53,13 +55,16 @@ import page.ooooo.geoshare.data.android.AppDetails
 import page.ooooo.geoshare.data.android.PackageNames
 import page.ooooo.geoshare.data.di.FakeOpenStreetMapDisplayLink
 import page.ooooo.geoshare.data.di.getFakeAppDetails
+import page.ooooo.geoshare.data.extensions.firstGraphemeOrNull
 import page.ooooo.geoshare.data.extensions.zipWithNextFirstNull
 import page.ooooo.geoshare.data.geo.CoordinateConverter
 import page.ooooo.geoshare.data.geo.Geometries
 import page.ooooo.geoshare.data.geo.Point
 import page.ooooo.geoshare.data.geo.Points
 import page.ooooo.geoshare.data.outputs.Action
+import page.ooooo.geoshare.data.outputs.CharacterIconDescriptor
 import page.ooooo.geoshare.data.outputs.DrawableIconDescriptor
+import page.ooooo.geoshare.data.outputs.ImageVectorIconDescriptor
 import page.ooooo.geoshare.data.outputs.Output
 import page.ooooo.geoshare.data.outputs.ShareDisplayGeoUriOutput
 import page.ooooo.geoshare.data.outputs.SpacerIconDescriptor
@@ -142,6 +147,8 @@ fun AppMenu(
     onExecute: (Action<*>) -> Unit,
     onHide: (() -> Unit)?,
 ) {
+    val resources = LocalResources.current
+
     DropdownMenu(
         expanded = expanded,
         onDismissRequest = onDismissRequest,
@@ -153,7 +160,7 @@ fun AppMenu(
             DropdownMenuItem(
                 text = {
                     Text(
-                        output.label(appDetails),
+                        output.getLabel(appDetails, resources),
                         Modifier.testTag("geoShareAppOutput"),
                     )
                 },
@@ -163,8 +170,7 @@ fun AppMenu(
                 },
                 leadingIcon = {
                     IconFromDescriptor(
-                        output.getMenuIcon(appDetails)?.takeIf { it != prevOutput?.getMenuIcon(appDetails) }
-                            ?: SpacerIconDescriptor,
+                        output.icon?.takeIf { it != prevOutput?.icon } ?: SpacerIconDescriptor,
                         contentDescription = null,
                     )
                 },
@@ -201,6 +207,7 @@ private fun DefaultPreview() {
         Surface {
             Row {
                 val context = LocalContext.current
+                val resources = LocalResources.current
 
                 Box(Modifier.width(78.dp)) {
                     val appDetail = getFakeAppDetails(context)[PackageNames.OSMAND_PLUS]!!
@@ -233,8 +240,8 @@ private fun DefaultPreview() {
                             shape = CircleShape,
                         ) {
                             IconFromDescriptor(
-                                output.getIcon(emptyMap()),
-                                contentDescription = output.label(emptyMap()),
+                                ImageVectorIconDescriptor(Icons.Default.Share),
+                                contentDescription = output.getLabel(emptyMap(), resources),
                                 size = 24.dp,
                             )
                         }
@@ -250,7 +257,7 @@ private fun DefaultPreview() {
                     ) {
                         CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.tertiaryContainer) {
                             IconFromDescriptor(
-                                link.icon,
+                                CharacterIconDescriptor(link.name.firstGraphemeOrNull()),
                                 contentDescription = null,
                                 size = 46.dp,
                                 inverseContentColor = MaterialTheme.colorScheme.onTertiaryContainer,
@@ -284,6 +291,7 @@ private fun DarkPreview() {
         Surface {
             Row {
                 val context = LocalContext.current
+                val resources = LocalResources.current
 
                 Box(Modifier.width(78.dp)) {
                     val appDetail = getFakeAppDetails(context)[PackageNames.OSMAND_PLUS]!!
@@ -316,8 +324,8 @@ private fun DarkPreview() {
                             shape = CircleShape,
                         ) {
                             IconFromDescriptor(
-                                output.getIcon(emptyMap()),
-                                contentDescription = output.label(emptyMap()),
+                                ImageVectorIconDescriptor(Icons.Default.Share),
+                                contentDescription = output.getLabel(emptyMap(), resources),
                                 size = 24.dp,
                             )
                         }
@@ -333,7 +341,7 @@ private fun DarkPreview() {
                     ) {
                         CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.tertiaryContainer) {
                             IconFromDescriptor(
-                                link.icon,
+                                CharacterIconDescriptor(link.name.firstGraphemeOrNull()),
                                 contentDescription = null,
                                 size = 46.dp,
                                 inverseContentColor = MaterialTheme.colorScheme.onTertiaryContainer,

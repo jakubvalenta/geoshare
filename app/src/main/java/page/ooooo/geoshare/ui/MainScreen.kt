@@ -760,9 +760,11 @@ private fun MainAction(
                     .semantics { testTagsAsResourceId = true }
                     .testTag("geoShareLocationRationaleDialog"),
             ) {
+                val resources = LocalResources.current
+
                 when (actionState.action) {
-                    is LocationAction.WithPoint -> actionState.action.output.permissionText()
-                    is LocationAction.WithPoints -> actionState.action.output.permissionText()
+                    is LocationAction.WithPoint -> actionState.action.output.getPermissionText(resources)
+                    is LocationAction.WithPoints -> actionState.action.output.getPermissionText(resources)
                 }.let { text ->
                     Text(
                         AnnotatedString.fromHtml(text),

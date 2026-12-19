@@ -1,8 +1,7 @@
 package page.ooooo.geoshare.data.outputs
 
 import android.content.Context
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.res.stringResource
+import android.content.res.Resources
 import page.ooooo.geoshare.R
 import page.ooooo.geoshare.data.android.AppDetails
 import page.ooooo.geoshare.data.android.openUriInDefaultApp
@@ -14,12 +13,13 @@ import page.ooooo.geoshare.data.uri.UriQuote
 import javax.inject.Inject
 
 class ShareLinkUriOutput @Inject constructor(
-    val link: Link,
+    override val link: Link,
     private val coordinateConverter: CoordinateConverter,
     private val uriQuote: UriQuote,
 ) : PointOutput.WithoutLocation {
-    override val category = OutputCategory.SHARE_URI
     override val id = "ShareLinkUriOutput(link.uuid=${link.uuid})"
+    override val category = OutputCategory.SHARE_URI
+    override val icon = link.icon
 
     fun getUriString(value: Point) =
         UriFormatter.formatUriString(
@@ -37,15 +37,8 @@ class ShareLinkUriOutput @Inject constructor(
     override fun isEnabled(value: Point) =
         !getUriString(value).isNullOrEmpty()
 
-    @Composable
-    override fun label(appDetails: AppDetails) =
-        stringResource(R.string.output_open_link, link.name)
-
-    override fun getMenuIcon(appDetails: AppDetails) =
-        link.menuIcon
-
-    override fun getIcon(appDetails: AppDetails) =
-        link.icon
+    override fun getLabel(appDetails: AppDetails, resources: Resources) =
+        resources.getString(R.string.output_open_link, link.name)
 
     override fun equals(other: Any?): Boolean {
         if (this === other) return true

@@ -169,7 +169,7 @@ class OutputRepository @Inject constructor(
     fun getAppsOutputs(activities: List<AppActivity>, hiddenApps: Set<String>?): AppsOutputs =
         activities
             .partition { activity ->
-                when (activity.appCategory) {
+                when (activity.category) {
                     AppCategory.MAP -> true
                     AppCategory.MESSAGING -> false
                 }

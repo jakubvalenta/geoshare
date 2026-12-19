@@ -1,8 +1,7 @@
 package page.ooooo.geoshare.data.outputs
 
 import android.content.Context
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.res.stringResource
+import android.content.res.Resources
 import page.ooooo.geoshare.R
 import page.ooooo.geoshare.data.android.AppDetails
 import page.ooooo.geoshare.data.android.copyToClipboard
@@ -15,8 +14,9 @@ import javax.inject.Inject
 class CopyCoordsDegMinSecOutput @Inject constructor(
     private val coordinateConverter: CoordinateConverter,
 ) : PointOutput.WithoutLocation {
-    override val category = OutputCategory.COPY_COORDS
     override val id = "CopyCoordsDegMinSecOutput"
+    override val category = OutputCategory.COPY_COORDS
+    override val icon = ResourceIconDescriptor(R.drawable.content_copy_24px)
 
     fun getText(value: Point) =
         CoordinateFormatter.formatDegMinSecCoords(coordinateConverter.toWGS84(value))
@@ -24,18 +24,13 @@ class CopyCoordsDegMinSecOutput @Inject constructor(
     override suspend fun execute(value: Point, context: Context) =
         context.copyToClipboard(getText(value)).toActionResult()
 
-    @Composable
-    override fun label(appDetails: AppDetails) =
-        stringResource(R.string.conversion_succeeded_copy_coordinates)
+    override fun getLabel(appDetails: AppDetails, resources: Resources) =
+        resources.getString(R.string.conversion_succeeded_copy_coordinates)
 
     override fun getDescription(value: Point) =
         getText(value)
 
-    override fun getMenuIcon(appDetails: AppDetails) =
-        ResourceIconDescriptor(R.drawable.content_copy_24px)
-
-    @Composable
-    override fun automationDescription() =
+    override fun automationDescription(resources: Resources) =
         CoordinateFormatter.formatDegMinSecCoords(WGS84Point.Kilimanjaro)
 
     override fun equals(other: Any?): Boolean {

@@ -1,10 +1,9 @@
 package page.ooooo.geoshare.data.outputs
 
 import android.content.Context
+import android.content.res.Resources
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountBox
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.res.stringResource
 import page.ooooo.geoshare.R
 import page.ooooo.geoshare.data.android.AppDetails
 import page.ooooo.geoshare.data.android.insertOrEditContactAddress
@@ -19,8 +18,9 @@ import javax.inject.Inject
 class SavePointToContactOutput @Inject constructor(
     private val coordinateConverter: CoordinateConverter,
 ) : PointOutput.WithoutLocation {
-    override val category = OutputCategory.SAVE_TO_CONTACT
     override val id = "SavePointToContactOutput"
+    override val category = OutputCategory.SAVE_TO_CONTACT
+    override val icon = ImageVectorIconDescriptor(Icons.Default.AccountBox)
 
     override suspend fun execute(value: Point, context: Context) =
         context.insertOrEditContactAddress(
@@ -29,12 +29,8 @@ class SavePointToContactOutput @Inject constructor(
             ),
         ).let { success -> if (success) ActionResult.SUCCEEDED else ActionResult.FAILED }
 
-    @Composable
-    override fun label(appDetails: AppDetails) =
-        stringResource(R.string.output_save_to_contact)
-
-    override fun getMenuIcon(appDetails: AppDetails) =
-        ImageVectorIconDescriptor(Icons.Default.AccountBox)
+    override fun getLabel(appDetails: AppDetails, resources: Resources) =
+        resources.getString(R.string.output_save_to_contact)
 
     override fun equals(other: Any?): Boolean {
         if (this === other) return true

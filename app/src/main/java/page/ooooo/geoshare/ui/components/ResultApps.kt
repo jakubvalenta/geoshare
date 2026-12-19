@@ -6,6 +6,8 @@ import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
@@ -13,6 +15,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Devices
@@ -38,6 +41,7 @@ import page.ooooo.geoshare.data.geo.Points
 import page.ooooo.geoshare.data.geo.WGS84Point
 import page.ooooo.geoshare.data.log.DefaultLog
 import page.ooooo.geoshare.data.outputs.Action
+import page.ooooo.geoshare.data.outputs.ImageVectorIconDescriptor
 import page.ooooo.geoshare.data.outputs.Output
 import page.ooooo.geoshare.data.outputs.PlaceholderIconDescriptor
 import page.ooooo.geoshare.data.outputs.isEnabled
@@ -139,6 +143,7 @@ private fun ResultAppIcon(
     onHideApp: () -> Unit,
 ) {
     val defaultOutput = appOutputs.outputs.firstOrNull { it.isEnabled(lastPoint, points, source) } ?: return
+
     AppIcon(
         label = appDetails[appOutputs.packageName]?.label.orEmpty(),
         menu = { expanded, onDismissRequest ->
@@ -160,7 +165,7 @@ private fun ResultAppIcon(
             .testTag("geoShareApp_${appOutputs.packageName}"),
     ) {
         IconFromDescriptor(
-            defaultOutput.getIcon(appDetails) ?: PlaceholderIconDescriptor,
+            defaultOutput.getActivityIcon(appDetails) ?: PlaceholderIconDescriptor,
             contentDescription = null,
             size = iconSize,
             placeholderContainerColor = MaterialTheme.colorScheme.surfaceContainer,
@@ -179,7 +184,9 @@ private fun ResultShareIcon(
     width: Dp,
     onExecute: (action: Action<*>) -> Unit,
 ) {
+    val resources = LocalResources.current
     val defaultOutput = shareOutputs.firstOrNull { it.isEnabled(lastPoint, points, source) } ?: return
+
     AppIcon(
         label = null,
         menu = { expanded, onDismissRequest ->
@@ -206,8 +213,8 @@ private fun ResultShareIcon(
             shape = CircleShape,
         ) {
             IconFromDescriptor(
-                defaultOutput.getIcon(appDetails) ?: PlaceholderIconDescriptor,
-                contentDescription = defaultOutput.label(appDetails),
+                ImageVectorIconDescriptor(Icons.Default.Share),
+                contentDescription = defaultOutput.getLabel(appDetails, resources),
                 size = 24.dp,
             )
         }

@@ -25,30 +25,30 @@ enum class MimeType(val value: String) {
 
 sealed interface AppActivity {
     val packageName: String
-    val appCategory: AppCategory
+    val category: AppCategory
 }
 
 data class FileActivity(
     override val packageName: String,
     val fileType: FileType,
-    override val appCategory: AppCategory = AppCategory.MAP,
+    override val category: AppCategory = AppCategory.MAP,
 ) : AppActivity
 
 data class IgoActivity(
     override val packageName: String,
-    override val appCategory: AppCategory = AppCategory.MAP,
+    override val category: AppCategory = AppCategory.MAP,
 ) : AppActivity
 
 data class TextActivity(
     override val packageName: String,
     val mimeType: MimeType,
-    override val appCategory: AppCategory = AppCategory.MAP,
+    override val category: AppCategory = AppCategory.MAP,
 ) : AppActivity
 
 data class UriActivity(
     override val packageName: String,
     val uriScheme: UriScheme,
-    override val appCategory: AppCategory = AppCategory.MAP,
+    override val category: AppCategory = AppCategory.MAP,
 ) : AppActivity
 
 fun Iterable<AppActivity>.getPackageNames(): Set<String> =

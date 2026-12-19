@@ -36,6 +36,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.LinkAnnotation
@@ -61,6 +62,7 @@ import page.ooooo.geoshare.data.geo.Source
 import page.ooooo.geoshare.data.geo.WGS84Point
 import page.ooooo.geoshare.data.log.DefaultLog
 import page.ooooo.geoshare.data.outputs.Action
+import page.ooooo.geoshare.data.outputs.IconDescriptor
 import page.ooooo.geoshare.data.outputs.Output
 import page.ooooo.geoshare.data.preferences.CoordinateFormat
 import page.ooooo.geoshare.data.uri.DefaultUriQuote
@@ -248,6 +250,8 @@ private fun ResultPointsChips(
     state: StateFlow<ResultPointsState>,
     onExecute: (output: Output<Points>) -> Unit,
 ) {
+    val resources = LocalResources.current
+
     val appDetails by appDetails.collectAsStateWithLifecycle()
     val state by state.collectAsStateWithLifecycle()
 
@@ -257,8 +261,8 @@ private fun ResultPointsChips(
                 key(output.id) {
                     StyledChip(
                         onClick = { onExecute(output) },
-                        label = { Text(output.label(appDetails)) },
-                        icon = output.getIcon(appDetails)?.let {
+                        label = { Text(output.getLabel(appDetails, resources)) },
+                        icon = output.getChipIcon(appDetails)?.let {
                             { IconFromDescriptor(it, contentDescription = null) }
                         },
                     )
@@ -267,6 +271,9 @@ private fun ResultPointsChips(
         }
     }
 }
+
+private fun Output<*>.getChipIcon(appDetails: AppDetails): IconDescriptor? =
+    getActivityIcon(appDetails) ?: getLinkIcon() ?: icon
 
 @Composable
 private fun ResultPoint(

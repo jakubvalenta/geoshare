@@ -79,7 +79,7 @@ class MainBehaviorTest {
         waitForAppToBeVisible()
 
         // Shows main screen instead of result screen, because the app finished
-        onElement { viewIdResourceName == "geoShareMainSourceTextField" }
+        onElement { viewIdResourceName == "geoShareMainSourceTextField" } // FIXME
     }
 
     @Test

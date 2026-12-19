@@ -1,8 +1,7 @@
 package page.ooooo.geoshare.data.outputs
 
 import android.content.Context
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.res.stringResource
+import android.content.res.Resources
 import page.ooooo.geoshare.R
 import page.ooooo.geoshare.data.android.AppDetails
 import page.ooooo.geoshare.data.android.FileActivity
@@ -19,8 +18,9 @@ class OpenPointsGpxOutput @Inject constructor(
     private val coordinateConverter: CoordinateConverter,
     private val log: Log,
 ) : PointsOutput.WithoutLocation {
-    override val category = OutputCategory.OPEN_APP
     override val id = "OpenPointsGpxOutput(activity=$activity)"
+    override val category = OutputCategory.OPEN_APP
+    override val icon = ResourceIconDescriptor(R.drawable.route_24px)
 
     fun write(value: Points, writer: Appendable) {
         GpxFormatter.writeGpxPoints(coordinateConverter.toWGS84(value), writer)
@@ -33,16 +33,11 @@ class OpenPointsGpxOutput @Inject constructor(
                 ?.let { file -> context.openFileInApp(file, activity.packageName, log) }
         }.toActionResult(openedApp = true)
 
-    @Composable
-    override fun label(appDetails: AppDetails) =
-        stringResource(R.string.output_gpx_points_open)
+    override fun getLabel(appDetails: AppDetails, resources: Resources) =
+        resources.getString(R.string.output_gpx_points_open)
 
-    override fun getMenuIcon(appDetails: AppDetails) =
-        ResourceIconDescriptor(R.drawable.route_24px)
-
-    @Composable
-    override fun automationLabel(appDetails: AppDetails) =
-        stringResource(R.string.output_gpx_points_open_in, appDetails[activity.packageName]?.label.orEmpty())
+    override fun getAutomationLabel(appDetails: AppDetails, resources: Resources) =
+        resources.getString(R.string.output_gpx_points_open_in, appDetails[activity.packageName]?.label.orEmpty())
 
     override fun equals(other: Any?): Boolean {
         if (this === other) return true

@@ -38,7 +38,7 @@ object AppRepositoryModule {
 val fakeActivities = listOf(
     UriActivity(PackageNames.COMAPS_FDROID, UriScheme.GEO),
     UriActivity(PackageNames.COMAPS_FDROID, UriScheme.GOOGLE_NAVIGATION),
-    TextActivity(PackageNames.CONVERSATIONS, MimeType.TEXT_PLAIN, appCategory = AppCategory.MESSAGING),
+    TextActivity(PackageNames.CONVERSATIONS, MimeType.TEXT_PLAIN, category = AppCategory.MESSAGING),
     UriActivity(PackageNames.GMAPS_WV, UriScheme.GEO),
     UriActivity(PackageNames.GOOGLE_MAPS, UriScheme.GEO),
     UriActivity(PackageNames.GOOGLE_MAPS, UriScheme.GOOGLE_NAVIGATION),

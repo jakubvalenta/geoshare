@@ -3,8 +3,6 @@ package page.ooooo.geoshare.data.outputs
 import android.content.Context
 import android.content.res.Resources
 import android.net.Uri
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.res.stringResource
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import page.ooooo.geoshare.R
@@ -18,8 +16,9 @@ import javax.inject.Inject
 class SavePointsGpxOutput @Inject constructor(
     private val coordinateConverter: CoordinateConverter,
 ) : PointsOutput.WithFile {
-    override val category = OutputCategory.SAVE_FILE
     override val id = "SavePointsGpxOutput"
+    override val category = OutputCategory.SAVE_FILE
+    override val icon = ResourceIconDescriptor(R.drawable.download_24px)
 
     override fun getFilename(resources: Resources) =
         resources.getString(
@@ -41,12 +40,8 @@ class SavePointsGpxOutput @Inject constructor(
             .toActionResult()
     }
 
-    @Composable
-    override fun label(appDetails: AppDetails) =
-        stringResource(R.string.conversion_succeeded_save_gpx)
-
-    override fun getMenuIcon(appDetails: AppDetails) =
-        ResourceIconDescriptor(R.drawable.download_24px)
+    override fun getLabel(appDetails: AppDetails, resources: Resources) =
+        resources.getString(R.string.conversion_succeeded_save_gpx)
 
     override fun equals(other: Any?): Boolean {
         if (this === other) return true

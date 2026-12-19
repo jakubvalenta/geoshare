@@ -21,6 +21,7 @@ import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.LinkAnnotation
@@ -50,6 +51,7 @@ import page.ooooo.geoshare.data.inputs.InputGroup
 import page.ooooo.geoshare.data.inputs.OpenStreetMapInputGroup
 import page.ooooo.geoshare.data.log.DefaultLog
 import page.ooooo.geoshare.data.outputs.Action
+import page.ooooo.geoshare.data.outputs.IconDescriptor
 import page.ooooo.geoshare.data.outputs.Output
 import page.ooooo.geoshare.data.preferences.CoordinateFormat
 import page.ooooo.geoshare.data.uri.DefaultUriQuote
@@ -240,6 +242,8 @@ private fun ResultCoordinatesChips(
     state: StateFlow<ResultCoordinatesState>,
     onExecute: (output: Output<Point>) -> Unit,
 ) {
+    val resources = LocalResources.current
+
     val appDetails by appDetails.collectAsStateWithLifecycle()
     val state by state.collectAsStateWithLifecycle()
 
@@ -249,9 +253,9 @@ private fun ResultCoordinatesChips(
                 key(output.id) {
                     StyledChip(
                         onClick = { onExecute(output) },
-                        label = { Text(output.label(appDetails)) },
+                        label = { Text(output.getLabel(appDetails, resources)) },
                         modifier = Modifier.testTag("geoShareResultChip_${output.id}"),
-                        icon = output.getIcon(appDetails)?.let {
+                        icon = output.getChipIcon(appDetails)?.let {
                             { IconFromDescriptor(it, contentDescription = null) }
                         },
                     )
@@ -260,6 +264,9 @@ private fun ResultCoordinatesChips(
         }
     }
 }
+
+private fun Output<*>.getChipIcon(appDetails: AppDetails): IconDescriptor? =
+    getActivityIcon(appDetails) ?: getLinkIcon() ?: icon
 
 @Composable
 private fun ColumnScope.ResultCoordinatesAttribution(inputGroup: InputGroup) {

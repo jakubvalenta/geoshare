@@ -3,9 +3,9 @@ package page.ooooo.geoshare.data.outputs
 import android.content.Context
 import android.content.res.Resources
 import android.net.Uri
-import androidx.compose.runtime.Composable
 import page.ooooo.geoshare.data.android.AppActivity
 import page.ooooo.geoshare.data.android.AppDetails
+import page.ooooo.geoshare.data.database.Link
 import page.ooooo.geoshare.data.geo.Point
 import page.ooooo.geoshare.data.geo.Points
 
@@ -28,9 +28,13 @@ sealed interface Output<T> {
     val id: String
 
     val category: OutputCategory
+    val icon: IconDescriptor?
 
     @Suppress("SameReturnValue")
     val activity: AppActivity? get() = null
+
+    @Suppress("SameReturnValue")
+    val link: Link? get() = null
 
     fun toAction(value: T): Action<T>
 
@@ -40,20 +44,13 @@ sealed interface Output<T> {
     @Suppress("SameReturnValue")
     fun isEnabled(value: T): Boolean = true
 
-    @Composable
-    fun label(appDetails: AppDetails): String
+    fun getLabel(appDetails: AppDetails, resources: Resources): String
 
     fun getDescription(value: T): String? = null
 
-    fun getMenuIcon(appDetails: AppDetails): IconDescriptor?
+    fun getAutomationLabel(appDetails: AppDetails, resources: Resources): String = getLabel(appDetails, resources)
 
-    fun getIcon(appDetails: AppDetails): IconDescriptor? = getMenuIcon(appDetails)
-
-    @Composable
-    fun automationLabel(appDetails: AppDetails): String = label(appDetails)
-
-    @Composable
-    fun automationDescription(): String? = null
+    fun automationDescription(resources: Resources): String? = null
 }
 
 sealed interface PointOutput : Output<Point> {
@@ -94,8 +91,7 @@ sealed interface PointOutput : Output<Point> {
 
         override fun toAction(value: Point) = LocationAction.WithPoint(value, this)
 
-        @Composable
-        fun permissionText(): String
+        fun getPermissionText(resources: Resources): String
     }
 }
 
@@ -137,8 +133,7 @@ sealed interface PointsOutput : Output<Points> {
 
         override fun toAction(value: Points) = LocationAction.WithPoints(value, this)
 
-        @Composable
-        fun permissionText(): String
+        fun getPermissionText(resources: Resources): String
     }
 }
 

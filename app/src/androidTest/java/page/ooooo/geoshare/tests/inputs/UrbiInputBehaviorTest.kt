@@ -25,6 +25,7 @@ class UrbiInputBehaviorTest : InputBehaviorTest {
         }
 
         // Short link
+        // FIXME
         testUri(
             WGS84Point(
                 41.285765, 69.234083,

@@ -1,8 +1,7 @@
 package page.ooooo.geoshare.data.outputs
 
 import android.content.Context
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.res.stringResource
+import android.content.res.Resources
 import page.ooooo.geoshare.R
 import page.ooooo.geoshare.data.android.AppDetails
 import page.ooooo.geoshare.data.android.UriActivity
@@ -22,8 +21,9 @@ class OpenNavigationGoogleUriOutput @Inject constructor(
     private val coordinateConverter: CoordinateConverter,
     private val uriQuote: UriQuote,
 ) : PointOutput.WithoutLocation {
-    override val category = OutputCategory.OPEN_APP
     override val id = "OpenNavigationGoogleUriOutput(activity=$activity)"
+    override val category = OutputCategory.OPEN_APP
+    override val icon = ResourceIconDescriptor(R.drawable.navigation_24px)
 
     fun getUriString(value: Point) =
         GoogleMapsUriFormatter.formatNavigationUriString(
@@ -34,19 +34,11 @@ class OpenNavigationGoogleUriOutput @Inject constructor(
     override suspend fun execute(value: Point, context: Context) =
         context.openUriInApp(getUriString(value), activity.packageName).toActionResult(openedApp = true)
 
-    @Composable
-    override fun label(appDetails: AppDetails) =
-        stringResource(R.string.output_open_navigation)
+    override fun getLabel(appDetails: AppDetails, resources: Resources) =
+        resources.getString(R.string.output_open_navigation)
 
-    override fun getMenuIcon(appDetails: AppDetails) =
-        ResourceIconDescriptor(R.drawable.navigation_24px)
-
-    override fun getIcon(appDetails: AppDetails) =
-        appDetails[activity.packageName]?.let { DrawableIconDescriptor(it.icon) }
-
-    @Composable
-    override fun automationLabel(appDetails: AppDetails) =
-        stringResource(
+    override fun getAutomationLabel(appDetails: AppDetails, resources: Resources) =
+        resources.getString(
             R.string.conversion_succeeded_open_app_navigate_to,
             appDetails[activity.packageName]?.label.orEmpty()
         )

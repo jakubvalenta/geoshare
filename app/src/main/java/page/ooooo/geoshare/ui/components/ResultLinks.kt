@@ -42,7 +42,7 @@ import page.ooooo.geoshare.data.geo.Points
 import page.ooooo.geoshare.data.geo.WGS84Point
 import page.ooooo.geoshare.data.log.DefaultLog
 import page.ooooo.geoshare.data.outputs.Action
-import page.ooooo.geoshare.data.outputs.PlaceholderIconDescriptor
+import page.ooooo.geoshare.data.outputs.SpacerIconDescriptor
 import page.ooooo.geoshare.data.outputs.toAction
 import page.ooooo.geoshare.data.uri.DefaultUriQuote
 import page.ooooo.geoshare.ui.ResultLinksState
@@ -136,7 +136,7 @@ private fun ResultLinkIcon(
     ) {
         CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.tertiaryContainer) {
             IconFromDescriptor(
-                defaultOutput.getIcon(appDetails) ?: PlaceholderIconDescriptor,
+                defaultOutput.getLinkIcon() ?: SpacerIconDescriptor,
                 contentDescription = null,
                 size = iconSize,
                 inverseContentColor = MaterialTheme.colorScheme.onTertiaryContainer,

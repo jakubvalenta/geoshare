@@ -1,8 +1,7 @@
 package page.ooooo.geoshare.data.outputs
 
 import android.content.Context
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.res.stringResource
+import android.content.res.Resources
 import kotlinx.collections.immutable.persistentListOf
 import page.ooooo.geoshare.R
 import page.ooooo.geoshare.data.android.AppDetails
@@ -25,8 +24,9 @@ class OpenRouteOnePointGpxOutput @Inject constructor(
     private val coordinateConverter: CoordinateConverter,
     private val log: Log,
 ) : PointOutput.WithLocation {
-    override val category = OutputCategory.OPEN_APP
     override val id = "OpenRouteOnePointGpxOutput(activity=$activity)"
+    override val category = OutputCategory.OPEN_APP
+    override val icon = ResourceIconDescriptor(R.drawable.navigation_24px)
 
     fun write(location: Point, value: Point, writer: Appendable) {
         GpxFormatter.writeGpxRoute(coordinateConverter.toWGS84(persistentListOf(location, value)), writer)
@@ -42,24 +42,19 @@ class OpenRouteOnePointGpxOutput @Inject constructor(
             }
         }.toActionResult(openedApp = true)
 
-    @Composable
-    override fun label(appDetails: AppDetails) = stringResource(R.string.output_open_navigation)
+    override fun getLabel(appDetails: AppDetails, resources: Resources) =
+        resources.getString(R.string.output_open_navigation)
 
-    override fun getIcon(appDetails: AppDetails) =
-        appDetails[activity.packageName]?.let { DrawableIconDescriptor(it.icon) }
+    override fun getPermissionText(resources: Resources) =
+        resources.getString(
+            R.string.output_gpx_location_permission,
+            resources.getString(R.string.app_name),
+        )
 
-    override fun getMenuIcon(appDetails: AppDetails) = ResourceIconDescriptor(R.drawable.navigation_24px)
-
-    @Composable
-    override fun permissionText() = stringResource(
-        R.string.output_gpx_location_permission,
-        stringResource(R.string.app_name),
-    )
-
-    @Composable
-    override fun automationLabel(appDetails: AppDetails) = stringResource(
-        R.string.conversion_succeeded_open_app_navigate_to, appDetails[activity.packageName]?.label.orEmpty()
-    )
+    override fun getAutomationLabel(appDetails: AppDetails, resources: Resources) =
+        resources.getString(
+            R.string.conversion_succeeded_open_app_navigate_to, appDetails[activity.packageName]?.label.orEmpty()
+        )
 
     override fun equals(other: Any?): Boolean {
         if (this === other) return true

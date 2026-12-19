@@ -34,6 +34,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -62,6 +63,7 @@ import page.ooooo.geoshare.data.geo.WGS84Point
 import page.ooooo.geoshare.data.outputs.CopyLinkUriOutput
 import page.ooooo.geoshare.data.outputs.IconDescriptor
 import page.ooooo.geoshare.data.outputs.ShareLinkUriOutput
+import page.ooooo.geoshare.data.outputs.SpacerIconDescriptor
 import page.ooooo.geoshare.data.uri.DefaultUriQuote
 import page.ooooo.geoshare.data.uri.UriQuote
 import page.ooooo.geoshare.ui.theme.AppTheme
@@ -96,6 +98,7 @@ fun LinkForm(
 ) {
     val appDetails: AppDetails = emptyMap() // Link outputs never require app details
     val context = LocalContext.current
+    val resources = LocalResources.current
     val spacing = LocalSpacing.current
 
     var expanded by retain { mutableStateOf(initialExpanded) }
@@ -224,7 +227,7 @@ fun LinkForm(
                 val output = ShareLinkUriOutput(link, coordinateConverter, uriQuote)
                 AppEnabledBox(
                     label = link.groupOrName,
-                    icon = output.getIcon(appDetails),
+                    icon = output.getLinkIcon() ?: SpacerIconDescriptor,
                 )
             }
             HorizontalDivider()
@@ -237,9 +240,9 @@ fun LinkForm(
             ) {
                 val output = CopyLinkUriOutput(link, coordinateConverter, uriQuote)
                 SheetEnabledBox(
-                    headlineText = output.label(appDetails),
+                    headlineText = output.getLabel(appDetails, resources),
                     supportingText = output.getDescription(WGS84Point(NaivePoint.example)),
-                    icon = output.getIcon(appDetails),
+                    icon = output.getLinkIcon() ?: SpacerIconDescriptor,
                 )
             }
             HorizontalDivider()
@@ -252,7 +255,7 @@ fun LinkForm(
             ) {
                 val output = CopyLinkUriOutput(link, coordinateConverter, uriQuote)
                 ChipEnabledBox(
-                    label = output.label(appDetails),
+                    label = output.getLabel(appDetails, resources),
                     icon = link.icon,
                     onClick = { onSetChipEnabled(!chipEnabled) },
                 )
@@ -365,11 +368,11 @@ fun LinkForm(
                         ) {
                             val shareOutput = ShareLinkUriOutput(link.copy(type = value), coordinateConverter, uriQuote)
                             DropdownMenuItem(
-                                text = { Text(shareOutput.label(appDetails)) },
+                                text = { Text(shareOutput.getLabel(appDetails, resources)) },
                                 onClick = { onSetType(value) },
                                 leadingIcon = {
                                     IconFromDescriptor(
-                                        shareOutput.getMenuIcon(appDetails),
+                                        shareOutput.icon,
                                         contentDescription = null,
                                     )
                                 },

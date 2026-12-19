@@ -342,7 +342,7 @@ class OutputRepositoryTest {
                                 TextActivity(
                                     PackageNames.SIGNAL,
                                     MimeType.TEXT_PLAIN,
-                                    appCategory = AppCategory.MESSAGING,
+                                    category = AppCategory.MESSAGING,
                                 ),
                                 coordinateConverter,
                                 uriQuote
@@ -384,7 +384,7 @@ class OutputRepositoryTest {
                     FileActivity(PackageNames.GOOGLE_MAPS, FileType.GPX),
                     UriActivity(PackageNames.CARTES_IGN, UriScheme.CARTES_IGN),
                     UriActivity(PackageNames.MAGIC_EARTH, UriScheme.MAGIC_EARTH),
-                    TextActivity(PackageNames.SIGNAL, MimeType.TEXT_PLAIN, appCategory = AppCategory.MESSAGING),
+                    TextActivity(PackageNames.SIGNAL, MimeType.TEXT_PLAIN, category = AppCategory.MESSAGING),
                     FileActivity(PackageNames.TOMTOM, FileType.GPX_ONE_POINT),
                 ),
                 emptySet(),
@@ -416,7 +416,7 @@ class OutputRepositoryTest {
                                 TextActivity(
                                     PackageNames.SIGNAL,
                                     MimeType.TEXT_PLAIN,
-                                    appCategory = AppCategory.MESSAGING
+                                    category = AppCategory.MESSAGING
                                 ),
                                 coordinateConverter,
                                 uriQuote,
@@ -428,7 +428,7 @@ class OutputRepositoryTest {
             outputRepository.getAppsOutputs(
                 listOf(
                     TextActivity(PackageNames.MY_BMW_ROW, MimeType.TEXT_PLAIN),
-                    TextActivity(PackageNames.SIGNAL, MimeType.TEXT_PLAIN, appCategory = AppCategory.MESSAGING),
+                    TextActivity(PackageNames.SIGNAL, MimeType.TEXT_PLAIN, category = AppCategory.MESSAGING),
                 ),
                 emptySet(),
             ),
