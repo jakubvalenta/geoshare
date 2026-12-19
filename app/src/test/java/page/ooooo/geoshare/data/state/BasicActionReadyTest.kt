@@ -15,13 +15,13 @@ class BasicActionReadyTest {
 
     @Test
     fun execute_executesActionAndReturnsActionRan() = runTest {
-        val actionResult = ActionResult.SUCCEEDED
+        val result = ActionResult.SUCCEEDED
         val action: BasicAction.WithPoint = mock {
-            on { execute(any()) } doReturn actionResult
+            on { execute(any()) } doReturn result
         }
         val state = BasicActionReady(action, isAutomation = true)
         assertEquals(
-            ActionRan(action, actionResult, isAutomation = true),
+            ActionRan(action, result, isAutomation = true),
             state.execute(context),
         )
     }

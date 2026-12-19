@@ -45,7 +45,6 @@ import page.ooooo.geoshare.data.outputs.ImageVectorIconDescriptor
 import page.ooooo.geoshare.data.outputs.Output
 import page.ooooo.geoshare.data.outputs.PlaceholderIconDescriptor
 import page.ooooo.geoshare.data.outputs.isEnabled
-import page.ooooo.geoshare.data.outputs.toAction
 import page.ooooo.geoshare.data.uri.DefaultUriQuote
 import page.ooooo.geoshare.ui.ResultAppsState
 import page.ooooo.geoshare.ui.theme.AppTheme
@@ -58,7 +57,7 @@ fun ResultApps(
     source: TextFieldState,
     modifier: Modifier = Modifier,
     iconSize: Dp = 46.dp,
-    onExecute: (Action<*>) -> Unit,
+    onExecute: (action: Action, output: Output<*>) -> Unit,
     onHideApp: (packageName: String) -> Unit,
 ) {
     val lastPoint = points.lastOrNull() ?: return
@@ -139,7 +138,7 @@ private fun ResultAppIcon(
     points: Points,
     source: String,
     width: Dp,
-    onExecute: (Action<*>) -> Unit,
+    onExecute: (action: Action, output: Output<*>) -> Unit,
     onHideApp: () -> Unit,
 ) {
     val defaultOutput = appOutputs.outputs.firstOrNull { it.isEnabled(lastPoint, points, source) } ?: return
@@ -182,7 +181,7 @@ private fun ResultShareIcon(
     points: Points,
     source: String,
     width: Dp,
-    onExecute: (action: Action<*>) -> Unit,
+    onExecute: (action: Action, output: Output<*>) -> Unit,
 ) {
     val resources = LocalResources.current
     val defaultOutput = shareOutputs.firstOrNull { it.isEnabled(lastPoint, points, source) } ?: return
@@ -250,7 +249,7 @@ private fun DefaultPreview() {
                 ),
                 points = persistentListOf(WGS84Point(NaivePoint.example)),
                 source = TextFieldState(),
-                onExecute = {},
+                onExecute = { _, _ -> },
                 onHideApp = {},
             )
         }
@@ -284,7 +283,7 @@ private fun DarkPreview() {
                 ),
                 points = persistentListOf(WGS84Point(NaivePoint.example)),
                 source = TextFieldState(),
-                onExecute = {},
+                onExecute = { _, _ -> },
                 onHideApp = {},
             )
         }
@@ -318,7 +317,7 @@ private fun SmallPreview() {
                 ),
                 points = persistentListOf(WGS84Point(NaivePoint.example)),
                 source = TextFieldState(),
-                onExecute = {},
+                onExecute = { _, _ -> },
                 onHideApp = {},
             )
         }
@@ -352,7 +351,7 @@ private fun TabletPreview() {
                 ),
                 points = persistentListOf(WGS84Point(NaivePoint.example)),
                 source = TextFieldState(),
-                onExecute = {},
+                onExecute = { _, _ -> },
                 onHideApp = {},
             )
         }
@@ -392,7 +391,7 @@ private fun LoadingPreview() {
                 ),
                 points = persistentListOf(WGS84Point(NaivePoint.example)),
                 source = TextFieldState(),
-                onExecute = {},
+                onExecute = { _, _ -> },
                 onHideApp = {},
             )
         }

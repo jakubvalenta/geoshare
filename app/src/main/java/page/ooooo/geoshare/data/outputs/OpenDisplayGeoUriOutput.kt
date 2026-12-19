@@ -18,36 +18,42 @@ import javax.inject.Inject
  * Creates a geo: URI and opens it in [activity]. It's the most important of all outputs.
  */
 class OpenDisplayGeoUriOutput @Inject constructor(
-    override val activity: UriActivity,
+    activity: UriActivity,
     private val coordinateConverter: CoordinateConverter,
     private val uriQuote: UriQuote,
-) : PointOutput.WithoutLocation {
+) : PointOutput {
     override val id = "OpenDisplayGeoUriOutput(activity=$activity)"
     override val category = OutputCategory.OPEN_APP
     override val icon = ResourceIconDescriptor(R.drawable.location_on_24px)
+    override val param = ActivityOutputParam(activity)
 
     fun getUriString(value: Point) =
         GeoUriFormatter.formatGeoUriString(
-            coordinateConverter.toSrs(value, activity.packageName.packageNameToSrs()),
-            activity.packageName.packageNameToGeoUriFlavor(),
+            coordinateConverter.toSrs(value, param.activity.packageName.packageNameToSrs()),
+            param.activity.packageName.packageNameToGeoUriFlavor(),
             uriQuote,
         )
 
-    override suspend fun execute(value: Point, context: Context) =
-        context.openUriInApp(getUriString(value), activity.packageName).toActionResult(openedApp = true)
+    override fun toAction(value: Point) = object : BasicAction {
+        override suspend fun execute(context: Context) =
+            context.openUriInApp(getUriString(value), param.activity.packageName).toActionResult(openedApp = true)
+    }
 
     override fun getLabel(appDetails: AppDetails, resources: Resources) =
         resources.getString(R.string.output_open_display)
 
     override fun getAutomationLabel(appDetails: AppDetails, resources: Resources) =
-        resources.getString(R.string.conversion_succeeded_open_app_display, appDetails[activity.packageName]?.label.orEmpty())
+        resources.getString(
+            R.string.conversion_succeeded_open_app_display,
+            appDetails[param.activity.packageName]?.label.orEmpty()
+        )
 
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
         if (javaClass != other?.javaClass) return false
         other as OpenDisplayGeoUriOutput
-        return activity == other.activity
+        return param == other.param
     }
 
-    override fun hashCode() = activity.hashCode()
+    override fun hashCode() = param.hashCode()
 }

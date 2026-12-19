@@ -42,8 +42,8 @@ import page.ooooo.geoshare.data.geo.Points
 import page.ooooo.geoshare.data.geo.WGS84Point
 import page.ooooo.geoshare.data.log.DefaultLog
 import page.ooooo.geoshare.data.outputs.Action
+import page.ooooo.geoshare.data.outputs.Output
 import page.ooooo.geoshare.data.outputs.SpacerIconDescriptor
-import page.ooooo.geoshare.data.outputs.toAction
 import page.ooooo.geoshare.data.uri.DefaultUriQuote
 import page.ooooo.geoshare.ui.ResultLinksState
 import page.ooooo.geoshare.ui.theme.AppTheme
@@ -54,7 +54,7 @@ fun ResultLinks(
     points: Points,
     source: TextFieldState,
     iconSize: Dp = 46.dp,
-    onExecute: (Action<*>) -> Unit,
+    onExecute: (action: Action, output: Output<*>) -> Unit,
     onDisableLinkGroup: (group: String?) -> Unit,
     onNavigateToLinkScreen: () -> Unit,
 ) {
@@ -108,7 +108,7 @@ private fun ResultLinkIcon(
     points: Points,
     source: String,
     width: Dp,
-    onExecute: (action: Action<*>) -> Unit,
+    onExecute: (action: Action, output: Output<*>) -> Unit,
     onDisableLinkGroup: () -> Unit,
 ) {
     val appDetails: AppDetails = emptyMap() // Link outputs never require app details
@@ -129,7 +129,7 @@ private fun ResultLinkIcon(
                 onHide = onDisableLinkGroup,
             )
         },
-        onClick = { onExecute(defaultOutput.toAction(lastPoint, points, source)) },
+        onClick = { onExecute(defaultOutput.toAction(lastPoint), defaultOutput) },
         modifier = Modifier
             .width(width)
             .testTag("geoShareLink_${linkOutputs.group}"),
@@ -170,7 +170,7 @@ private fun DefaultPreview() {
                 points = persistentListOf(WGS84Point(NaivePoint.example)),
                 source = TextFieldState(),
                 onDisableLinkGroup = {},
-                onExecute = {},
+                onExecute = { _, _ -> },
                 onNavigateToLinkScreen = {},
             )
         }
@@ -199,7 +199,7 @@ private fun DarkPreview() {
                 points = persistentListOf(WGS84Point(NaivePoint.example)),
                 source = TextFieldState(),
                 onDisableLinkGroup = {},
-                onExecute = {},
+                onExecute = { _, _ -> },
                 onNavigateToLinkScreen = {},
             )
         }
@@ -228,7 +228,7 @@ private fun SmallPreview() {
                 points = persistentListOf(WGS84Point(NaivePoint.example)),
                 source = TextFieldState(),
                 onDisableLinkGroup = {},
-                onExecute = {},
+                onExecute = { _, _ -> },
                 onNavigateToLinkScreen = {},
             )
         }
@@ -257,7 +257,7 @@ private fun TabletPreview() {
                 points = persistentListOf(WGS84Point(NaivePoint.example)),
                 source = TextFieldState(),
                 onDisableLinkGroup = {},
-                onExecute = {},
+                onExecute = { _, _ -> },
                 onNavigateToLinkScreen = {},
             )
         }
@@ -274,7 +274,7 @@ private fun LoadingPreview() {
                 points = persistentListOf(WGS84Point(NaivePoint.example)),
                 source = TextFieldState(),
                 onDisableLinkGroup = {},
-                onExecute = {},
+                onExecute = { _, _ -> },
                 onNavigateToLinkScreen = {},
             )
         }

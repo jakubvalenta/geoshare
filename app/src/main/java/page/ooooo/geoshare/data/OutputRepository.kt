@@ -456,7 +456,7 @@ fun LinkAutomation.toOutput(
     coordinateConverter: CoordinateConverter,
     link: Link,
     uriQuote: UriQuote = DefaultUriQuote,
-): Output<*>? =
+): Output<*> =
     when (this) {
         is CopyLinkUriAutomation -> CopyLinkUriOutput(link, coordinateConverter, uriQuote)
         is CopyLinkDisplayAppleMapsUriAutomation -> CopyLinkUriOutput(link, coordinateConverter, uriQuote)

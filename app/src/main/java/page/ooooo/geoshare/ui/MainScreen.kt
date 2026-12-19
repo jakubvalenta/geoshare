@@ -87,6 +87,7 @@ import page.ooooo.geoshare.data.message.Message
 import page.ooooo.geoshare.data.network.ConnectTimeoutNetworkException
 import page.ooooo.geoshare.data.outputs.Action
 import page.ooooo.geoshare.data.outputs.LocationAction
+import page.ooooo.geoshare.data.outputs.Output
 import page.ooooo.geoshare.data.preferences.CoordinateFormat
 import page.ooooo.geoshare.data.preferences.HelpMessage
 import page.ooooo.geoshare.data.preferences.Permission
@@ -283,7 +284,7 @@ private fun MainScreen(
     onDismissHelpMessage: (helpMessage: HelpMessage) -> Unit,
     onDismissLinkMessage: () -> Unit,
     onDismissUserPreferenceMessage: () -> Unit,
-    onExecute: (Action<*>) -> Unit,
+    onExecute: (action: Action, output: Output<*>) -> Unit,
     onGrantConversion: (Boolean) -> Unit,
     onHideApp: (String) -> Unit,
     onHideSheet: () -> Unit,
@@ -651,10 +652,10 @@ private fun MainAction(
     onFinish: () -> Unit,
     onGrantAction: (doNotAsk: Boolean) -> Unit,
     onReceiveFileUri: (uri: Uri) -> Unit,
-    onReceiveLocation: (action: LocationAction<*>, isAutomation: Boolean, location: Point?) -> Unit,
+    onReceiveLocation: (action: LocationAction, output: Output<*>, isAutomation: Boolean, location: Point?) -> Unit,
     onReceiveLocationPermission: () -> Unit,
-    onShowLocationRationale: (action: LocationAction<*>, isAutomation: Boolean) -> Unit,
-    onSkipLocationRationale: (action: LocationAction<*>, isAutomation: Boolean) -> Unit,
+    onShowLocationRationale: (action: LocationAction, output: Output<*>, isAutomation: Boolean) -> Unit,
+    onSkipLocationRationale: (action: LocationAction, output: Output<*>, isAutomation: Boolean) -> Unit,
 ) {
     val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
@@ -674,8 +675,8 @@ private fun MainAction(
         }
 
     LaunchedEffect(actionState) {
-        actionState.let { actionState ->
-            when (actionState) {
+        with(actionState) {
+            when (this) {
                 is ActionCompleted -> {
                     // Cancel location finding when is action is canceled (or somehow completes)
                     locationJob?.cancel()
@@ -698,8 +699,8 @@ private fun MainAction(
                         saveFileLauncher.launch(
                             Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
                                 addCategory(Intent.CATEGORY_OPENABLE)
-                                type = actionState.action.mimeType
-                                putExtra(Intent.EXTRA_TITLE, actionState.action.getFilename(resources))
+                                type = this@with.action.mimeType
+                                putExtra(Intent.EXTRA_TITLE, this@with.action.getFilename(resources))
                             })
                     } catch (_: ActivityNotFoundException) {
                         onCancelFileUriRequest()
@@ -714,9 +715,9 @@ private fun MainAction(
 
                 is LocationRationaleRequested -> {
                     if (context.hasLocationPermission()) {
-                        onSkipLocationRationale(actionState.action, actionState.isAutomation)
+                        onSkipLocationRationale(action, output, isAutomation)
                     } else {
-                        onShowLocationRationale(actionState.action, actionState.isAutomation)
+                        onShowLocationRationale(action, output, isAutomation)
                     }
                 }
 
@@ -735,7 +736,7 @@ private fun MainAction(
                             onCancelLocationFinding()
                             return@launch
                         }
-                        onReceiveLocation(actionState.action, actionState.isAutomation, location)
+                        onReceiveLocation(action, output, isAutomation, location)
                     }
                 }
 
@@ -760,17 +761,10 @@ private fun MainAction(
                     .semantics { testTagsAsResourceId = true }
                     .testTag("geoShareLocationRationaleDialog"),
             ) {
-                val resources = LocalResources.current
-
-                when (actionState.action) {
-                    is LocationAction.WithPoint -> actionState.action.output.getPermissionText(resources)
-                    is LocationAction.WithPoints -> actionState.action.output.getPermissionText(resources)
-                }.let { text ->
-                    Text(
-                        AnnotatedString.fromHtml(text),
-                        style = TextStyle(lineBreak = LineBreak.Paragraph),
-                    )
-                }
+                Text(
+                    AnnotatedString.fromHtml(actionState.action.getPermissionText(resources)),
+                    style = TextStyle(lineBreak = LineBreak.Paragraph),
+                )
             }
         }
     }
@@ -817,7 +811,7 @@ private fun DefaultPreview() {
             onDismissHelpMessage = {},
             onDismissLinkMessage = {},
             onDismissUserPreferenceMessage = {},
-            onExecute = {},
+            onExecute = { _, _ -> },
             onGrantConversion = {},
             onHideApp = {},
             onHideSheet = {},
@@ -880,7 +874,7 @@ private fun DarkPreview() {
             onDismissHelpMessage = {},
             onDismissLinkMessage = {},
             onDismissUserPreferenceMessage = {},
-            onExecute = {},
+            onExecute = { _, _ -> },
             onGrantConversion = {},
             onHideApp = {},
             onHideSheet = {},
@@ -943,7 +937,7 @@ private fun SmallPreview() {
             onDismissHelpMessage = {},
             onDismissLinkMessage = {},
             onDismissUserPreferenceMessage = {},
-            onExecute = {},
+            onExecute = { _, _ -> },
             onGrantConversion = {},
             onHideApp = {},
             onHideSheet = {},
@@ -1006,7 +1000,7 @@ private fun TabletPreview() {
             onDismissHelpMessage = {},
             onDismissLinkMessage = {},
             onDismissUserPreferenceMessage = {},
-            onExecute = {},
+            onExecute = { _, _ -> },
             onGrantConversion = {},
             onHideApp = {},
             onHideSheet = {},
@@ -1054,16 +1048,7 @@ private fun SucceededPreview() {
                     fakeInputRepository.googleMapsShortLinkInput,
                     source,
                 ),
-                points = persistentListOf(
-                    WGS84Point(NaivePoint.genRandomPoint()),
-                    WGS84Point(
-                        NaivePoint.example,
-                        name = @Suppress(
-                            "GrazieInspectionRunner",
-                            "SpellCheckingInspection"
-                        ) "RAI - Romantic & Intimate, Calea Victoriei 202 București, Bucuresti 010098",
-                    ),
-                ),
+                points = points,
             ),
             actionState = MutableStateFlow(ActionState.Initial),
             appDetails = MutableStateFlow(getFakeAppDetails(context)),
@@ -1109,7 +1094,7 @@ private fun SucceededPreview() {
             onDismissHelpMessage = {},
             onDismissLinkMessage = {},
             onDismissUserPreferenceMessage = {},
-            onExecute = {},
+            onExecute = { _, _ -> },
             onGrantConversion = {},
             onHideApp = {},
             onHideSheet = {},
@@ -1157,16 +1142,7 @@ private fun DarkSucceededPreview() {
                     fakeInputRepository.googleMapsShortLinkInput,
                     source,
                 ),
-                points = persistentListOf(
-                    WGS84Point(NaivePoint.genRandomPoint()),
-                    WGS84Point(
-                        NaivePoint.example,
-                        name = @Suppress(
-                            "GrazieInspectionRunner",
-                            "SpellCheckingInspection"
-                        ) "RAI - Romantic & Intimate, Calea Victoriei 202 București, Bucuresti 010098",
-                    ),
-                ),
+                points = points,
             ),
             actionState = MutableStateFlow(ActionState.Initial),
             appDetails = MutableStateFlow(getFakeAppDetails(context)),
@@ -1212,7 +1188,7 @@ private fun DarkSucceededPreview() {
             onDismissHelpMessage = {},
             onDismissLinkMessage = {},
             onDismissUserPreferenceMessage = {},
-            onExecute = {},
+            onExecute = { _, _ -> },
             onGrantConversion = {},
             onHideApp = {},
             onHideSheet = {},
@@ -1312,7 +1288,7 @@ private fun SmallSucceededPreview() {
             onDismissHelpMessage = {},
             onDismissLinkMessage = {},
             onDismissUserPreferenceMessage = {},
-            onExecute = {},
+            onExecute = { _, _ -> },
             onGrantConversion = {},
             onHideApp = {},
             onHideSheet = {},
@@ -1360,16 +1336,7 @@ private fun TabletSucceededPreview() {
                     fakeInputRepository.googleMapsShortLinkInput,
                     source,
                 ),
-                points = persistentListOf(
-                    WGS84Point(NaivePoint.genRandomPoint()),
-                    WGS84Point(
-                        NaivePoint.example,
-                        name = @Suppress(
-                            "GrazieInspectionRunner",
-                            "SpellCheckingInspection"
-                        ) "RAI - Romantic & Intimate, Calea Victoriei 202 București, Bucuresti 010098",
-                    ),
-                ),
+                points = points,
             ),
             actionState = MutableStateFlow(ActionState.Initial),
             appDetails = MutableStateFlow(getFakeAppDetails(context)),
@@ -1415,7 +1382,7 @@ private fun TabletSucceededPreview() {
             onDismissHelpMessage = {},
             onDismissLinkMessage = {},
             onDismissUserPreferenceMessage = {},
-            onExecute = {},
+            onExecute = { _, _ -> },
             onGrantConversion = {},
             onHideApp = {},
             onHideSheet = {},
@@ -1489,7 +1456,7 @@ private fun ErrorPreview() {
             onDismissHelpMessage = {},
             onDismissLinkMessage = {},
             onDismissUserPreferenceMessage = {},
-            onExecute = {},
+            onExecute = { _, _ -> },
             onGrantConversion = {},
             onHideApp = {},
             onHideSheet = {},
@@ -1563,7 +1530,7 @@ private fun DarkErrorPreview() {
             onDismissHelpMessage = {},
             onDismissLinkMessage = {},
             onDismissUserPreferenceMessage = {},
-            onExecute = {},
+            onExecute = { _, _ -> },
             onGrantConversion = {},
             onHideApp = {},
             onHideSheet = {},
@@ -1637,7 +1604,7 @@ private fun TabletErrorPreview() {
             onDismissHelpMessage = {},
             onDismissLinkMessage = {},
             onDismissUserPreferenceMessage = {},
-            onExecute = {},
+            onExecute = { _, _ -> },
             onGrantConversion = {},
             onHideApp = {},
             onHideSheet = {},
@@ -1712,7 +1679,7 @@ private fun WarningPreview() {
             onDismissHelpMessage = {},
             onDismissLinkMessage = {},
             onDismissUserPreferenceMessage = {},
-            onExecute = {},
+            onExecute = { _, _ -> },
             onGrantConversion = {},
             onHideApp = {},
             onHideSheet = {},
@@ -1787,7 +1754,7 @@ private fun DarkWarningPreview() {
             onDismissHelpMessage = {},
             onDismissLinkMessage = {},
             onDismissUserPreferenceMessage = {},
-            onExecute = {},
+            onExecute = { _, _ -> },
             onGrantConversion = {},
             onHideApp = {},
             onHideSheet = {},
@@ -1868,7 +1835,7 @@ private fun LoadingIndicatorPreview() {
             onDismissHelpMessage = {},
             onDismissLinkMessage = {},
             onDismissUserPreferenceMessage = {},
-            onExecute = {},
+            onExecute = { _, _ -> },
             onGrantConversion = {},
             onHideApp = {},
             onHideSheet = {},
@@ -1949,7 +1916,7 @@ private fun DarkLoadingIndicatorPreview() {
             onDismissHelpMessage = {},
             onDismissLinkMessage = {},
             onDismissUserPreferenceMessage = {},
-            onExecute = {},
+            onExecute = { _, _ -> },
             onGrantConversion = {},
             onHideApp = {},
             onHideSheet = {},
@@ -2030,7 +1997,7 @@ private fun TabletLoadingIndicatorPreview() {
             onDismissHelpMessage = {},
             onDismissLinkMessage = {},
             onDismissUserPreferenceMessage = {},
-            onExecute = {},
+            onExecute = { _, _ -> },
             onGrantConversion = {},
             onHideApp = {},
             onHideSheet = {},
@@ -2110,7 +2077,7 @@ private fun WebViewPreview() {
             onDismissHelpMessage = {},
             onDismissLinkMessage = {},
             onDismissUserPreferenceMessage = {},
-            onExecute = {},
+            onExecute = { _, _ -> },
             onGrantConversion = {},
             onHideApp = {},
             onHideSheet = {},
@@ -2190,7 +2157,7 @@ private fun DarkWebViewPreview() {
             onDismissHelpMessage = {},
             onDismissLinkMessage = {},
             onDismissUserPreferenceMessage = {},
-            onExecute = {},
+            onExecute = { _, _ -> },
             onGrantConversion = {},
             onHideApp = {},
             onHideSheet = {},
@@ -2270,7 +2237,7 @@ private fun TabletWebViewPreview() {
             onDismissHelpMessage = {},
             onDismissLinkMessage = {},
             onDismissUserPreferenceMessage = {},
-            onExecute = {},
+            onExecute = { _, _ -> },
             onGrantConversion = {},
             onHideApp = {},
             onHideSheet = {},
@@ -2349,7 +2316,7 @@ private fun EmptyPreview() {
             onDismissHelpMessage = {},
             onDismissLinkMessage = {},
             onDismissUserPreferenceMessage = {},
-            onExecute = {},
+            onExecute = { _, _ -> },
             onGrantConversion = {},
             onHideApp = {},
             onHideSheet = {},

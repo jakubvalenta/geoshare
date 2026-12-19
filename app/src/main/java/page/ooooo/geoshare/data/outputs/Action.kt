@@ -15,98 +15,41 @@ import page.ooooo.geoshare.data.geo.Points
  * There are several implementations of this interface which allow executing the [output] with more data than just a
  * [value]. See [BasicAction], [FileAction], [LocationAction], etc.
  */
-sealed interface Action<T> {
-    val value: T
-    val output: Output<*>
-}
+sealed interface Action
 
 /**
- * An [Action] that doesn't require anything other than a [value] ([Point] or [Points]) to be executed.
+ * An [Action] that doesn't require any additional data.
+ *
+ * Example: Copy decimal coordinates, Open geo: URI in an installed map app
  */
-sealed interface BasicAction<T> : Action<T> {
+interface BasicAction : Action {
     suspend fun execute(context: Context): ActionResult
-
-    data class WithPoint(
-        override val value: Point,
-        override val output: PointOutput.WithoutLocation,
-    ) : BasicAction<Point> {
-        override suspend fun execute(context: Context) =
-            output.execute(value, context)
-    }
-
-    data class WithPoints(
-        override val value: Points,
-        override val output: PointsOutput.WithoutLocation,
-    ) : BasicAction<Points> {
-        override suspend fun execute(context: Context) =
-            output.execute(value, context)
-    }
-
-    data class WithString(
-        override val value: String,
-        override val output: StringOutput,
-    ) : BasicAction<String> {
-        override suspend fun execute(context: Context) =
-            output.execute(value, context)
-    }
 }
 
 /**
- * An [Action] that requires a [value] ([Point] or [Points]) and a content: [Uri] of a file to be executed.
+ * An [Action] that requires a content: [Uri] of a file to be executed.
+ *
+ * Example: Save GPX file
  */
-sealed interface FileAction<T> : Action<T> {
-    fun getFilename(resources: Resources): String
-
+interface FileAction : Action {
     val mimeType: String
 
     suspend fun execute(uri: Uri, context: Context): ActionResult
 
-    data class WithPoint(
-        override val value: Point,
-        override val output: PointOutput.WithFile,
-    ) : FileAction<Point> {
-        override fun getFilename(resources: Resources) = output.getFilename(resources)
-
-        override val mimeType = output.mimeType
-
-        override suspend fun execute(uri: Uri, context: Context) =
-            output.execute(uri, value, context)
-    }
-
-    data class WithPoints(
-        override val value: Points,
-        override val output: PointsOutput.WithFile,
-    ) : FileAction<Points> {
-        override fun getFilename(resources: Resources) = output.getFilename(resources)
-
-        override val mimeType = output.mimeType
-
-        override suspend fun execute(uri: Uri, context: Context) =
-            output.execute(uri, value, context)
-    }
+    fun getFilename(resources: Resources): String
 }
 
 /**
- * An [Action] that requires a [value] ([Point] or [Points]) and current device location [Point] to be executed.
+ * An [Action] that requires a current device location [Point] to be executed.
+ *
+ * Example: Share a route from current location to a point
  */
-sealed interface LocationAction<T> : Action<T> {
+interface LocationAction : Action {
     suspend fun execute(location: Point, context: Context): ActionResult
 
-    data class WithPoint(
-        override val value: Point,
-        override val output: PointOutput.WithLocation,
-    ) : LocationAction<Point> {
-        override suspend fun execute(location: Point, context: Context) =
-            output.execute(location, value, context)
-    }
-
-    data class WithPoints(
-        override val value: Points,
-        override val output: PointsOutput.WithLocation,
-    ) : LocationAction<Points> {
-        override suspend fun execute(location: Point, context: Context) =
-            output.execute(location, value, context)
-    }
+    fun getPermissionText(resources: Resources): String
 }
 
-val NoopAction = NoopOutput.toAction("")
+object NoopAction : BasicAction {
+    override suspend fun execute(context: Context) = ActionResult.SUCCEEDED
+}

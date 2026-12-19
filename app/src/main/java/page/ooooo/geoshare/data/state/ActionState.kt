@@ -25,6 +25,7 @@ import page.ooooo.geoshare.data.outputs.BasicAction
 import page.ooooo.geoshare.data.outputs.FileAction
 import page.ooooo.geoshare.data.outputs.LocationAction
 import page.ooooo.geoshare.data.outputs.NoopAction
+import page.ooooo.geoshare.data.outputs.Output
 import page.ooooo.geoshare.data.outputs.PointOutput
 import page.ooooo.geoshare.data.outputs.PointsOutput
 import page.ooooo.geoshare.data.outputs.StringOutput
@@ -131,9 +132,9 @@ data class AutomationRequested(
             }
             if (automation is Automation.HasDelay) {
                 val delay = stateContext.userPreferenceRepository.getValue(AutomationDelayPreference)
-                return ActionWaiting(action, isAutomation = true, delay = delay)
+                return ActionWaiting(action, output, isAutomation = true, delay = delay)
             }
-            return ActionReady(action, isAutomation = true)
+            return ActionReady(action, output, isAutomation = true)
         }
         return null
     }
@@ -146,7 +147,8 @@ data class AutomationRequested(
 }
 
 data class ActionWaiting(
-    val action: Action<*>,
+    val action: Action,
+    val output: Output<*>,
     @Suppress("SameParameterValue") val isAutomation: Boolean,
     val delay: Duration,
 ) : ActionState {
@@ -154,7 +156,7 @@ data class ActionWaiting(
         if (delay.isPositive()) {
             delay(delay)
         }
-        ActionReady(action, isAutomation)
+        ActionReady(action, output, isAutomation)
     } catch (_: CancellationException) {
         ActionCompleted(ActionResult.FAILED)
     }
@@ -163,80 +165,86 @@ data class ActionWaiting(
 }
 
 data class ActionReady(
-    val action: Action<*>,
+    val action: Action,
+    val output: Output<*>,
     val isAutomation: Boolean,
 ) : ActionState {
     override suspend fun transition(stateContext: ActionStateContext): ActionState = when (action) {
-        is BasicAction -> BasicActionReady(action, isAutomation)
-        is FileAction -> FileUriRequested(action, isAutomation)
-        is LocationAction -> LocationRationaleRequested(action, isAutomation)
+        is BasicAction -> BasicActionReady(action, output, isAutomation)
+        is FileAction -> FileUriRequested(action, output, isAutomation)
+        is LocationAction -> LocationRationaleRequested(action, output, isAutomation)
     }
 
     override fun toString() = "ActionReady(action=$action, isAutomation=$isAutomation)"
 }
 
 data class BasicActionReady(
-    val action: BasicAction<*>,
+    val action: BasicAction,
+    val output: Output<*>,
     val isAutomation: Boolean,
 ) : ActionState {
     suspend fun execute(context: Context): ActionState =
-        ActionRan(action = action, actionResult = action.execute(context), isAutomation = isAutomation)
+        ActionRan(action, output, action.execute(context), isAutomation = isAutomation)
 
     override fun toString() = "BasicActionReady(action=$action, isAutomation=$isAutomation)"
 }
 
 data class FileActionReady(
-    val action: FileAction<*>,
+    val action: FileAction,
+    val output: Output<*>,
     val isAutomation: Boolean,
     val uri: Uri,
 ) : ActionState {
     suspend fun execute(context: Context): ActionState =
-        ActionRan(action = action, actionResult = action.execute(uri, context), isAutomation = isAutomation)
+        ActionRan(action, output, action.execute(uri, context), isAutomation = isAutomation)
 
     override fun toString() = "FileActionReady(action=$action, isAutomation=$isAutomation, uri=$uri)"
 }
 
 data class LocationActionReady(
-    val action: LocationAction<*>,
+    val action: LocationAction,
+    val output: Output<*>,
     val isAutomation: Boolean,
     val location: Point,
 ) : ActionState {
     suspend fun execute(context: Context): ActionState =
-        ActionRan(action = action, actionResult = action.execute(location, context), isAutomation = isAutomation)
+        ActionRan(action, output,action.execute(location, context), isAutomation = isAutomation)
 
     override fun toString() = "LocationActionReady(action=$action, isAutomation=$isAutomation, location=$location)"
 }
 
 data class ActionRan(
-    val action: Action<*>,
-    val actionResult: ActionResult,
+    val action: Action,
+    val output: Output<*>,
+    val result: ActionResult,
     val isAutomation: Boolean,
 ) : ActionState {
     override suspend fun transition(stateContext: ActionStateContext): ActionState =
         if (!isAutomation) {
-            when (actionResult) {
+            when (result) {
                 ActionResult.SUCCEEDED, ActionResult.SUCCEEDED_AND_OPENED_APP ->
-                    ActionSucceeded(action, actionResult)
+                    ActionSucceeded(action, output, result)
 
                 ActionResult.FAILED ->
-                    ActionFailed(action)
+                    ActionFailed(action, output)
             }
         } else {
-            when (actionResult) {
+            when (result) {
                 ActionResult.SUCCEEDED, ActionResult.SUCCEEDED_AND_OPENED_APP ->
-                    ActionAutomationSucceeded(action, actionResult)
+                    ActionAutomationSucceeded(action, output, result)
 
                 ActionResult.FAILED ->
-                    ActionAutomationFailed(action)
+                    ActionAutomationFailed(action, output)
             }
         }
 
-    override fun toString() = "ActionRan(action=$action, actionResult=$actionResult, isAutomation=$isAutomation)"
+    override fun toString() = "ActionRan(action=$action, result=$result, isAutomation=$isAutomation)"
 }
 
 data class ActionSucceeded(
-    val action: Action<*>,
-    val actionResult: ActionResult,
+    val action: Action,
+    val output: Output<*>,
+    val result: ActionResult,
 ) : ActionState {
     override suspend fun transition(stateContext: ActionStateContext): ActionState {
         try {
@@ -244,15 +252,16 @@ data class ActionSucceeded(
         } catch (_: CancellationException) {
             // Do nothing
         }
-        return ActionCompleted(actionResult)
+        return ActionCompleted(result)
     }
 
-    override fun toString() = "ActionSucceeded(action=$action, actionResult=$actionResult)"
+    override fun toString() = "ActionSucceeded(action=$action, result=$result)"
 }
 
 data class ActionAutomationSucceeded(
-    val action: Action<*>,
-    val actionResult: ActionResult,
+    val action: Action,
+    val output: Output<*>,
+    val result: ActionResult,
 ) : ActionState {
     override suspend fun transition(stateContext: ActionStateContext): ActionState {
         try {
@@ -260,14 +269,15 @@ data class ActionAutomationSucceeded(
         } catch (_: CancellationException) {
             // Do nothing
         }
-        return ActionCompleted(actionResult)
+        return ActionCompleted(result)
     }
 
-    override fun toString() = "ActionAutomationSucceeded(action=$action, actionResult=$actionResult)"
+    override fun toString() = "ActionAutomationSucceeded(action=$action, result=$result)"
 }
 
 data class ActionFailed(
-    val action: Action<*>,
+    val action: Action,
+    val output: Output<*>,
 ) : ActionState {
     override suspend fun transition(stateContext: ActionStateContext): ActionState {
         try {
@@ -282,7 +292,8 @@ data class ActionFailed(
 }
 
 data class ActionAutomationFailed(
-    val action: Action<*>,
+    val action: Action,
+    val output: Output<*>,
 ) : ActionState {
     override suspend fun transition(stateContext: ActionStateContext): ActionState {
         try {
@@ -297,31 +308,34 @@ data class ActionAutomationFailed(
 }
 
 data class ActionCompleted(
-    val actionResult: ActionResult,
+    val result: ActionResult,
 ) : ActionState {
-    override fun toString() = "ActionCompleted(actionResult=$actionResult)"
+    override fun toString() = "ActionCompleted(result=$result)"
 }
 
 data class FileUriRequested(
-    val action: FileAction<*>,
+    val action: FileAction,
+    val output: Output<*>,
     val isAutomation: Boolean,
 ) : ActionState {
     override fun toString() = "FileUriRequested(action=$action, isAutomation=$isAutomation)"
 }
 
 data class LocationRationaleRequested(
-    val action: LocationAction<*>,
+    val action: LocationAction,
+    val output: Output<*>,
     val isAutomation: Boolean,
 ) : ActionState {
     override fun toString() = "LocationRationaleRequested(action=$action, isAutomation=$isAutomation)"
 }
 
 data class LocationRationaleShown(
-    val action: LocationAction<*>,
+    val action: LocationAction,
+    val output: Output<*>,
     val isAutomation: Boolean,
 ) : ActionState, ActionState.HasPermission {
     override suspend fun grant(stateContext: ActionStateContext, doNotAsk: Boolean): ActionState =
-        LocationRationaleConfirmed(action, isAutomation)
+        LocationRationaleConfirmed(action, output, isAutomation)
 
     override suspend fun deny(stateContext: ActionStateContext, doNotAsk: Boolean): ActionState =
         ActionCompleted(ActionResult.FAILED)
@@ -330,44 +344,47 @@ data class LocationRationaleShown(
 }
 
 data class LocationRationaleConfirmed(
-    val action: LocationAction<*>,
+    val action: LocationAction,
+    val output: Output<*>,
     val isAutomation: Boolean,
 ) : ActionState {
     override fun toString() = "LocationRationaleConfirmed(action=$action, isAutomation=$isAutomation)"
 }
 
 data class LocationPermissionReceived(
-    val action: LocationAction<*>,
+    val action: LocationAction,
+    val output: Output<*>,
     val isAutomation: Boolean,
 ) : ActionState {
     override fun toString() = "LocationPermissionReceived(action=$action, isAutomation=$isAutomation)"
 }
 
 data class LocationReceived(
-    val action: LocationAction<*>,
+    val action: LocationAction,
+    val output: Output<*>,
     val isAutomation: Boolean,
     val location: Point?,
 ) : ActionState {
     override suspend fun transition(stateContext: ActionStateContext): ActionState = if (location == null) {
         LocationFindingFailed(ActionResult.FAILED)
     } else {
-        LocationActionReady(action, isAutomation, location)
+        LocationActionReady(action, output, isAutomation, location)
     }
 
     override fun toString() = "LocationReceived(action=$action, isAutomation=$isAutomation, location=$location)"
 }
 
-data class LocationFindingFailed(val actionResult: ActionResult) : ActionState {
+data class LocationFindingFailed(val result: ActionResult) : ActionState {
     override suspend fun transition(stateContext: ActionStateContext): ActionState {
         try {
             delay(3.seconds)
         } catch (_: CancellationException) {
             // Do nothing
         }
-        return ActionCompleted(actionResult)
+        return ActionCompleted(result)
     }
 
-    override fun toString() = "LocationFindingFailed(actionResult=$actionResult)"
+    override fun toString() = "LocationFindingFailed(result=$result)"
 }
 
 data object ActivityFinishingRequested : ActionState {

@@ -189,7 +189,7 @@ private fun AutomationPreferenceValue(
             }
         }
         val label = output.getAutomationLabel(appDetails, resources)
-        val description = if (descriptionEnabled) output.automationDescription(resources) else null
+        val description = if (descriptionEnabled) output.getAutomationDescription(resources) else null
         if (description != null) {
             Column {
                 Text(label)

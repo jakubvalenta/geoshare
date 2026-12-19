@@ -1,8 +1,6 @@
 package page.ooooo.geoshare.data.outputs
 
-import android.content.Context
 import android.content.res.Resources
-import android.net.Uri
 import page.ooooo.geoshare.data.android.AppActivity
 import page.ooooo.geoshare.data.android.AppDetails
 import page.ooooo.geoshare.data.database.Link
@@ -21,22 +19,33 @@ enum class OutputCategory {
     SHARE_URI,
 }
 
+/**
+ * Output describes an action that can be performed on a conversion result [T] ([Point] or [Points]).
+ *
+ * Example outputs:
+ * - Copy decimal coordinates ([CopyCoordsDecOutput])
+ * - Open geo: URI in an installed map app ([OpenDisplayGeoUriOutput])
+ * - Save GPX file ([SavePointsGpxOutput])
+ */
 sealed interface Output<T> {
     /**
-     * A unique id of the output and its parameters. Used as a LazyList key, testTag, etc.
+     * A unique id of the output and its parameters. It is used as a LazyList key, testTag, etc.
      */
     val id: String
 
+    /**
+     * The category of the output. It is used to choose success and error messages.
+     */
     val category: OutputCategory
+
+    /**
+     * The icon of the output when it appears in a sheet or context menu.
+     */
     val icon: IconDescriptor?
 
-    @Suppress("SameReturnValue")
-    val activity: AppActivity? get() = null
+    val param: OutputParam get() = NoneOutputParam
 
-    @Suppress("SameReturnValue")
-    val link: Link? get() = null
-
-    fun toAction(value: T): Action<T>
+    fun toAction(value: T): Action
 
     /**
      * Returns true if the output can be executed for the given [value] and should be visible in the UI.
@@ -50,109 +59,19 @@ sealed interface Output<T> {
 
     fun getAutomationLabel(appDetails: AppDetails, resources: Resources): String = getLabel(appDetails, resources)
 
-    fun automationDescription(resources: Resources): String? = null
+    fun getAutomationDescription(resources: Resources): String? = null
 }
 
-sealed interface PointOutput : Output<Point> {
-    /**
-     * Output that takes a single [Point].
-     *
-     * Example: Copy point coordinates, Open point in an app
-     */
-    sealed interface WithoutLocation : PointOutput {
-        suspend fun execute(value: Point, context: Context): ActionResult
+sealed interface OutputParam
 
-        override fun toAction(value: Point) = BasicAction.WithPoint(value, this)
-    }
+data class ActivityOutputParam(val activity: AppActivity) : OutputParam
 
-    /**
-     * Output that takes a single [Point] and a file writer.
-     *
-     * Example: Save a route from current location to a point as GPX
-     */
-    sealed interface WithFile : PointOutput {
-        fun getFilename(resources: Resources): String
+data class LinkOutputParam(val link: Link) : OutputParam
 
-        val mimeType: String
+object NoneOutputParam : OutputParam
 
-        @Suppress("SameReturnValue")
-        suspend fun execute(uri: Uri, value: Point, context: Context): ActionResult
+interface PointOutput : Output<Point>
 
-        override fun toAction(value: Point) = FileAction.WithPoint(value, this)
-    }
+interface PointsOutput : Output<Points>
 
-    /**
-     * Output that takes a single [Point] and current device location.
-     *
-     * Example: Share a route from current location to a point
-     */
-    sealed interface WithLocation : PointOutput {
-        suspend fun execute(location: Point?, value: Point, context: Context): ActionResult
-
-        override fun toAction(value: Point) = LocationAction.WithPoint(value, this)
-
-        fun getPermissionText(resources: Resources): String
-    }
-}
-
-sealed interface PointsOutput : Output<Points> {
-    /**
-     * Output that takes a [Point] list.
-     *
-     * Example: Open GPX route in an app
-     */
-    sealed interface WithoutLocation : PointsOutput {
-        suspend fun execute(value: Points, context: Context): ActionResult
-
-        override fun toAction(value: Points) = BasicAction.WithPoints(value, this)
-    }
-
-    /**
-     * Output that takes a [Point] list and a file writer.
-     *
-     * Example: Save points as GPX
-     */
-    sealed interface WithFile : PointsOutput {
-        fun getFilename(resources: Resources): String
-
-        val mimeType: String
-
-        @Suppress("SameReturnValue")
-        suspend fun execute(uri: Uri, value: Points, context: Context): ActionResult
-
-        override fun toAction(value: Points) = FileAction.WithPoints(value, this)
-    }
-
-    /**
-     * Output that takes a [Point] list and current device location.
-     *
-     * Example: Share route from current location to last point
-     */
-    sealed interface WithLocation : PointsOutput {
-        suspend fun execute(location: Point?, value: Points, context: Context): ActionResult
-
-        override fun toAction(value: Points) = LocationAction.WithPoints(value, this)
-
-        fun getPermissionText(resources: Resources): String
-    }
-}
-
-sealed interface StringOutput : Output<String> {
-    override fun toAction(value: String) = BasicAction.WithString(value, this)
-
-    suspend fun execute(value: String, context: Context): ActionResult
-}
-
-fun Output<*>.toAction(point: Point, points: Points, source: String): Action<*> =
-    when (this) {
-        is PointOutput -> toAction(point)
-        is PointsOutput -> toAction(points)
-        is StringOutput -> toAction(source)
-    }
-
-fun Output<*>.isEnabled(point: Point, points: Points, source: String): Boolean =
-    when (this) {
-        is PointOutput -> isEnabled(point)
-        is PointsOutput -> isEnabled(points)
-        is StringOutput -> isEnabled(source)
-    }
+interface StringOutput : Output<String>

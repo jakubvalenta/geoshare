@@ -15,29 +15,31 @@ import javax.inject.Inject
 
 class SavePointsGpxOutput @Inject constructor(
     private val coordinateConverter: CoordinateConverter,
-) : PointsOutput.WithFile {
+) : PointsOutput {
     override val id = "SavePointsGpxOutput"
     override val category = OutputCategory.SAVE_FILE
     override val icon = ResourceIconDescriptor(R.drawable.download_24px)
-
-    override fun getFilename(resources: Resources) =
-        resources.getString(
-            R.string.conversion_succeeded_save_gpx_filename,
-            resources.getString(R.string.app_name),
-            getTimestamp(),
-        )
-
-    override val mimeType = "text/xml"
 
     fun write(value: Points, writer: Appendable) {
         GpxFormatter.writeGpxPoints(coordinateConverter.toWGS84(value), writer)
     }
 
-    override suspend fun execute(uri: Uri, value: Points, context: Context) = withContext(Dispatchers.IO) {
-        context.writeToContentProvider(uri) {
-            write(value, this)
+    override fun toAction(value: Points) = object : FileAction {
+        override val mimeType = "text/xml"
+
+        override suspend fun execute(uri: Uri, context: Context) = withContext(Dispatchers.IO) {
+            context.writeToContentProvider(uri) {
+                write(value, this)
+            }
+                .toActionResult()
         }
-            .toActionResult()
+
+        override fun getFilename(resources: Resources) =
+            resources.getString(
+                R.string.conversion_succeeded_save_gpx_filename,
+                resources.getString(R.string.app_name),
+                getTimestamp(),
+            )
     }
 
     override fun getLabel(appDetails: AppDetails, resources: Resources) =

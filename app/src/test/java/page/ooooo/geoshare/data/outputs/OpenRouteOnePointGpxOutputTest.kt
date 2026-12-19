@@ -21,12 +21,12 @@ class OpenRouteOnePointGpxOutputTest {
 
     @Test
     fun execute_whenLocationIsNull_returnsFailed() = runTest {
-        val actionResult = output.execute(
+        val result = output.execute(
             location = null,
             value = WGS84Point(1.0, 2.0, name = "My destination", source = Source.GENERATED),
             context = mock(),
         )
-        assertEquals(ActionResult.FAILED, actionResult)
+        assertEquals(ActionResult.FAILED, result)
     }
 
     @Test

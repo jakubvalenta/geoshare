@@ -17,39 +17,39 @@ class ActionRanTest {
 
     @Test
     fun transition_whenAutomationIsFalseAndResultIsSucceeded_returnsActionSucceeded() = runTest {
-        for (actionResult in setOf(ActionResult.SUCCEEDED, ActionResult.SUCCEEDED_AND_OPENED_APP)) {
+        for (result in setOf(ActionResult.SUCCEEDED, ActionResult.SUCCEEDED_AND_OPENED_APP)) {
             assertEquals(
-                ActionSucceeded(action, actionResult),
-                ActionRan(action, actionResult, isAutomation = false).transition(actionStateContext),
+                ActionSucceeded(action, result),
+                ActionRan(action, result, isAutomation = false).transition(actionStateContext),
             )
         }
     }
 
     @Test
     fun transition_whenAutomationIsFalseAndResultIsFailed_returnsActionFailed() = runTest {
-        val actionResult = ActionResult.FAILED
+        val result = ActionResult.FAILED
         assertEquals(
             ActionFailed(action),
-            ActionRan(action, actionResult, isAutomation = false).transition(actionStateContext),
+            ActionRan(action, result, isAutomation = false).transition(actionStateContext),
         )
     }
 
     @Test
     fun transition_whenAutomationIsTrueAndResultIsSucceeded_returnsActionAutomationSucceeded() = runTest {
-        for (actionResult in setOf(ActionResult.SUCCEEDED, ActionResult.SUCCEEDED_AND_OPENED_APP)) {
+        for (result in setOf(ActionResult.SUCCEEDED, ActionResult.SUCCEEDED_AND_OPENED_APP)) {
             assertEquals(
-                ActionAutomationSucceeded(action, actionResult),
-                ActionRan(action, actionResult, isAutomation = true).transition(actionStateContext),
+                ActionAutomationSucceeded(action, result),
+                ActionRan(action, result, isAutomation = true).transition(actionStateContext),
             )
         }
     }
 
     @Test
     fun transition_whenAutomationIsTrueAndResultIsFailed_returnsActionAutomationFailed() = runTest {
-        val actionResult = ActionResult.FAILED
+        val result = ActionResult.FAILED
         assertEquals(
             ActionAutomationFailed(action),
-            ActionRan(action, actionResult, isAutomation = true).transition(actionStateContext),
+            ActionRan(action, result, isAutomation = true).transition(actionStateContext),
         )
     }
 }

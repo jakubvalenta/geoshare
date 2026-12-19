@@ -18,13 +18,13 @@ class FileActionReadyTest {
     @Test
     fun execute_executesActionAndReturnsActionRan() = runTest {
         val uri: Uri = mock()
-        val actionResult = ActionResult.SUCCEEDED
+        val result = ActionResult.SUCCEEDED
         val action: FileAction.WithPoint = mock {
-            on { execute(eq(uri), any()) } doReturn actionResult
+            on { execute(eq(uri), any()) } doReturn result
         }
         val state = FileActionReady(action, isAutomation = true, uri = uri)
         assertEquals(
-            ActionRan(action, actionResult, isAutomation = true),
+            ActionRan(action, result, isAutomation = true),
             state.execute(context),
         )
     }

@@ -33,7 +33,6 @@ import page.ooooo.geoshare.data.geo.WGS84Point
 import page.ooooo.geoshare.data.log.DefaultLog
 import page.ooooo.geoshare.data.outputs.Action
 import page.ooooo.geoshare.data.outputs.isEnabled
-import page.ooooo.geoshare.data.outputs.toAction
 import page.ooooo.geoshare.data.preferences.HelpMessage
 import page.ooooo.geoshare.data.preferences.isDismissed
 import page.ooooo.geoshare.data.uri.DefaultUriQuote
@@ -51,7 +50,7 @@ fun HelpShareSourceMessage(
     sourceComesFromIntent: StateFlow<Boolean>,
     modifier: Modifier = Modifier,
     onDismissHelpMessage: (helpMessage: HelpMessage) -> Unit,
-    onExecute: (action: Action<*>) -> Unit,
+    onExecute: (action: Action, output: Output<*>) -> Unit,
 ) {
     val sourceComesFromIntent by sourceComesFromIntent.collectAsStateWithLifecycle()
 
@@ -141,7 +140,7 @@ private fun DefaultPreview() {
             dismissedHelpMessages = MutableStateFlow(emptySet()),
             sourceComesFromIntent = MutableStateFlow(false),
             onDismissHelpMessage = {},
-            onExecute = {},
+            onExecute = { _, _ -> },
         )
     }
 }
@@ -170,7 +169,7 @@ private fun DarkPreview() {
             dismissedHelpMessages = MutableStateFlow(emptySet()),
             sourceComesFromIntent = MutableStateFlow(false),
             onDismissHelpMessage = {},
-            onExecute = {},
+            onExecute = { _, _ -> },
         )
     }
 }

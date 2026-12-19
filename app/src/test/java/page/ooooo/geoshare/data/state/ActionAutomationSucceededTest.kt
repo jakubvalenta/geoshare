@@ -18,15 +18,15 @@ class ActionAutomationSucceededTest {
     private val coordinateConverter: CoordinateConverter = mock()
     private val output = SavePointsGpxOutput(coordinateConverter)
     private val action = output.toAction(persistentListOf())
-    private val actionResult = ActionResult.SUCCEEDED_AND_OPENED_APP
+    private val result = ActionResult.SUCCEEDED_AND_OPENED_APP
     private val actionStateContext: ActionStateContext = mock()
 
     @Test
     fun transition_whenExecutionIsNotCancelled_waitsAndReturnsActionCompleted() = runTest {
-        val state = ActionAutomationSucceeded(action, actionResult)
+        val state = ActionAutomationSucceeded(action, result)
         val workDuration = testScheduler.timeSource.measureTime {
             assertEquals(
-                ActionCompleted(actionResult),
+                ActionCompleted(result),
                 state.transition(actionStateContext),
             )
         }
@@ -35,7 +35,7 @@ class ActionAutomationSucceededTest {
 
     @Test
     fun transition_whenExecutionIsCancelled_returnsActionCompleted() = runTest {
-        val state = ActionAutomationSucceeded(action, actionResult)
+        val state = ActionAutomationSucceeded(action, result)
         var res: ActionState? = null
         val job = launch {
             res = state.transition(actionStateContext)
@@ -49,7 +49,7 @@ class ActionAutomationSucceededTest {
         }
         assertEquals(
             res,
-            ActionCompleted(actionResult),
+            ActionCompleted(result),
         )
     }
 }

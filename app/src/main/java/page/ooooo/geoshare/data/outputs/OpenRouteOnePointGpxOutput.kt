@@ -20,36 +20,37 @@ import javax.inject.Inject
  * It's only useful for TomTom, because TomTom doesn't support geo: URIs.
  */
 class OpenRouteOnePointGpxOutput @Inject constructor(
-    override val activity: FileActivity,
+    val activity: FileActivity,
     private val coordinateConverter: CoordinateConverter,
     private val log: Log,
-) : PointOutput.WithLocation {
+) : PointOutput {
     override val id = "OpenRouteOnePointGpxOutput(activity=$activity)"
     override val category = OutputCategory.OPEN_APP
     override val icon = ResourceIconDescriptor(R.drawable.navigation_24px)
+    override val param = ActivityOutputParam(activity)
 
     fun write(location: Point, value: Point, writer: Appendable) {
         GpxFormatter.writeGpxRoute(coordinateConverter.toWGS84(persistentListOf(location, value)), writer)
     }
 
-    override suspend fun execute(location: Point?, value: Point, context: Context) =
-        location?.let { location ->
+    override fun toAction(value: Point) = object : LocationAction {
+        override suspend fun execute(location: Point, context: Context) =
             File(context.filesDir, "routes").run {
                 deleteRecursively()
                 // Don't use a .gpx extension but use .xml instead, because that's what TomTom requires
                 writeFile("${System.currentTimeMillis()}.xml") { write(location, value, this) }
                     ?.let { file -> context.openFileInApp(file, activity.packageName, log) }
-            }
-        }.toActionResult(openedApp = true)
+            }.toActionResult(openedApp = true)
+
+        override fun getPermissionText(resources: Resources) =
+            resources.getString(
+                R.string.output_gpx_location_permission,
+                resources.getString(R.string.app_name),
+            )
+    }
 
     override fun getLabel(appDetails: AppDetails, resources: Resources) =
         resources.getString(R.string.output_open_navigation)
-
-    override fun getPermissionText(resources: Resources) =
-        resources.getString(
-            R.string.output_gpx_location_permission,
-            resources.getString(R.string.app_name),
-        )
 
     override fun getAutomationLabel(appDetails: AppDetails, resources: Resources) =
         resources.getString(

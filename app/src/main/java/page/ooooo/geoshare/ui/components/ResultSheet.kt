@@ -64,7 +64,7 @@ fun ResultSheet(
     state: StateFlow<ResultSheetState?>,
     initialSheetValue: SheetValue = SheetValue.Hidden,
     onDismissRequest: () -> Unit,
-    onExecute: (action: Action<*>) -> Unit,
+    onExecute: (action: Action, output: Output<*>) -> Unit,
 ) {
     val state by state.collectAsStateWithLifecycle()
 
@@ -84,7 +84,7 @@ private fun ResultSheet(
     state: ResultSheetState?,
     initialSheetValue: SheetValue = SheetValue.Hidden,
     onDismissRequest: () -> Unit,
-    onExecute: (action: Action<*>) -> Unit,
+    onExecute: (action: Action, output: Output<*>) -> Unit,
 ) {
     with(state) {
         when (this) {
@@ -221,7 +221,7 @@ private fun <T> ResultSheetDefaultContent(
     outputs: List<Output<T>>,
     title: String?,
     value: T,
-    onExecute: (action: Action<*>) -> Unit,
+    onExecute: (action: Action, output: Output<*>) -> Unit,
     onHide: () -> Unit,
 ) {
     val resources = LocalResources.current
@@ -256,7 +256,7 @@ private fun <T> ResultSheetOpenPointContent(
     appsOutputs: List<AppOutputs<Output<T>>>,
     title: String?,
     value: T,
-    onExecute: (action: Action<*>) -> Unit,
+    onExecute: (action: Action, output: Output<*>) -> Unit,
     onHide: () -> Unit,
 ) {
     val appDetails by appDetails.collectAsStateWithLifecycle()
@@ -286,7 +286,7 @@ private fun ResultSheetSourceContent(
     copyOutput: Output<String>,
     value: String,
     onHide: () -> Unit,
-    onExecute: (action: Action<*>) -> Unit,
+    onExecute: (action: Action, output: Output<*>) -> Unit,
 ) {
     SheetSection(title = stringResource(R.string.conversion_succeeded_skip)) {
         OneLineSheetListItem(
@@ -354,7 +354,7 @@ private fun CopyPointPreview() {
                 ),
                 initialSheetValue = SheetValue.Expanded,
                 onDismissRequest = {},
-                onExecute = {},
+                onExecute = { _, _ -> },
             )
         }
     }
@@ -389,7 +389,7 @@ private fun DarkCopyPointPreview() {
                 ),
                 initialSheetValue = SheetValue.Expanded,
                 onDismissRequest = {},
-                onExecute = {},
+                onExecute = { _, _ -> },
             )
         }
     }
@@ -431,7 +431,7 @@ private fun OpenPointPreview() {
                 ),
                 initialSheetValue = SheetValue.Expanded,
                 onDismissRequest = {},
-                onExecute = {},
+                onExecute = { _, _ -> },
             )
         }
     }
@@ -473,7 +473,7 @@ private fun OpenPointLoadingPreview() {
                 ),
                 initialSheetValue = SheetValue.Expanded,
                 onDismissRequest = {},
-                onExecute = {},
+                onExecute = { _, _ -> },
             )
         }
     }
@@ -508,7 +508,7 @@ private fun SavePointPreview() {
                 ),
                 initialSheetValue = SheetValue.Expanded,
                 onDismissRequest = {},
-                onExecute = {},
+                onExecute = { _, _ -> },
             )
         }
     }
@@ -545,7 +545,7 @@ private fun SavePointsPreview() {
                 ),
                 initialSheetValue = SheetValue.Expanded,
                 onDismissRequest = {},
-                onExecute = {},
+                onExecute = { _, _ -> },
             )
         }
     }
@@ -582,7 +582,7 @@ private fun SharePointsPreview() {
                 ),
                 initialSheetValue = SheetValue.Expanded,
                 onDismissRequest = {},
-                onExecute = {},
+                onExecute = { _, _ -> },
             )
         }
     }
@@ -638,7 +638,7 @@ private fun ShareSourcePreview() {
                 ),
                 initialSheetValue = SheetValue.Expanded,
                 onDismissRequest = {},
-                onExecute = {},
+                onExecute = { _, _ -> },
             )
         }
     }
@@ -694,7 +694,7 @@ private fun ShareSourceLoadingPreview() {
                 ),
                 initialSheetValue = SheetValue.Expanded,
                 onDismissRequest = {},
-                onExecute = {},
+                onExecute = { _, _ -> },
             )
         }
     }

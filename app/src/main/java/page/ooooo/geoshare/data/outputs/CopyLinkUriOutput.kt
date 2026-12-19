@@ -13,30 +13,33 @@ import page.ooooo.geoshare.data.uri.UriQuote
 import javax.inject.Inject
 
 class CopyLinkUriOutput @Inject constructor(
-    override val link: Link,
+    link: Link,
     private val coordinateConverter: CoordinateConverter,
     private val uriQuote: UriQuote,
-) : PointOutput.WithoutLocation {
+) : PointOutput {
     override val id = "CopyLinkUriOutput"
     override val category = OutputCategory.COPY_LINK
     override val icon = ResourceIconDescriptor(R.drawable.content_copy_24px)
+    override val param = LinkOutputParam(link)
 
     fun getText(value: Point) =
         UriFormatter.formatUriString(
-            coordinateConverter.toSrs(value, link.srs),
-            link.coordsUriTemplate,
-            link.nameUriTemplate,
+            coordinateConverter.toSrs(value, param.link.srs),
+            param.link.coordsUriTemplate,
+            param.link.nameUriTemplate,
             uriQuote = uriQuote,
         )
 
     override fun isEnabled(value: Point) =
         !getText(value).isNullOrEmpty()
 
-    override suspend fun execute(value: Point, context: Context) =
-        getText(value)?.let { text -> context.copyToClipboard(text) }.toActionResult()
+    override fun toAction(value: Point) = object : BasicAction {
+        override suspend fun execute(context: Context) =
+            getText(value)?.let { text -> context.copyToClipboard(text) }.toActionResult()
+    }
 
     override fun getLabel(appDetails: AppDetails, resources: Resources) =
-        resources.getString(R.string.conversion_succeeded_copy_link, link.name)
+        resources.getString(R.string.conversion_succeeded_copy_link, param.link.name)
 
     override fun getDescription(value: Point) =
         getText(value)
@@ -45,8 +48,8 @@ class CopyLinkUriOutput @Inject constructor(
         if (this === other) return true
         if (javaClass != other?.javaClass) return false
         other as CopyLinkUriOutput
-        return link == other.link
+        return param == other.param
     }
 
-    override fun hashCode() = link.hashCode()
+    override fun hashCode() = param.hashCode()
 }

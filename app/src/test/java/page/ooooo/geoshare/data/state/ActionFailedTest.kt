@@ -28,7 +28,7 @@ class ActionFailedTest {
         uriQuote,
     )
     private val action = output.toAction(WGS84Point(source = Source.GENERATED))
-    private val actionResult = ActionResult.FAILED
+    private val result = ActionResult.FAILED
     private val actionStateContext: ActionStateContext = mock()
 
     @Test
@@ -36,7 +36,7 @@ class ActionFailedTest {
         val state = ActionFailed(action)
         val workDuration = testScheduler.timeSource.measureTime {
             assertEquals(
-                ActionCompleted(actionResult),
+                ActionCompleted(result),
                 state.transition(actionStateContext),
             )
         }
@@ -59,7 +59,7 @@ class ActionFailedTest {
         }
         assertEquals(
             res,
-            ActionCompleted(actionResult),
+            ActionCompleted(result),
         )
     }
 }

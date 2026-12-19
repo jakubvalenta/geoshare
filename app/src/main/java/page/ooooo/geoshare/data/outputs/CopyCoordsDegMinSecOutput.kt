@@ -30,7 +30,7 @@ class CopyCoordsDegMinSecOutput @Inject constructor(
     override fun getDescription(value: Point) =
         getText(value)
 
-    override fun automationDescription(resources: Resources) =
+    override fun getAutomationDescription(resources: Resources) =
         CoordinateFormatter.formatDegMinSecCoords(WGS84Point.Kilimanjaro)
 
     override fun equals(other: Any?): Boolean {

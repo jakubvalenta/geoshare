@@ -109,13 +109,13 @@ private fun ActionState.toResultTitleState(appDetails: AppDetails, counter: Dura
         ActionState.Initial -> null
         ActivityFinishingRequested -> null
         is ActionCompleted -> null
-        is ActionFailed -> action.output.errorMessage(appDetails)?.let { Failed(it) }
-        is ActionSucceeded -> action.output.successMessage()?.let { Succeeded(it) }
-        is ActionAutomationFailed -> action.output.automationErrorMessage(appDetails)?.let { Failed(it) }
-        is ActionAutomationSucceeded -> action.output.automationSuccessMessage()?.let { Succeeded(it) }
+        is ActionFailed -> output.errorMessage(appDetails)?.let { Failed(it) }
+        is ActionSucceeded -> output.successMessage()?.let { Succeeded(it) }
+        is ActionAutomationFailed -> output.automationErrorMessage(appDetails)?.let { Failed(it) }
+        is ActionAutomationSucceeded -> output.automationSuccessMessage()?.let { Succeeded(it) }
         is ActionRan -> null
         is ActionReady -> null
-        is ActionWaiting -> action.output.automationWaitingMessage(appDetails, counter)?.let { Waiting(delay, it) }
+        is ActionWaiting -> output.automationWaitingMessage(appDetails, counter)?.let { Waiting(delay, it) }
         is AutomationRequested -> null
         is BasicActionReady -> null
         is FileActionReady -> null
@@ -395,7 +395,7 @@ private fun ActionWaitingPreview() {
             )
             val action = output.toAction(WGS84Point(NaivePoint.example))
             ResultTitle(
-                actionState = MutableStateFlow(ActionWaiting(action, isAutomation = true, delay = 3.seconds)),
+                actionState = MutableStateFlow(ActionWaiting(action,  output, isAutomation = true, delay = 3.seconds)),
                 appDetails = MutableStateFlow(getFakeAppDetails(context)),
                 billingFeatures = listOf(AutomationFeature, CustomLinkFeature),
                 billingStatus = MutableStateFlow(
@@ -430,7 +430,7 @@ private fun DarkActionWaitingPreview() {
             )
             val action = output.toAction(WGS84Point(NaivePoint.example))
             ResultTitle(
-                actionState = MutableStateFlow(ActionWaiting(action, isAutomation = false, delay = 3.seconds)),
+                actionState = MutableStateFlow(ActionWaiting(action, output, isAutomation = false, delay = 3.seconds)),
                 appDetails = MutableStateFlow(getFakeAppDetails(context)),
                 billingFeatures = listOf(AutomationFeature, CustomLinkFeature),
                 billingStatus = MutableStateFlow(
@@ -464,7 +464,7 @@ private fun LocationPermissionReceivedPreview() {
             )
             val action = output.toAction(WGS84Point(NaivePoint.example))
             ResultTitle(
-                actionState = MutableStateFlow(LocationPermissionReceived(action, isAutomation = false)),
+                actionState = MutableStateFlow(LocationPermissionReceived(action, output, isAutomation = false)),
                 appDetails = MutableStateFlow(getFakeAppDetails(context)),
                 billingFeatures = listOf(AutomationFeature, CustomLinkFeature),
                 billingStatus = MutableStateFlow(
@@ -498,7 +498,7 @@ private fun DarkLocationPermissionReceivedPreview() {
             )
             val action = output.toAction(WGS84Point(NaivePoint.example))
             ResultTitle(
-                actionState = MutableStateFlow(LocationPermissionReceived(action, isAutomation = false)),
+                actionState = MutableStateFlow(LocationPermissionReceived(action, output, isAutomation = false)),
                 appDetails = MutableStateFlow(getFakeAppDetails(context)),
                 billingFeatures = listOf(AutomationFeature, CustomLinkFeature),
                 billingStatus = MutableStateFlow(
@@ -528,7 +528,7 @@ private fun SucceededPreview() {
             val output = SavePointsGpxOutput(coordinateConverter)
             val action = output.toAction(persistentListOf(WGS84Point(NaivePoint.example)))
             ResultTitle(
-                actionState = MutableStateFlow(ActionSucceeded(action, ActionResult.SUCCEEDED)),
+                actionState = MutableStateFlow(ActionSucceeded(action, output,ActionResult.SUCCEEDED)),
                 appDetails = MutableStateFlow(getFakeAppDetails(context)),
                 billingFeatures = listOf(AutomationFeature, CustomLinkFeature),
                 billingStatus = MutableStateFlow(
@@ -558,7 +558,7 @@ private fun DarkSucceededPreview() {
             val output = SavePointsGpxOutput(coordinateConverter)
             val action = output.toAction(persistentListOf(WGS84Point(NaivePoint.example)))
             ResultTitle(
-                actionState = MutableStateFlow(ActionSucceeded(action, ActionResult.SUCCEEDED)),
+                actionState = MutableStateFlow(ActionSucceeded(action, output, ActionResult.SUCCEEDED)),
                 appDetails = MutableStateFlow(getFakeAppDetails(context)),
                 billingFeatures = listOf(AutomationFeature, CustomLinkFeature),
                 billingStatus = MutableStateFlow(
@@ -588,7 +588,7 @@ private fun FailedPreview() {
             val output = SavePointsGpxOutput(coordinateConverter)
             val action = output.toAction(persistentListOf(WGS84Point(NaivePoint.example)))
             ResultTitle(
-                actionState = MutableStateFlow(ActionFailed(action)),
+                actionState = MutableStateFlow(ActionFailed(action, output)),
                 appDetails = MutableStateFlow(getFakeAppDetails(context)),
                 billingFeatures = listOf(AutomationFeature, CustomLinkFeature),
                 billingStatus = MutableStateFlow(
@@ -618,7 +618,7 @@ private fun DarkFailedPreview() {
             val output = SavePointsGpxOutput(coordinateConverter)
             val action = output.toAction(persistentListOf(WGS84Point(NaivePoint.example)))
             ResultTitle(
-                actionState = MutableStateFlow(ActionFailed(action)),
+                actionState = MutableStateFlow(ActionFailed(action, output)),
                 appDetails = MutableStateFlow(getFakeAppDetails(context)),
                 billingFeatures = listOf(AutomationFeature, CustomLinkFeature),
                 billingStatus = MutableStateFlow(

@@ -306,7 +306,7 @@ class MainViewModel @Inject constructor(
                 if (_conversionState.value is ConversionState.HasResult) {
                     val finish = userPreferenceRepository.values.map { it.finish }.firstOrNull()
                         ?: FinishPreference.default
-                    if (finish.shouldAppFinish(actionState.actionResult)) {
+                    if (finish.shouldAppFinish(actionState.result)) {
                         transitionAction { ActivityFinishingRequested }
                     }
                 }
@@ -316,8 +316,8 @@ class MainViewModel @Inject constructor(
 
     // Any action
 
-    fun startAction(action: Action<*>) {
-        transitionAction { ActionReady(action, isAutomation = false) }
+    fun startAction(action: Action, output: Output<*>) {
+        transitionAction { ActionReady(action, output, isAutomation = false) }
     }
 
     fun grantAction(doNotAsk: Boolean) {
@@ -352,7 +352,7 @@ class MainViewModel @Inject constructor(
 
     fun receiveFileUri(uri: Uri) {
         (_actionState.value as? FileUriRequested)?.apply {
-            transitionAction { FileActionReady(action, isAutomation, uri) }
+            transitionAction { FileActionReady(action, output, isAutomation, uri) }
         }
     }
 
@@ -373,22 +373,22 @@ class MainViewModel @Inject constructor(
 
     // Location action
 
-    fun showLocationRationale(action: LocationAction<*>, isAutomation: Boolean) {
-        transitionAction { LocationRationaleShown(action, isAutomation) }
+    fun showLocationRationale(action: LocationAction, output: Output<*>, isAutomation: Boolean) {
+        transitionAction { LocationRationaleShown(action, output, isAutomation) }
     }
 
-    fun skipLocationRationale(action: LocationAction<*>, isAutomation: Boolean) {
-        transitionAction { LocationPermissionReceived(action, isAutomation) }
+    fun skipLocationRationale(action: LocationAction, output: Output<*>, isAutomation: Boolean) {
+        transitionAction { LocationPermissionReceived(action, output,isAutomation) }
     }
 
     fun receiveLocationPermission() {
         (_actionState.value as? LocationRationaleConfirmed)?.apply {
-            transitionAction { LocationPermissionReceived(action, isAutomation) }
+            transitionAction { LocationPermissionReceived(action, output, isAutomation) }
         }
     }
 
-    fun receiveLocation(action: LocationAction<*>, isAutomation: Boolean, location: Point?) {
-        transitionAction { LocationReceived(action, isAutomation, location) }
+    fun receiveLocation(action: LocationAction, output: Output<*>, isAutomation: Boolean, location: Point?) {
+        transitionAction { LocationReceived(action, output,isAutomation, location) }
     }
 
     /**

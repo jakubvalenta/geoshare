@@ -69,7 +69,6 @@ import page.ooooo.geoshare.data.outputs.Output
 import page.ooooo.geoshare.data.outputs.ShareDisplayGeoUriOutput
 import page.ooooo.geoshare.data.outputs.SpacerIconDescriptor
 import page.ooooo.geoshare.data.outputs.isEnabled
-import page.ooooo.geoshare.data.outputs.toAction
 import page.ooooo.geoshare.data.uri.DefaultUriQuote
 import page.ooooo.geoshare.ui.theme.AppTheme
 import page.ooooo.geoshare.ui.theme.LocalSpacing
@@ -144,7 +143,7 @@ fun AppMenu(
     points: Points,
     source: String,
     onDismissRequest: () -> Unit,
-    onExecute: (Action<*>) -> Unit,
+    onExecute: (action: Action, output: Output<*>) -> Unit,
     onHide: (() -> Unit)?,
 ) {
     val resources = LocalResources.current

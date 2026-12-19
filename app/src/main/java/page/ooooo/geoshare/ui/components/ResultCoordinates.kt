@@ -71,7 +71,7 @@ fun ResultCoordinates(
     coordinateConverter: CoordinateConverter,
     coordinateFormat: StateFlow<CoordinateFormat>,
     inputGroup: InputGroup,
-    onExecute: (action: Action<*>) -> Unit,
+    onExecute: (action: Action, output: Output<*>) -> Unit,
     onNavigateToFaqScreen: (itemId: FaqItemId?) -> Unit,
     onCopyPoint: (point: Point, pointCount: Int, pointIndex: Int) -> Unit,
     onSavePoint: (point: Point, pointCount: Int, pointIndex: Int) -> Unit,
@@ -313,7 +313,7 @@ private fun DefaultPreview() {
                 coordinateFormat = MutableStateFlow(CoordinateFormat.DEC),
                 inputGroup = OpenStreetMapInputGroup,
                 onCopyPoint = { _, _, _ -> },
-                onExecute = {},
+                onExecute = { _, _ -> },
                 onNavigateToFaqScreen = {},
                 onSavePoint = { _, _, _ -> },
             ) {}
@@ -346,7 +346,7 @@ private fun DarkPreview() {
                 coordinateFormat = MutableStateFlow(CoordinateFormat.DEC),
                 inputGroup = OpenStreetMapInputGroup,
                 onCopyPoint = { _, _, _ -> },
-                onExecute = {},
+                onExecute = { _, _ -> },
                 onNavigateToFaqScreen = {},
                 onSavePoint = { _, _, _ -> },
             ) {}
@@ -379,7 +379,7 @@ private fun SeveralPointsPreview() {
                 coordinateFormat = MutableStateFlow(CoordinateFormat.DEC),
                 inputGroup = GoogleMapsInputGroup,
                 onCopyPoint = { _, _, _ -> },
-                onExecute = {},
+                onExecute = { _, _ -> },
                 onNavigateToFaqScreen = {},
                 onSavePoint = { _, _, _ -> },
             ) {}
@@ -412,7 +412,7 @@ private fun NameOnlyPreview() {
                 coordinateFormat = MutableStateFlow(CoordinateFormat.DEC),
                 inputGroup = GeoUriInputGroup,
                 onCopyPoint = { _, _, _ -> },
-                onExecute = {},
+                onExecute = { _, _ -> },
                 onNavigateToFaqScreen = {},
                 onSavePoint = { _, _, _ -> },
             ) {}
@@ -445,7 +445,7 @@ private fun CoordinateFormatPreview() {
                 coordinateFormat = MutableStateFlow(CoordinateFormat.DEG_MIN_SEC),
                 inputGroup = GeoUriInputGroup,
                 onCopyPoint = { _, _, _ -> },
-                onExecute = {},
+                onExecute = { _, _ -> },
                 onNavigateToFaqScreen = {},
                 onSavePoint = { _, _, _ -> },
             ) {}

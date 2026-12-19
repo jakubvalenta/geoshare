@@ -19,13 +19,13 @@ class LocationActionReadyTest {
     @Test
     fun execute_executesActionAndReturnsActionRan() = runTest {
         val location = WGS84Point(3.0, 4.0, source = Source.GENERATED)
-        val actionResult = ActionResult.SUCCEEDED
+        val result = ActionResult.SUCCEEDED
         val action: LocationAction.WithPoint = mock {
-            on { execute(eq(location), any()) } doReturn actionResult
+            on { execute(eq(location), any()) } doReturn result
         }
         val state = LocationActionReady(action, isAutomation = false, location)
         assertEquals(
-            ActionRan(action, actionResult, isAutomation = false),
+            ActionRan(action, result, isAutomation = false),
             state.execute(context),
         )
     }
