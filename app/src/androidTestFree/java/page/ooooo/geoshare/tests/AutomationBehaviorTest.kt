@@ -18,6 +18,7 @@ import page.ooooo.geoshare.data.formatters.CoordinateFormatter
 import page.ooooo.geoshare.data.geo.CoordinateConverter
 import page.ooooo.geoshare.data.geo.Geometries
 import page.ooooo.geoshare.data.geo.NaivePoint
+import page.ooooo.geoshare.data.geo.Source
 import page.ooooo.geoshare.data.geo.WGS84Point
 import page.ooooo.geoshare.data.outputs.CopyGeoUriOutput
 import page.ooooo.geoshare.data.preferences.Automation
@@ -221,7 +222,8 @@ class AutomationBehaviorTest {
         scrollToAutomationItem(SavePointsGpxAutomation).click(android.graphics.Point(10, 10))
 
         // Share a URI with the app
-        shareUri()
+        val point = WGS84Point(NaivePoint.genRandomPoint().copy(source = Source.URI))
+        shareUri(point)
 
         // Shows automation counter
         onElement { viewIdResourceName == "geoShareResultAutomationCounter" }
@@ -231,7 +233,7 @@ class AutomationBehaviorTest {
         val geometries = Geometries(context)
         val coordinateConverter = CoordinateConverter(geometries)
         val uriQuote = DefaultUriQuote
-        val output = CopyGeoUriOutput(coordinateConverter, uriQuote)
+        val output = CopyGeoUriOutput(point, coordinateConverter, uriQuote)
         onElement { viewIdResourceName == "geoShareResultChip_${output.id}" }.click()
 
         // Doesn't show automation counter

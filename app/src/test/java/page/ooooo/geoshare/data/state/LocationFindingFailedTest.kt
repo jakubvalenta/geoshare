@@ -6,13 +6,13 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.mockito.kotlin.mock
-import page.ooooo.geoshare.data.outputs.ActionResult
+import page.ooooo.geoshare.data.outputs.OutputResult
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.measureTime
 
 class LocationFindingFailedTest {
-    private val result = ActionResult.FAILED
+    private val result = OutputResult.FAILED
     private val actionStateContext: ActionStateContext = mock()
 
     @Test

@@ -16,18 +16,19 @@ import javax.inject.Inject
  * When executed, this output saves a [Point] in the address field of a contact.
  */
 class SavePointToContactOutput @Inject constructor(
+    override val value: Point,
     private val coordinateConverter: CoordinateConverter,
-) : PointOutput.WithoutLocation {
+) : BasicOutput<Point> {
     override val id = "SavePointToContactOutput"
     override val category = OutputCategory.SAVE_TO_CONTACT
-    override val icon = ImageVectorIconDescriptor(Icons.Default.AccountBox)
+    override val smallIcon = ImageVectorIconDescriptor(Icons.Default.AccountBox)
 
-    override suspend fun execute(value: Point, context: Context) =
+    override suspend fun execute(context: Context) =
         context.insertOrEditContactAddress(
             CoordinateFormatter.formatDecCoords(
                 coordinateConverter.toWGS84(value)
             ),
-        ).let { success -> if (success) ActionResult.SUCCEEDED else ActionResult.FAILED }
+        ).let { success -> if (success) OutputResult.SUCCEEDED else OutputResult.FAILED }
 
     override fun getLabel(appDetails: AppDetails, resources: Resources) =
         resources.getString(R.string.output_save_to_contact)

@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.MaterialTheme
@@ -35,16 +34,11 @@ import page.ooooo.geoshare.data.di.fakeActivities
 import page.ooooo.geoshare.data.di.getFakeAppDetails
 import page.ooooo.geoshare.data.geo.CoordinateConverter
 import page.ooooo.geoshare.data.geo.Geometries
-import page.ooooo.geoshare.data.geo.NaivePoint
-import page.ooooo.geoshare.data.geo.Point
-import page.ooooo.geoshare.data.geo.Points
 import page.ooooo.geoshare.data.geo.WGS84Point
 import page.ooooo.geoshare.data.log.DefaultLog
-import page.ooooo.geoshare.data.outputs.Action
 import page.ooooo.geoshare.data.outputs.ImageVectorIconDescriptor
 import page.ooooo.geoshare.data.outputs.Output
 import page.ooooo.geoshare.data.outputs.PlaceholderIconDescriptor
-import page.ooooo.geoshare.data.outputs.isEnabled
 import page.ooooo.geoshare.data.uri.DefaultUriQuote
 import page.ooooo.geoshare.ui.ResultAppsState
 import page.ooooo.geoshare.ui.theme.AppTheme
@@ -53,18 +47,13 @@ import page.ooooo.geoshare.ui.theme.AppTheme
 fun ResultApps(
     appDetails: StateFlow<AppDetails>,
     state: StateFlow<ResultAppsState>,
-    points: Points,
-    source: TextFieldState,
     modifier: Modifier = Modifier,
     iconSize: Dp = 46.dp,
-    onExecute: (action: Action, output: Output<*>) -> Unit,
+    onExecute: (output: Output<*>) -> Unit,
     onHideApp: (packageName: String) -> Unit,
 ) {
-    val lastPoint = points.lastOrNull() ?: return
-
     val appDetails by appDetails.collectAsStateWithLifecycle()
     val state by state.collectAsStateWithLifecycle()
-    val source = source.text.toString()
 
     Column(modifier) {
         // Map apps
@@ -76,10 +65,7 @@ fun ResultApps(
                         ResultAppIcon(
                             appDetails = appDetails,
                             appOutputs = appOutputs,
-                            lastPoint = lastPoint,
-                            points = points,
                             iconSize = iconSize,
-                            source = source,
                             width = itemWidth,
                             onExecute = onExecute,
                             onHideApp = { onHideApp(appOutputs.packageName) },
@@ -92,10 +78,7 @@ fun ResultApps(
                     ResultShareIcon(
                         appDetails = appDetails,
                         shareOutputs = shareOutputs,
-                        lastPoint = lastPoint,
-                        points = points,
                         iconSize = iconSize,
-                        source = source,
                         width = itemWidth,
                         onExecute = onExecute,
                     )
@@ -115,9 +98,6 @@ fun ResultApps(
                                 appDetails = appDetails,
                                 appOutputs = appOutputs,
                                 iconSize = iconSize,
-                                lastPoint = lastPoint,
-                                points = points,
-                                source = source,
                                 width = itemWidth,
                                 onExecute = onExecute,
                                 onHideApp = { onHideApp(appOutputs.packageName) },
@@ -134,14 +114,11 @@ private fun ResultAppIcon(
     appDetails: AppDetails,
     appOutputs: AppOutputs<Output<*>>,
     iconSize: Dp,
-    lastPoint: Point,
-    points: Points,
-    source: String,
     width: Dp,
-    onExecute: (action: Action, output: Output<*>) -> Unit,
+    onExecute: (output: Output<*>) -> Unit,
     onHideApp: () -> Unit,
 ) {
-    val defaultOutput = appOutputs.outputs.firstOrNull { it.isEnabled(lastPoint, points, source) } ?: return
+    val defaultOutput = appOutputs.outputs.firstOrNull { it.isEnabled() } ?: return
 
     AppIcon(
         label = appDetails[appOutputs.packageName]?.label.orEmpty(),
@@ -149,22 +126,19 @@ private fun ResultAppIcon(
             AppMenu(
                 appDetails = appDetails,
                 expanded = expanded,
-                lastPoint = lastPoint,
                 outputs = appOutputs.outputs,
-                points = points,
-                source = source,
                 onDismissRequest = onDismissRequest,
                 onExecute = onExecute,
                 onHide = onHideApp,
             )
         },
-        onClick = { onExecute(defaultOutput.toAction(lastPoint, points, source)) },
+        onClick = { onExecute(defaultOutput) },
         modifier = Modifier
             .width(width)
             .testTag("geoShareApp_${appOutputs.packageName}"),
     ) {
         IconFromDescriptor(
-            defaultOutput.getActivityIcon(appDetails) ?: PlaceholderIconDescriptor,
+            defaultOutput.getLargeIcon(appDetails) ?: PlaceholderIconDescriptor,
             contentDescription = null,
             size = iconSize,
             placeholderContainerColor = MaterialTheme.colorScheme.surfaceContainer,
@@ -177,14 +151,11 @@ private fun ResultShareIcon(
     appDetails: AppDetails,
     shareOutputs: List<Output<*>>,
     iconSize: Dp,
-    lastPoint: Point,
-    points: Points,
-    source: String,
     width: Dp,
-    onExecute: (action: Action, output: Output<*>) -> Unit,
+    onExecute: (output: Output<*>) -> Unit,
 ) {
     val resources = LocalResources.current
-    val defaultOutput = shareOutputs.firstOrNull { it.isEnabled(lastPoint, points, source) } ?: return
+    val defaultOutput = shareOutputs.firstOrNull { it.isEnabled() } ?: return
 
     AppIcon(
         label = null,
@@ -192,16 +163,13 @@ private fun ResultShareIcon(
             AppMenu(
                 appDetails = appDetails,
                 expanded = expanded,
-                lastPoint = lastPoint,
                 outputs = shareOutputs,
-                points = points,
-                source = source,
                 onDismissRequest = onDismissRequest,
                 onExecute = onExecute,
                 onHide = null,
             )
         },
-        onClick = { onExecute(defaultOutput.toAction(lastPoint, points, source)) },
+        onClick = { onExecute(defaultOutput) },
         modifier = Modifier
             .width(width)
             .testTag("geoShareAppShare"),
@@ -237,19 +205,17 @@ private fun DefaultPreview() {
                 log = log,
                 uriQuote = uriQuote,
             )
+            val points = persistentListOf(WGS84Point.Kilimanjaro)
             ResultApps(
                 appDetails = MutableStateFlow(getFakeAppDetails(context)),
                 state = MutableStateFlow(
                     ResultAppsState(
                         appsOutputs = outputRepository.getAppsOutputs(
-                            fakeActivities,
-                            emptySet()
+                            points.last(), points, "", fakeActivities, emptySet()
                         )
                     )
                 ),
-                points = persistentListOf(WGS84Point(NaivePoint.example)),
-                source = TextFieldState(),
-                onExecute = { _, _ -> },
+                onExecute = {},
                 onHideApp = {},
             )
         }
@@ -271,19 +237,17 @@ private fun DarkPreview() {
                 log = log,
                 uriQuote = uriQuote,
             )
+            val points = persistentListOf(WGS84Point.Kilimanjaro)
             ResultApps(
                 appDetails = MutableStateFlow(getFakeAppDetails(context)),
                 state = MutableStateFlow(
                     ResultAppsState(
                         appsOutputs = outputRepository.getAppsOutputs(
-                            fakeActivities,
-                            emptySet()
+                            points.last(), points, "", fakeActivities, emptySet()
                         )
                     )
                 ),
-                points = persistentListOf(WGS84Point(NaivePoint.example)),
-                source = TextFieldState(),
-                onExecute = { _, _ -> },
+                onExecute = {},
                 onHideApp = {},
             )
         }
@@ -305,19 +269,17 @@ private fun SmallPreview() {
                 log = log,
                 uriQuote = uriQuote,
             )
+            val points = persistentListOf(WGS84Point.Kilimanjaro)
             ResultApps(
                 appDetails = MutableStateFlow(getFakeAppDetails(context)),
                 state = MutableStateFlow(
                     ResultAppsState(
                         appsOutputs = outputRepository.getAppsOutputs(
-                            fakeActivities,
-                            emptySet()
+                            points.last(), points, "", fakeActivities, emptySet()
                         )
                     )
                 ),
-                points = persistentListOf(WGS84Point(NaivePoint.example)),
-                source = TextFieldState(),
-                onExecute = { _, _ -> },
+                onExecute = {},
                 onHideApp = {},
             )
         }
@@ -339,19 +301,17 @@ private fun TabletPreview() {
                 log = log,
                 uriQuote = uriQuote,
             )
+            val points = persistentListOf(WGS84Point.Kilimanjaro)
             ResultApps(
                 appDetails = MutableStateFlow(getFakeAppDetails(context)),
                 state = MutableStateFlow(
                     ResultAppsState(
                         appsOutputs = outputRepository.getAppsOutputs(
-                            fakeActivities,
-                            emptySet()
+                            points.last(), points, "", fakeActivities, emptySet()
                         )
                     )
                 ),
-                points = persistentListOf(WGS84Point(NaivePoint.example)),
-                source = TextFieldState(),
-                onExecute = { _, _ -> },
+                onExecute = {},
                 onHideApp = {},
             )
         }
@@ -379,19 +339,17 @@ private fun LoadingPreview() {
                     PackageNames.ORGANIC_MAPS,
                 )
             }
+            val points = persistentListOf(WGS84Point.Kilimanjaro)
             ResultApps(
-                appDetails = MutableStateFlow(getFakeAppDetails(context)),
+                appDetails = MutableStateFlow(emptyMap()),
                 state = MutableStateFlow(
                     ResultAppsState(
                         appsOutputs = outputRepository.getAppsOutputs(
-                            activities,
-                            emptySet()
+                            points.last(), points, "", activities, emptySet()
                         )
                     )
                 ),
-                points = persistentListOf(WGS84Point(NaivePoint.example)),
-                source = TextFieldState(),
-                onExecute = { _, _ -> },
+                onExecute = {},
                 onHideApp = {},
             )
         }

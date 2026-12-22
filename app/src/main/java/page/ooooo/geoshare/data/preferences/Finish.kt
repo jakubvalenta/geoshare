@@ -1,6 +1,6 @@
 package page.ooooo.geoshare.data.preferences
 
-import page.ooooo.geoshare.data.outputs.ActionResult
+import page.ooooo.geoshare.data.outputs.OutputResult
 
 enum class Finish {
     AFTER_ACTION_SUCCEEDED,
@@ -8,18 +8,18 @@ enum class Finish {
     NEVER,
 }
 
-fun Finish.shouldAppFinish(result: ActionResult): Boolean =
+fun Finish.shouldAppFinish(result: OutputResult): Boolean =
     when (this) {
         Finish.AFTER_ACTION_SUCCEEDED -> when (result) {
-            ActionResult.SUCCEEDED -> true
-            ActionResult.SUCCEEDED_AND_OPENED_APP -> true
-            ActionResult.FAILED -> false
+            OutputResult.SUCCEEDED -> true
+            OutputResult.SUCCEEDED_AND_OPENED_APP -> true
+            OutputResult.FAILED -> false
         }
 
         Finish.AFTER_ACTION_SUCCEEDED_AND_OPENED_APP -> when (result) {
-            ActionResult.SUCCEEDED -> false
-            ActionResult.SUCCEEDED_AND_OPENED_APP -> true
-            ActionResult.FAILED -> false
+            OutputResult.SUCCEEDED -> false
+            OutputResult.SUCCEEDED_AND_OPENED_APP -> true
+            OutputResult.FAILED -> false
         }
 
         Finish.NEVER -> false

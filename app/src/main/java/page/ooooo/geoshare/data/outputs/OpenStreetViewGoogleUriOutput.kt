@@ -17,28 +17,26 @@ import javax.inject.Inject
  * Creates a 'google.streetview:' URI, which some apps support to launch street view, and opens it in [activity].
  */
 class OpenStreetViewGoogleUriOutput @Inject constructor(
+    override val value: Point,
     override val activity: UriActivity,
     private val coordinateConverter: CoordinateConverter,
     private val uriQuote: UriQuote,
-) : PointOutput.WithoutLocation {
+) : ActivityOutput<Point> {
     override val id = "OpenStreetViewGoogleUriOutput(activity=$activity)"
     override val category = OutputCategory.OPEN_APP
-    override val icon = ResourceIconDescriptor(R.drawable.streetview_24px)
+    override val smallIcon = ResourceIconDescriptor(R.drawable.streetview_24px)
 
-    fun getUriString(value: Point) =
+    fun getUriString() =
         GoogleMapsUriFormatter.formatStreetViewUriString(
             coordinateConverter.toSrs(value, activity.packageName.packageNameToSrs()),
             uriQuote,
         )
 
-    override suspend fun execute(value: Point, context: Context) =
-        context.openUriInApp(getUriString(value), activity.packageName).toActionResult(openedApp = true)
+    override suspend fun execute(context: Context) =
+        context.openUriInApp(getUriString(), activity.packageName).toOutputResult(openedApp = true)
 
     override fun getLabel(appDetails: AppDetails, resources: Resources) =
         resources.getString(R.string.output_open_street_view)
-
-    override fun getAutomationLabel(appDetails: AppDetails, resources: Resources) =
-        resources.getString(R.string.conversion_succeeded_open_app_street_view, appDetails[activity.packageName]?.label.orEmpty())
 
     override fun equals(other: Any?): Boolean {
         if (this === other) return true

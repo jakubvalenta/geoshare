@@ -85,9 +85,8 @@ import page.ooooo.geoshare.data.inputs.MatchedInput
 import page.ooooo.geoshare.data.log.DefaultLog
 import page.ooooo.geoshare.data.message.Message
 import page.ooooo.geoshare.data.network.ConnectTimeoutNetworkException
-import page.ooooo.geoshare.data.outputs.Action
-import page.ooooo.geoshare.data.outputs.LocationAction
 import page.ooooo.geoshare.data.outputs.Output
+import page.ooooo.geoshare.data.outputs.LocationActivityOutput
 import page.ooooo.geoshare.data.preferences.CoordinateFormat
 import page.ooooo.geoshare.data.preferences.HelpMessage
 import page.ooooo.geoshare.data.preferences.Permission
@@ -102,7 +101,7 @@ import page.ooooo.geoshare.data.state.ConversionSucceeded
 import page.ooooo.geoshare.data.state.ExtendedStateLog
 import page.ooooo.geoshare.data.state.FileActionReady
 import page.ooooo.geoshare.data.state.FileUriRequested
-import page.ooooo.geoshare.data.state.LocationActionReady
+import page.ooooo.geoshare.data.state.LocationActivityActionReady
 import page.ooooo.geoshare.data.state.LocationPermissionReceived
 import page.ooooo.geoshare.data.state.LocationRationaleConfirmed
 import page.ooooo.geoshare.data.state.LocationRationaleRequested
@@ -240,7 +239,7 @@ fun MainScreen(
         onDenyAction = mainViewModel::denyAction,
         onExecuteBasicAction = mainViewModel::executeBasicAction,
         onExecuteFileAction = mainViewModel::executeFileAction,
-        onExecuteLocationAction = mainViewModel::executeLocationAction,
+        onExecuteLocationActivityAction = mainViewModel::executeLocationActivityAction,
         onFinish = onFinish,
         onGrantAction = mainViewModel::grantAction,
         onReceiveFileUri = mainViewModel::receiveFileUri,
@@ -284,7 +283,7 @@ private fun MainScreen(
     onDismissHelpMessage: (helpMessage: HelpMessage) -> Unit,
     onDismissLinkMessage: () -> Unit,
     onDismissUserPreferenceMessage: () -> Unit,
-    onExecute: (action: Action, output: Output<*>) -> Unit,
+    onExecute: (output: Output<*>) -> Unit,
     onGrantConversion: (Boolean) -> Unit,
     onHideApp: (String) -> Unit,
     onHideSheet: () -> Unit,
@@ -524,8 +523,6 @@ private fun MainScreen(
                             ResultApps(
                                 appDetails = appDetails,
                                 state = resultAppsState,
-                                points = conversionState.points,
-                                source = source,
                                 modifier = Modifier.padding(top = spacing.tiny),
                                 onExecute = onExecute,
                                 onHideApp = onHideApp,
@@ -534,8 +531,6 @@ private fun MainScreen(
                         item(key = "result_links", contentType = "result_links") {
                             ResultLinks(
                                 state = resultLinksState,
-                                points = conversionState.points,
-                                source = source,
                                 onDisableLinkGroup = onDisableLinkGroup,
                                 onExecute = onExecute,
                                 onNavigateToLinkScreen = onNavigateToLinkScreen,
@@ -648,14 +643,14 @@ private fun MainAction(
     onDenyAction: (doNotAsk: Boolean) -> Unit,
     onExecuteBasicAction: (context: Context) -> Unit,
     onExecuteFileAction: (context: Context) -> Unit,
-    onExecuteLocationAction: (context: Context) -> Unit,
+    onExecuteLocationActivityAction: (context: Context) -> Unit,
     onFinish: () -> Unit,
     onGrantAction: (doNotAsk: Boolean) -> Unit,
     onReceiveFileUri: (uri: Uri) -> Unit,
-    onReceiveLocation: (action: LocationAction, output: Output<*>, isAutomation: Boolean, location: Point?) -> Unit,
+    onReceiveLocation: (output: LocationActivityOutput<*>, isAutomation: Boolean, location: Point?) -> Unit,
     onReceiveLocationPermission: () -> Unit,
-    onShowLocationRationale: (action: LocationAction, output: Output<*>, isAutomation: Boolean) -> Unit,
-    onSkipLocationRationale: (action: LocationAction, output: Output<*>, isAutomation: Boolean) -> Unit,
+    onShowLocationRationale: (output: LocationActivityOutput<*>, isAutomation: Boolean) -> Unit,
+    onSkipLocationRationale: (output: LocationActivityOutput<*>, isAutomation: Boolean) -> Unit,
 ) {
     val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
@@ -678,7 +673,7 @@ private fun MainAction(
         with(actionState) {
             when (this) {
                 is ActionCompleted -> {
-                    // Cancel location finding when is action is canceled (or somehow completes)
+                    // Cancel location finding when the action is canceled (or somehow completes)
                     locationJob?.cancel()
                 }
 
@@ -699,9 +694,10 @@ private fun MainAction(
                         saveFileLauncher.launch(
                             Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
                                 addCategory(Intent.CATEGORY_OPENABLE)
-                                type = this@with.action.mimeType
-                                putExtra(Intent.EXTRA_TITLE, this@with.action.getFilename(resources))
-                            })
+                                type = this@with.output.mimeType
+                                putExtra(Intent.EXTRA_TITLE, this@with.output.getFilename(resources))
+                            }
+                        )
                     } catch (_: ActivityNotFoundException) {
                         onCancelFileUriRequest()
                     }
@@ -715,9 +711,9 @@ private fun MainAction(
 
                 is LocationRationaleRequested -> {
                     if (context.hasLocationPermission()) {
-                        onSkipLocationRationale(action, output, isAutomation)
+                        onSkipLocationRationale(output, isAutomation)
                     } else {
-                        onShowLocationRationale(action, output, isAutomation)
+                        onShowLocationRationale(output, isAutomation)
                     }
                 }
 
@@ -736,12 +732,12 @@ private fun MainAction(
                             onCancelLocationFinding()
                             return@launch
                         }
-                        onReceiveLocation(action, output, isAutomation, location)
+                        onReceiveLocation(output, isAutomation, location)
                     }
                 }
 
-                is LocationActionReady -> {
-                    onExecuteLocationAction(context)
+                is LocationActivityActionReady -> {
+                    onExecuteLocationActivityAction(context)
                 }
 
                 else -> {}
@@ -762,7 +758,7 @@ private fun MainAction(
                     .testTag("geoShareLocationRationaleDialog"),
             ) {
                 Text(
-                    AnnotatedString.fromHtml(actionState.action.getPermissionText(resources)),
+                    AnnotatedString.fromHtml(actionState.output.getPermissionText(resources)),
                     style = TextStyle(lineBreak = LineBreak.Paragraph),
                 )
             }
@@ -811,7 +807,7 @@ private fun DefaultPreview() {
             onDismissHelpMessage = {},
             onDismissLinkMessage = {},
             onDismissUserPreferenceMessage = {},
-            onExecute = { _, _ -> },
+            onExecute = {},
             onGrantConversion = {},
             onHideApp = {},
             onHideSheet = {},
@@ -874,7 +870,7 @@ private fun DarkPreview() {
             onDismissHelpMessage = {},
             onDismissLinkMessage = {},
             onDismissUserPreferenceMessage = {},
-            onExecute = { _, _ -> },
+            onExecute = {},
             onGrantConversion = {},
             onHideApp = {},
             onHideSheet = {},
@@ -937,7 +933,7 @@ private fun SmallPreview() {
             onDismissHelpMessage = {},
             onDismissLinkMessage = {},
             onDismissUserPreferenceMessage = {},
-            onExecute = { _, _ -> },
+            onExecute = {},
             onGrantConversion = {},
             onHideApp = {},
             onHideSheet = {},
@@ -1000,7 +996,7 @@ private fun TabletPreview() {
             onDismissHelpMessage = {},
             onDismissLinkMessage = {},
             onDismissUserPreferenceMessage = {},
-            onExecute = { _, _ -> },
+            onExecute = {},
             onGrantConversion = {},
             onHideApp = {},
             onHideSheet = {},
@@ -1038,17 +1034,28 @@ private fun SucceededPreview() {
             log = log,
             uriQuote = uriQuote,
         )
+        val points = persistentListOf(
+            WGS84Point(NaivePoint.genRandomPoint()),
+            WGS84Point(
+                NaivePoint.example,
+                name = @Suppress("GrazieInspectionRunner", "SpellCheckingInspection")
+                "RAI - Romantic & Intimate, Calea Victoriei 202 București, Bucuresti 010098",
+            ),
+        )
         val source = "https://maps.app.goo.gl/TmbeHMiLEfTBws9EA"
         val timeSource = TestTimeSource()
         MainScreen(
             conversionState = ConversionSucceeded(
                 source = source,
-                matchedInput = MatchedInput(
-                    GoogleMapsShortLinkInput.ID,
-                    fakeInputRepository.googleMapsShortLinkInput,
-                    source,
+                matchedInput = MatchedInput(FakeInputRepository.googleMapsShortLinkInput, source),
+                points = persistentListOf(
+                    WGS84Point(NaivePoint.genRandomPoint()),
+                    WGS84Point(
+                        NaivePoint.example,
+                        name = @Suppress("GrazieInspectionRunner", "SpellCheckingInspection")
+                        "RAI - Romantic & Intimate, Calea Victoriei 202 București, Bucuresti 010098",
+                    ),
                 ),
-                points = points,
             ),
             actionState = MutableStateFlow(ActionState.Initial),
             appDetails = MutableStateFlow(getFakeAppDetails(context)),
@@ -1070,16 +1077,24 @@ private fun SucceededPreview() {
             placeholderUris = MutableStateFlow(listOf("https://maps.app.goo.gl/Q6ZugPBVWvuiVb8e8")),
             resultAppsState = MutableStateFlow(
                 ResultAppsState(
-                    appsOutputs = outputRepository.getAppsOutputs(fakeActivities, emptySet())
+                    appsOutputs = outputRepository.getAppsOutputs(
+                        points.last(), points, "", fakeActivities, emptySet()
+                    )
                 )
             ),
             resultCoordinatesState = MutableStateFlow(
-                ResultCoordinatesState(chipsOutputs = outputRepository.getPointChipsOutputs(defaultFakeLinks))
+                ResultCoordinatesState(
+                    chipsOutputs = outputRepository.getPointChipsOutputs(points.last(), defaultFakeLinks)
+                )
             ),
             resultLinksState = MutableStateFlow(
-                ResultLinksState(linksOutputs = outputRepository.getLinksOutputs(defaultFakeLinks))
+                ResultLinksState(linksOutputs = outputRepository.getLinksOutputs(points.last(), defaultFakeLinks))
             ),
-            resultPointsState = MutableStateFlow(ResultPointsState(chipsOutputs = outputRepository.pointsChipsOutputs)),
+            resultPointsState = MutableStateFlow(
+                ResultPointsState(
+                    chipsOutputs = outputRepository.getPointsChipsOutputs(points)
+                )
+            ),
             resultSheetState = MutableStateFlow(null),
             source = TextFieldState(source),
             sourceComesFromIntent = MutableStateFlow(false),
@@ -1094,7 +1109,7 @@ private fun SucceededPreview() {
             onDismissHelpMessage = {},
             onDismissLinkMessage = {},
             onDismissUserPreferenceMessage = {},
-            onExecute = { _, _ -> },
+            onExecute = {},
             onGrantConversion = {},
             onHideApp = {},
             onHideSheet = {},
@@ -1132,17 +1147,28 @@ private fun DarkSucceededPreview() {
             log = log,
             uriQuote = uriQuote,
         )
+        val points = persistentListOf(
+            WGS84Point(NaivePoint.genRandomPoint()),
+            WGS84Point(
+                NaivePoint.example,
+                name = @Suppress("GrazieInspectionRunner", "SpellCheckingInspection")
+                "RAI - Romantic & Intimate, Calea Victoriei 202 București, Bucuresti 010098",
+            ),
+        )
         val source = "https://maps.app.goo.gl/TmbeHMiLEfTBws9EA"
         val timeSource = TestTimeSource()
         MainScreen(
             conversionState = ConversionSucceeded(
                 source = source,
-                matchedInput = MatchedInput(
-                    GoogleMapsShortLinkInput.ID,
-                    fakeInputRepository.googleMapsShortLinkInput,
-                    source,
+                matchedInput = MatchedInput(FakeInputRepository.googleMapsShortLinkInput, source),
+                points = persistentListOf(
+                    WGS84Point(NaivePoint.genRandomPoint()),
+                    WGS84Point(
+                        NaivePoint.example,
+                        name = @Suppress("GrazieInspectionRunner", "SpellCheckingInspection")
+                        "RAI - Romantic & Intimate, Calea Victoriei 202 București, Bucuresti 010098",
+                    ),
                 ),
-                points = points,
             ),
             actionState = MutableStateFlow(ActionState.Initial),
             appDetails = MutableStateFlow(getFakeAppDetails(context)),
@@ -1164,16 +1190,24 @@ private fun DarkSucceededPreview() {
             placeholderUris = MutableStateFlow(listOf("https://maps.app.goo.gl/Q6ZugPBVWvuiVb8e8")),
             resultAppsState = MutableStateFlow(
                 ResultAppsState(
-                    appsOutputs = outputRepository.getAppsOutputs(fakeActivities, emptySet())
+                    appsOutputs = outputRepository.getAppsOutputs(
+                        points.last(), points, "", fakeActivities, emptySet()
+                    )
                 )
             ),
             resultCoordinatesState = MutableStateFlow(
-                ResultCoordinatesState(chipsOutputs = outputRepository.getPointChipsOutputs(defaultFakeLinks))
+                ResultCoordinatesState(
+                    chipsOutputs = outputRepository.getPointChipsOutputs(points.last(), defaultFakeLinks)
+                )
             ),
             resultLinksState = MutableStateFlow(
-                ResultLinksState(linksOutputs = outputRepository.getLinksOutputs(defaultFakeLinks))
+                ResultLinksState(linksOutputs = outputRepository.getLinksOutputs(points.last(), defaultFakeLinks))
             ),
-            resultPointsState = MutableStateFlow(ResultPointsState(chipsOutputs = outputRepository.pointsChipsOutputs)),
+            resultPointsState = MutableStateFlow(
+                ResultPointsState(
+                    chipsOutputs = outputRepository.getPointsChipsOutputs(points)
+                )
+            ),
             resultSheetState = MutableStateFlow(null),
             source = TextFieldState(source),
             sourceComesFromIntent = MutableStateFlow(false),
@@ -1188,7 +1222,7 @@ private fun DarkSucceededPreview() {
             onDismissHelpMessage = {},
             onDismissLinkMessage = {},
             onDismissUserPreferenceMessage = {},
-            onExecute = { _, _ -> },
+            onExecute = {},
             onGrantConversion = {},
             onHideApp = {},
             onHideSheet = {},
@@ -1226,16 +1260,19 @@ private fun SmallSucceededPreview() {
             log = log,
             uriQuote = uriQuote,
         )
+        val points = persistentListOf(
+            WGS84Point(NaivePoint.genRandomPoint()),
+            WGS84Point(
+                NaivePoint.example,
+                name = "Wikimedia Foundation, Inc.",
+            ),
+        )
         val source = "https://maps.app.goo.gl/TmbeHMiLEfTBws9EA"
         val timeSource = TestTimeSource()
         MainScreen(
             conversionState = ConversionSucceeded(
                 source = source,
-                matchedInput = MatchedInput(
-                    GoogleMapsShortLinkInput.ID,
-                    fakeInputRepository.googleMapsShortLinkInput,
-                    source,
-                ),
+                matchedInput = MatchedInput(FakeInputRepository.googleMapsShortLinkInput, source),
                 points = persistentListOf(
                     WGS84Point(NaivePoint.genRandomPoint()),
                     WGS84Point(
@@ -1264,16 +1301,24 @@ private fun SmallSucceededPreview() {
             placeholderUris = MutableStateFlow(listOf("https://maps.app.goo.gl/Q6ZugPBVWvuiVb8e8")),
             resultAppsState = MutableStateFlow(
                 ResultAppsState(
-                    appsOutputs = outputRepository.getAppsOutputs(fakeActivities, emptySet())
+                    appsOutputs = outputRepository.getAppsOutputs(
+                        points.last(), points, "", fakeActivities, emptySet()
+                    )
                 )
             ),
             resultCoordinatesState = MutableStateFlow(
-                ResultCoordinatesState(chipsOutputs = outputRepository.getPointChipsOutputs(defaultFakeLinks))
+                ResultCoordinatesState(
+                    chipsOutputs = outputRepository.getPointChipsOutputs(points.last(), defaultFakeLinks)
+                )
             ),
             resultLinksState = MutableStateFlow(
-                ResultLinksState(linksOutputs = outputRepository.getLinksOutputs(defaultFakeLinks))
+                ResultLinksState(linksOutputs = outputRepository.getLinksOutputs(points.last(), defaultFakeLinks))
             ),
-            resultPointsState = MutableStateFlow(ResultPointsState(chipsOutputs = outputRepository.pointsChipsOutputs)),
+            resultPointsState = MutableStateFlow(
+                ResultPointsState(
+                    chipsOutputs = outputRepository.getPointsChipsOutputs(points)
+                )
+            ),
             resultSheetState = MutableStateFlow(null),
             source = TextFieldState(source),
             sourceComesFromIntent = MutableStateFlow(true),
@@ -1288,7 +1333,7 @@ private fun SmallSucceededPreview() {
             onDismissHelpMessage = {},
             onDismissLinkMessage = {},
             onDismissUserPreferenceMessage = {},
-            onExecute = { _, _ -> },
+            onExecute = {},
             onGrantConversion = {},
             onHideApp = {},
             onHideSheet = {},
@@ -1326,17 +1371,28 @@ private fun TabletSucceededPreview() {
             log = log,
             uriQuote = uriQuote,
         )
+        val points = persistentListOf(
+            WGS84Point(NaivePoint.genRandomPoint()),
+            WGS84Point(
+                NaivePoint.example,
+                name = @Suppress("GrazieInspectionRunner", "SpellCheckingInspection")
+                "RAI - Romantic & Intimate, Calea Victoriei 202 București, Bucuresti 010098",
+            ),
+        )
         val source = "https://maps.app.goo.gl/TmbeHMiLEfTBws9EA"
         val timeSource = TestTimeSource()
         MainScreen(
             conversionState = ConversionSucceeded(
                 source = source,
-                matchedInput = MatchedInput(
-                    GoogleMapsShortLinkInput.ID,
-                    fakeInputRepository.googleMapsShortLinkInput,
-                    source,
+                matchedInput = MatchedInput(FakeInputRepository.googleMapsShortLinkInput, source),
+                points = persistentListOf(
+                    WGS84Point(NaivePoint.genRandomPoint()),
+                    WGS84Point(
+                        NaivePoint.example,
+                        name = @Suppress("GrazieInspectionRunner", "SpellCheckingInspection")
+                        "RAI - Romantic & Intimate, Calea Victoriei 202 București, Bucuresti 010098",
+                    ),
                 ),
-                points = points,
             ),
             actionState = MutableStateFlow(ActionState.Initial),
             appDetails = MutableStateFlow(getFakeAppDetails(context)),
@@ -1358,16 +1414,24 @@ private fun TabletSucceededPreview() {
             placeholderUris = MutableStateFlow(listOf("https://maps.app.goo.gl/Q6ZugPBVWvuiVb8e8")),
             resultAppsState = MutableStateFlow(
                 ResultAppsState(
-                    appsOutputs = outputRepository.getAppsOutputs(fakeActivities, emptySet())
+                    appsOutputs = outputRepository.getAppsOutputs(
+                        points.last(), points, "", fakeActivities, emptySet()
+                    )
                 )
             ),
             resultCoordinatesState = MutableStateFlow(
-                ResultCoordinatesState(chipsOutputs = outputRepository.getPointChipsOutputs(defaultFakeLinks))
+                ResultCoordinatesState(
+                    chipsOutputs = outputRepository.getPointChipsOutputs(points.last(), defaultFakeLinks)
+                )
             ),
             resultLinksState = MutableStateFlow(
-                ResultLinksState(linksOutputs = outputRepository.getLinksOutputs(defaultFakeLinks))
+                ResultLinksState(linksOutputs = outputRepository.getLinksOutputs(points.last(), defaultFakeLinks))
             ),
-            resultPointsState = MutableStateFlow(ResultPointsState(chipsOutputs = outputRepository.pointsChipsOutputs)),
+            resultPointsState = MutableStateFlow(
+                ResultPointsState(
+                    chipsOutputs = outputRepository.getPointsChipsOutputs(points)
+                )
+            ),
             resultSheetState = MutableStateFlow(null),
             source = TextFieldState(source),
             sourceComesFromIntent = MutableStateFlow(false),
@@ -1382,7 +1446,7 @@ private fun TabletSucceededPreview() {
             onDismissHelpMessage = {},
             onDismissLinkMessage = {},
             onDismissUserPreferenceMessage = {},
-            onExecute = { _, _ -> },
+            onExecute = {},
             onGrantConversion = {},
             onHideApp = {},
             onHideSheet = {},
@@ -1456,7 +1520,7 @@ private fun ErrorPreview() {
             onDismissHelpMessage = {},
             onDismissLinkMessage = {},
             onDismissUserPreferenceMessage = {},
-            onExecute = { _, _ -> },
+            onExecute = {},
             onGrantConversion = {},
             onHideApp = {},
             onHideSheet = {},
@@ -1530,7 +1594,7 @@ private fun DarkErrorPreview() {
             onDismissHelpMessage = {},
             onDismissLinkMessage = {},
             onDismissUserPreferenceMessage = {},
-            onExecute = { _, _ -> },
+            onExecute = {},
             onGrantConversion = {},
             onHideApp = {},
             onHideSheet = {},
@@ -1604,7 +1668,7 @@ private fun TabletErrorPreview() {
             onDismissHelpMessage = {},
             onDismissLinkMessage = {},
             onDismissUserPreferenceMessage = {},
-            onExecute = { _, _ -> },
+            onExecute = {},
             onGrantConversion = {},
             onHideApp = {},
             onHideSheet = {},
@@ -1679,7 +1743,7 @@ private fun WarningPreview() {
             onDismissHelpMessage = {},
             onDismissLinkMessage = {},
             onDismissUserPreferenceMessage = {},
-            onExecute = { _, _ -> },
+            onExecute = {},
             onGrantConversion = {},
             onHideApp = {},
             onHideSheet = {},
@@ -1754,7 +1818,7 @@ private fun DarkWarningPreview() {
             onDismissHelpMessage = {},
             onDismissLinkMessage = {},
             onDismissUserPreferenceMessage = {},
-            onExecute = { _, _ -> },
+            onExecute = {},
             onGrantConversion = {},
             onHideApp = {},
             onHideSheet = {},
@@ -1835,7 +1899,7 @@ private fun LoadingIndicatorPreview() {
             onDismissHelpMessage = {},
             onDismissLinkMessage = {},
             onDismissUserPreferenceMessage = {},
-            onExecute = { _, _ -> },
+            onExecute = {},
             onGrantConversion = {},
             onHideApp = {},
             onHideSheet = {},
@@ -1916,7 +1980,7 @@ private fun DarkLoadingIndicatorPreview() {
             onDismissHelpMessage = {},
             onDismissLinkMessage = {},
             onDismissUserPreferenceMessage = {},
-            onExecute = { _, _ -> },
+            onExecute = {},
             onGrantConversion = {},
             onHideApp = {},
             onHideSheet = {},
@@ -1997,7 +2061,7 @@ private fun TabletLoadingIndicatorPreview() {
             onDismissHelpMessage = {},
             onDismissLinkMessage = {},
             onDismissUserPreferenceMessage = {},
-            onExecute = { _, _ -> },
+            onExecute = {},
             onGrantConversion = {},
             onHideApp = {},
             onHideSheet = {},
@@ -2077,7 +2141,7 @@ private fun WebViewPreview() {
             onDismissHelpMessage = {},
             onDismissLinkMessage = {},
             onDismissUserPreferenceMessage = {},
-            onExecute = { _, _ -> },
+            onExecute = {},
             onGrantConversion = {},
             onHideApp = {},
             onHideSheet = {},
@@ -2157,7 +2221,7 @@ private fun DarkWebViewPreview() {
             onDismissHelpMessage = {},
             onDismissLinkMessage = {},
             onDismissUserPreferenceMessage = {},
-            onExecute = { _, _ -> },
+            onExecute = {},
             onGrantConversion = {},
             onHideApp = {},
             onHideSheet = {},
@@ -2237,7 +2301,7 @@ private fun TabletWebViewPreview() {
             onDismissHelpMessage = {},
             onDismissLinkMessage = {},
             onDismissUserPreferenceMessage = {},
-            onExecute = { _, _ -> },
+            onExecute = {},
             onGrantConversion = {},
             onHideApp = {},
             onHideSheet = {},
@@ -2316,7 +2380,7 @@ private fun EmptyPreview() {
             onDismissHelpMessage = {},
             onDismissLinkMessage = {},
             onDismissUserPreferenceMessage = {},
-            onExecute = { _, _ -> },
+            onExecute = {},
             onGrantConversion = {},
             onHideApp = {},
             onHideSheet = {},

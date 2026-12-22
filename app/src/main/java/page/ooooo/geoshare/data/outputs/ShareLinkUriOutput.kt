@@ -9,6 +9,7 @@ import page.ooooo.geoshare.data.android.AppDetails
 import page.ooooo.geoshare.data.android.openUriInDefaultApp
 import page.ooooo.geoshare.data.database.Link
 import page.ooooo.geoshare.data.database.LinkType
+import page.ooooo.geoshare.data.extensions.firstGraphemeOrNull
 import page.ooooo.geoshare.data.formatters.UriFormatter
 import page.ooooo.geoshare.data.geo.CoordinateConverter
 import page.ooooo.geoshare.data.geo.Point
@@ -16,20 +17,21 @@ import page.ooooo.geoshare.data.uri.UriQuote
 import javax.inject.Inject
 
 class ShareLinkUriOutput @Inject constructor(
-    override val link: Link,
+    override val value: Point,
+    private val link: Link,
     private val coordinateConverter: CoordinateConverter,
     private val uriQuote: UriQuote,
-) : PointOutput.WithoutLocation {
+) : BasicOutput<Point> {
     override val id = "ShareLinkUriOutput(link.uuid=${link.uuid})"
     override val category = OutputCategory.SHARE_URI
-    override val icon = when (link.type) {
+    override val smallIcon = when (link.type) {
         LinkType.DISPLAY -> ResourceIconDescriptor(R.drawable.location_on_24px)
         LinkType.NAVIGATION -> ResourceIconDescriptor(R.drawable.navigation_24px)
         LinkType.SEARCH -> ImageVectorIconDescriptor(Icons.Default.Search)
         LinkType.STREET_VIEW -> ResourceIconDescriptor(R.drawable.streetview_24px)
     }
 
-    fun getUriString(value: Point) =
+    fun getUriString() =
         UriFormatter.formatUriString(
             coordinateConverter.toSrs(value, link.srs),
             link.coordsUriTemplate,
@@ -37,16 +39,19 @@ class ShareLinkUriOutput @Inject constructor(
             uriQuote = uriQuote,
         )
 
-    override suspend fun execute(value: Point, context: Context) =
-        getUriString(value)?.let { uriString ->
-            context.openUriInDefaultApp(uriString)
-        }.let { success -> if (success == true) ActionResult.SUCCEEDED_AND_OPENED_APP else ActionResult.FAILED }
+    override suspend fun execute(context: Context) =
+        getUriString()
+            ?.let { uriString -> context.openUriInDefaultApp(uriString) }
+            .toOutputResult(openedApp = true)
 
-    override fun isEnabled(value: Point) =
-        !getUriString(value).isNullOrEmpty()
+    override fun isEnabled() =
+        !getUriString().isNullOrEmpty()
 
     override fun getLabel(appDetails: AppDetails, resources: Resources) =
         resources.getString(R.string.output_open_link, link.name)
+
+    override fun getLargeIcon(appDetails: AppDetails) =
+        CharacterIconDescriptor(link.name.firstGraphemeOrNull())
 
     override fun equals(other: Any?): Boolean {
         if (this === other) return true

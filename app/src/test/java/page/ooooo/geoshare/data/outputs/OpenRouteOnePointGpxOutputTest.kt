@@ -3,11 +3,11 @@ package page.ooooo.geoshare.data.outputs
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Test
-import org.mockito.kotlin.mock
 import page.ooooo.geoshare.data.android.FileActivity
 import page.ooooo.geoshare.data.android.FileType
 import page.ooooo.geoshare.data.android.PackageNames
 import page.ooooo.geoshare.data.geo.CoordinateConverter
+import page.ooooo.geoshare.data.geo.Point
 import page.ooooo.geoshare.data.geo.Source
 import page.ooooo.geoshare.data.geo.WGS84Point
 import page.ooooo.geoshare.data.geo.mockGeometries
@@ -17,23 +17,16 @@ class OpenRouteOnePointGpxOutputTest {
     private val coordinateConverter = CoordinateConverter(mockGeometries)
     private val log = FakeLog
     private val activity = FileActivity(PackageNames.TOMTOM, FileType.GPX_ONE_POINT)
-    private val output = OpenRouteOnePointGpxOutput(activity, coordinateConverter, log)
 
-    @Test
-    fun execute_whenLocationIsNull_returnsFailed() = runTest {
-        val result = output.execute(
-            location = null,
-            value = WGS84Point(1.0, 2.0, name = "My destination", source = Source.GENERATED),
-            context = mock(),
-        )
-        assertEquals(ActionResult.FAILED, result)
-    }
+    private fun outputFor(point: Point) =
+        OpenRouteOnePointGpxOutput(point, activity, coordinateConverter, log)
 
     @Test
     fun write_whenLocationAndPointArePassed_writesGpxRouteFromLocationToPoint() = runTest {
         val stringBuilder = StringBuilder()
         val location = WGS84Point(3.0, 4.0, source = Source.GPS_SENSOR)
         val point = WGS84Point(1.0, 2.0, name = "My destination", source = Source.GENERATED)
+        val output = outputFor(point)
         output.write(location, point, stringBuilder)
         assertEquals(
             @Suppress("GrazieInspectionRunner", "SpellCheckingInspection")

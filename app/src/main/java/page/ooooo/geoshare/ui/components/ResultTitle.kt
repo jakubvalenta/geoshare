@@ -60,7 +60,7 @@ import page.ooooo.geoshare.data.geo.Geometries
 import page.ooooo.geoshare.data.geo.NaivePoint
 import page.ooooo.geoshare.data.geo.WGS84Point
 import page.ooooo.geoshare.data.log.FakeLog
-import page.ooooo.geoshare.data.outputs.ActionResult
+import page.ooooo.geoshare.data.outputs.OutputResult
 import page.ooooo.geoshare.data.outputs.OpenDisplayGeoUriOutput
 import page.ooooo.geoshare.data.outputs.OpenRouteOnePointGpxOutput
 import page.ooooo.geoshare.data.outputs.SavePointsGpxOutput
@@ -73,12 +73,13 @@ import page.ooooo.geoshare.data.state.ActionReady
 import page.ooooo.geoshare.data.state.ActionState
 import page.ooooo.geoshare.data.state.ActionSucceeded
 import page.ooooo.geoshare.data.state.ActionWaiting
+import page.ooooo.geoshare.data.state.ActivityActionReady
 import page.ooooo.geoshare.data.state.ActivityFinishingRequested
 import page.ooooo.geoshare.data.state.AutomationRequested
 import page.ooooo.geoshare.data.state.BasicActionReady
 import page.ooooo.geoshare.data.state.FileActionReady
 import page.ooooo.geoshare.data.state.FileUriRequested
-import page.ooooo.geoshare.data.state.LocationActionReady
+import page.ooooo.geoshare.data.state.LocationActivityActionReady
 import page.ooooo.geoshare.data.state.LocationFindingFailed
 import page.ooooo.geoshare.data.state.LocationPermissionReceived
 import page.ooooo.geoshare.data.state.LocationRationaleConfirmed
@@ -116,11 +117,12 @@ private fun ActionState.toResultTitleState(appDetails: AppDetails, counter: Dura
         is ActionRan -> null
         is ActionReady -> null
         is ActionWaiting -> output.automationWaitingMessage(appDetails, counter)?.let { Waiting(delay, it) }
+        is ActivityActionReady -> null
         is AutomationRequested -> null
         is BasicActionReady -> null
         is FileActionReady -> null
         is FileUriRequested -> null
-        is LocationActionReady -> null
+        is LocationActivityActionReady -> null
         is LocationFindingFailed -> Failed(stringResource(R.string.conversion_succeeded_location_failed))
         is LocationPermissionReceived -> Loading(stringResource(R.string.conversion_succeeded_location_loading_indicator_title))
         is LocationRationaleConfirmed -> null
@@ -388,14 +390,15 @@ private fun ActionWaitingPreview() {
             val geometries = Geometries(context)
             val coordinateConverter = CoordinateConverter(geometries)
             val uriQuote = DefaultUriQuote
+            val point = WGS84Point(NaivePoint.example)
             val output = OpenDisplayGeoUriOutput(
+                point,
                 UriActivity(PackageNames.OSMAND_PLUS, UriScheme.GEO),
                 coordinateConverter,
                 uriQuote,
             )
-            val action = output.toAction(WGS84Point(NaivePoint.example))
             ResultTitle(
-                actionState = MutableStateFlow(ActionWaiting(action,  output, isAutomation = true, delay = 3.seconds)),
+                actionState = MutableStateFlow(ActionWaiting(output,  isAutomation = true, delay = 3.seconds)),
                 appDetails = MutableStateFlow(getFakeAppDetails(context)),
                 billingFeatures = listOf(AutomationFeature, CustomLinkFeature),
                 billingStatus = MutableStateFlow(
@@ -423,14 +426,15 @@ private fun DarkActionWaitingPreview() {
             val geometries = Geometries(context)
             val coordinateConverter = CoordinateConverter(geometries)
             val uriQuote = DefaultUriQuote
+            val point = WGS84Point(NaivePoint.example)
             val output = OpenDisplayGeoUriOutput(
+                point,
                 UriActivity(PackageNames.OSMAND_PLUS, UriScheme.GEO),
                 coordinateConverter,
                 uriQuote,
             )
-            val action = output.toAction(WGS84Point(NaivePoint.example))
             ResultTitle(
-                actionState = MutableStateFlow(ActionWaiting(action, output, isAutomation = false, delay = 3.seconds)),
+                actionState = MutableStateFlow(ActionWaiting(output, isAutomation = false, delay = 3.seconds)),
                 appDetails = MutableStateFlow(getFakeAppDetails(context)),
                 billingFeatures = listOf(AutomationFeature, CustomLinkFeature),
                 billingStatus = MutableStateFlow(
@@ -457,14 +461,15 @@ private fun LocationPermissionReceivedPreview() {
             val context = LocalContext.current
             val geometries = Geometries(context)
             val coordinateConverter = CoordinateConverter(geometries)
+            val point = WGS84Point(NaivePoint.example)
             val output = OpenRouteOnePointGpxOutput(
+                point,
                 FileActivity(PackageNames.TOMTOM, FileType.GPX_ONE_POINT),
                 coordinateConverter,
                 FakeLog,
             )
-            val action = output.toAction(WGS84Point(NaivePoint.example))
             ResultTitle(
-                actionState = MutableStateFlow(LocationPermissionReceived(action, output, isAutomation = false)),
+                actionState = MutableStateFlow(LocationPermissionReceived(output, isAutomation = false)),
                 appDetails = MutableStateFlow(getFakeAppDetails(context)),
                 billingFeatures = listOf(AutomationFeature, CustomLinkFeature),
                 billingStatus = MutableStateFlow(
@@ -491,14 +496,15 @@ private fun DarkLocationPermissionReceivedPreview() {
             val context = LocalContext.current
             val geometries = Geometries(context)
             val coordinateConverter = CoordinateConverter(geometries)
+            val point = WGS84Point(NaivePoint.example)
             val output = OpenRouteOnePointGpxOutput(
+                point,
                 FileActivity(PackageNames.TOMTOM, FileType.GPX_ONE_POINT),
                 coordinateConverter,
                 FakeLog,
             )
-            val action = output.toAction(WGS84Point(NaivePoint.example))
             ResultTitle(
-                actionState = MutableStateFlow(LocationPermissionReceived(action, output, isAutomation = false)),
+                actionState = MutableStateFlow(LocationPermissionReceived(output, isAutomation = false)),
                 appDetails = MutableStateFlow(getFakeAppDetails(context)),
                 billingFeatures = listOf(AutomationFeature, CustomLinkFeature),
                 billingStatus = MutableStateFlow(
@@ -525,10 +531,10 @@ private fun SucceededPreview() {
             val context = LocalContext.current
             val geometries = Geometries(context)
             val coordinateConverter = CoordinateConverter(geometries)
-            val output = SavePointsGpxOutput(coordinateConverter)
-            val action = output.toAction(persistentListOf(WGS84Point(NaivePoint.example)))
+            val points = persistentListOf(WGS84Point(NaivePoint.example))
+            val output = SavePointsGpxOutput(points, coordinateConverter)
             ResultTitle(
-                actionState = MutableStateFlow(ActionSucceeded(action, output,ActionResult.SUCCEEDED)),
+                actionState = MutableStateFlow(ActionSucceeded(output, OutputResult.SUCCEEDED)),
                 appDetails = MutableStateFlow(getFakeAppDetails(context)),
                 billingFeatures = listOf(AutomationFeature, CustomLinkFeature),
                 billingStatus = MutableStateFlow(
@@ -555,10 +561,10 @@ private fun DarkSucceededPreview() {
             val context = LocalContext.current
             val geometries = Geometries(context)
             val coordinateConverter = CoordinateConverter(geometries)
-            val output = SavePointsGpxOutput(coordinateConverter)
-            val action = output.toAction(persistentListOf(WGS84Point(NaivePoint.example)))
+            val points = persistentListOf(WGS84Point(NaivePoint.example))
+            val output = SavePointsGpxOutput(points, coordinateConverter)
             ResultTitle(
-                actionState = MutableStateFlow(ActionSucceeded(action, output, ActionResult.SUCCEEDED)),
+                actionState = MutableStateFlow(ActionSucceeded(output, OutputResult.SUCCEEDED)),
                 appDetails = MutableStateFlow(getFakeAppDetails(context)),
                 billingFeatures = listOf(AutomationFeature, CustomLinkFeature),
                 billingStatus = MutableStateFlow(
@@ -585,10 +591,10 @@ private fun FailedPreview() {
             val context = LocalContext.current
             val geometries = Geometries(context)
             val coordinateConverter = CoordinateConverter(geometries)
-            val output = SavePointsGpxOutput(coordinateConverter)
-            val action = output.toAction(persistentListOf(WGS84Point(NaivePoint.example)))
+            val points = persistentListOf(WGS84Point(NaivePoint.example))
+            val output = SavePointsGpxOutput(points, coordinateConverter)
             ResultTitle(
-                actionState = MutableStateFlow(ActionFailed(action, output)),
+                actionState = MutableStateFlow(ActionFailed(output)),
                 appDetails = MutableStateFlow(getFakeAppDetails(context)),
                 billingFeatures = listOf(AutomationFeature, CustomLinkFeature),
                 billingStatus = MutableStateFlow(
@@ -615,10 +621,10 @@ private fun DarkFailedPreview() {
             val context = LocalContext.current
             val geometries = Geometries(context)
             val coordinateConverter = CoordinateConverter(geometries)
-            val output = SavePointsGpxOutput(coordinateConverter)
-            val action = output.toAction(persistentListOf(WGS84Point(NaivePoint.example)))
+            val points = persistentListOf(WGS84Point(NaivePoint.example))
+            val output = SavePointsGpxOutput(points, coordinateConverter)
             ResultTitle(
-                actionState = MutableStateFlow(ActionFailed(action, output)),
+                actionState = MutableStateFlow(ActionFailed(output)),
                 appDetails = MutableStateFlow(getFakeAppDetails(context)),
                 billingFeatures = listOf(AutomationFeature, CustomLinkFeature),
                 billingStatus = MutableStateFlow(

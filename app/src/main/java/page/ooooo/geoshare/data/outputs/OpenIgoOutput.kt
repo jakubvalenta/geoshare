@@ -15,17 +15,15 @@ import javax.inject.Inject
  * Creates an explicit Intent for the Igo app and launches it in [activity].
  */
 class OpenIgoOutput @Inject constructor(
+    override val value: Point,
     override val activity: IgoActivity,
     private val coordinateConverter: CoordinateConverter,
-) : PointOutput.WithoutLocation {
+) : ActivityOutput<Point> {
     override val id = "OpenIgoOutput(activity=$activity)"
     override val category = OutputCategory.OPEN_APP
-    override val icon = ResourceIconDescriptor(R.drawable.navigation_24px)
+    override val smallIcon = ResourceIconDescriptor(R.drawable.navigation_24px)
 
-    override fun isEnabled(value: Point) =
-        value.hasCoordinates()
-
-    override suspend fun execute(value: Point, context: Context) =
+    override suspend fun execute(context: Context) =
         coordinateConverter.toWGS84(value).let { wgs84Point ->
             wgs84Point.lat?.let { wgs84Lat ->
                 wgs84Point.lon?.let { wgs84Lon ->
@@ -41,16 +39,13 @@ class OpenIgoOutput @Inject constructor(
                 }
             }
         }
-            .toActionResult(openedApp = true)
+            .toOutputResult(openedApp = true)
+
+    override fun isEnabled(): Boolean =
+        value.hasCoordinates()
 
     override fun getLabel(appDetails: AppDetails, resources: Resources) =
         resources.getString(R.string.output_open_navigation)
-
-    override fun getAutomationLabel(appDetails: AppDetails, resources: Resources) =
-        resources.getString(
-            R.string.conversion_succeeded_open_app_navigate_to,
-            appDetails[activity.packageName]?.label.orEmpty()
-        )
 
     override fun equals(other: Any?): Boolean {
         if (this === other) return true

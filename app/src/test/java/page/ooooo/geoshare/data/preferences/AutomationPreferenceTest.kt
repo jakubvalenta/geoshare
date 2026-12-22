@@ -31,64 +31,100 @@ class AutomationPreferenceTest {
         assertEquals(
             listOf(
                 listOf(
-                    NoopAutomation,
+                    AutomationOption(NoopAutomation),
                 ),
                 listOf(
-                    CopyCoordsDecAutomation,
-                    CopyCoordsDegMinSecAutomation,
-                    CopyNameAutomation,
-                    CopyGeoUriAutomation,
-                    ShareDisplayGeoUriAutomation,
-                    ShareNavigationGoogleUriAutomation,
-                    ShareStreetViewGoogleUriAutomation,
-                    SavePointGpxAutomation,
-                    SavePointToContactAutomation,
+                    AutomationOption(CopyCoordsDecAutomation),
+                    AutomationOption(CopyCoordsDegMinSecAutomation),
+                    AutomationOption(CopyNameAutomation),
+                    AutomationOption(CopyGeoUriAutomation),
+                    AutomationOption(ShareDisplayGeoUriAutomation),
+                    AutomationOption(ShareNavigationGoogleUriAutomation),
+                    AutomationOption(ShareStreetViewGoogleUriAutomation),
+                    AutomationOption(SavePointGpxAutomation),
+                    AutomationOption(SavePointToContactAutomation),
                 ),
                 listOf(
-                    ShareRouteGpxAutomation,
-                    SharePointsGpxAutomation,
-                    SaveRouteGpxAutomation,
-                    SavePointsGpxAutomation,
+                    AutomationOption(ShareRouteGpxAutomation),
+                    AutomationOption(SharePointsGpxAutomation),
+                    AutomationOption(SaveRouteGpxAutomation),
+                    AutomationOption(SavePointsGpxAutomation),
                 ),
                 listOf(
-                    OpenDisplayMagicEarthUriAutomation(PackageNames.MAGIC_EARTH),
-                    OpenNavigationMagicEarthUriAutomation(PackageNames.MAGIC_EARTH),
-                    SendPointAutomation(PackageNames.SIGNAL),
-                    OpenDisplayGeoUriAutomation(PackageNames.TEST),
-                    OpenRouteOnePointGpxAutomation(PackageNames.TOMTOM),
+                    AutomationOption(OpenDisplayGeoUriAutomation(PackageNames.TEST)),
+                    AutomationOption(OpenDisplayMagicEarthUriAutomation(PackageNames.MAGIC_EARTH)),
+                    AutomationOption(OpenNavigationMagicEarthUriAutomation(PackageNames.MAGIC_EARTH)),
+                    AutomationOption(OpenRouteOnePointGpxAutomation(PackageNames.TOMTOM)),
+                    AutomationOption(SendPointAutomation(PackageNames.SIGNAL)),
                 ),
                 listOf(
-                    ShareLinkUriAutomation(FakeAppleMapsDisplayLink.uuid),
-                    ShareLinkUriAutomation(FakeAppleMapsNavigationLink.uuid),
-                    CopyLinkUriAutomation(FakeAppleMapsDisplayLink.uuid),
-                    CopyLinkUriAutomation(FakeAppleMapsNavigationLink.uuid),
-                    ShareLinkUriAutomation(FakeGoogleMapsDisplayLink.uuid),
-                    ShareLinkUriAutomation(FakeGoogleMapsNavigationLink.uuid),
-                    ShareLinkUriAutomation(FakeGoogleMapsStreetViewLink.uuid),
-                    CopyLinkUriAutomation(FakeGoogleMapsDisplayLink.uuid),
-                    CopyLinkUriAutomation(FakeGoogleMapsNavigationLink.uuid),
-                    CopyLinkUriAutomation(FakeGoogleMapsStreetViewLink.uuid),
-                    ShareLinkUriAutomation(FakeMagicEarthDisplayLink.uuid),
-                    ShareLinkUriAutomation(FakeMagicEarthNavigationLink.uuid),
-                    CopyLinkUriAutomation(FakeMagicEarthDisplayLink.uuid),
-                    CopyLinkUriAutomation(FakeMagicEarthNavigationLink.uuid),
-                    ShareLinkUriAutomation(FakeOpenStreetMapDisplayLink.uuid),
-                    ShareLinkUriAutomation(FakeOpenStreetMapNavigationLink.uuid),
-                    CopyLinkUriAutomation(FakeOpenStreetMapDisplayLink.uuid),
-                    CopyLinkUriAutomation(FakeOpenStreetMapNavigationLink.uuid),
+                    AutomationOption(ShareLinkUriAutomation(FakeAppleMapsDisplayLink.uuid), FakeAppleMapsDisplayLink),
+                    AutomationOption(
+                        ShareLinkUriAutomation(FakeAppleMapsNavigationLink.uuid),
+                        FakeAppleMapsNavigationLink
+                    ),
+                    AutomationOption(CopyLinkUriAutomation(FakeAppleMapsDisplayLink.uuid), FakeAppleMapsDisplayLink),
+                    AutomationOption(
+                        CopyLinkUriAutomation(FakeAppleMapsNavigationLink.uuid),
+                        FakeAppleMapsNavigationLink
+                    ),
+                    AutomationOption(ShareLinkUriAutomation(FakeGoogleMapsDisplayLink.uuid), FakeGoogleMapsDisplayLink),
+                    AutomationOption(
+                        ShareLinkUriAutomation(FakeGoogleMapsNavigationLink.uuid),
+                        FakeGoogleMapsNavigationLink
+                    ),
+                    AutomationOption(
+                        ShareLinkUriAutomation(FakeGoogleMapsStreetViewLink.uuid),
+                        FakeGoogleMapsStreetViewLink
+                    ),
+                    AutomationOption(CopyLinkUriAutomation(FakeGoogleMapsDisplayLink.uuid), FakeGoogleMapsDisplayLink),
+                    AutomationOption(
+                        CopyLinkUriAutomation(FakeGoogleMapsNavigationLink.uuid),
+                        FakeGoogleMapsNavigationLink
+                    ),
+                    AutomationOption(
+                        CopyLinkUriAutomation(FakeGoogleMapsStreetViewLink.uuid),
+                        FakeGoogleMapsStreetViewLink
+                    ),
+                    AutomationOption(ShareLinkUriAutomation(FakeMagicEarthDisplayLink.uuid), FakeMagicEarthDisplayLink),
+                    AutomationOption(
+                        ShareLinkUriAutomation(FakeMagicEarthNavigationLink.uuid),
+                        FakeMagicEarthNavigationLink
+                    ),
+                    AutomationOption(CopyLinkUriAutomation(FakeMagicEarthDisplayLink.uuid), FakeMagicEarthDisplayLink),
+                    AutomationOption(
+                        CopyLinkUriAutomation(FakeMagicEarthNavigationLink.uuid),
+                        FakeMagicEarthNavigationLink
+                    ),
+                    AutomationOption(
+                        ShareLinkUriAutomation(FakeOpenStreetMapDisplayLink.uuid),
+                        FakeOpenStreetMapDisplayLink
+                    ),
+                    AutomationOption(
+                        ShareLinkUriAutomation(FakeOpenStreetMapNavigationLink.uuid),
+                        FakeOpenStreetMapNavigationLink
+                    ),
+                    AutomationOption(
+                        CopyLinkUriAutomation(FakeOpenStreetMapDisplayLink.uuid),
+                        FakeOpenStreetMapDisplayLink
+                    ),
+                    AutomationOption(
+                        CopyLinkUriAutomation(FakeOpenStreetMapNavigationLink.uuid),
+                        FakeOpenStreetMapNavigationLink
+                    ),
                 ),
             ),
-            AutomationPreference
-                .getOptionGroups(
-                    activities = listOf(
-                        UriActivity(PackageNames.MAGIC_EARTH, UriScheme.MAGIC_EARTH),
-                        TextActivity(PackageNames.SIGNAL, MimeType.TEXT_PLAIN),
-                        UriActivity(PackageNames.TEST, UriScheme.GEO),
-                        FileActivity(PackageNames.TOMTOM, FileType.GPX_ONE_POINT),
-                    ),
-                    hiddenApps = emptySet(),
-                    links = defaultFakeLinks,
+            AutomationPreference.getOptionGroups(
+                activities = listOf(
+                    UriActivity(PackageNames.MAGIC_EARTH, UriScheme.MAGIC_EARTH),
+                    TextActivity(PackageNames.SIGNAL, MimeType.TEXT_PLAIN),
+                    UriActivity(PackageNames.TEST, UriScheme.GEO),
+                    FileActivity(PackageNames.TOMTOM, FileType.GPX_ONE_POINT),
                 ),
+                hiddenApps = emptySet(),
+                links = defaultFakeLinks,
+                appDetails = emptyMap(),
+            ),
         )
     }
 
@@ -97,40 +133,40 @@ class AutomationPreferenceTest {
         assertEquals(
             listOf(
                 listOf(
-                    NoopAutomation,
+                    AutomationOption(NoopAutomation),
                 ),
                 listOf(
-                    CopyCoordsDecAutomation,
-                    CopyCoordsDegMinSecAutomation,
-                    CopyNameAutomation,
-                    CopyGeoUriAutomation,
-                    ShareDisplayGeoUriAutomation,
-                    ShareNavigationGoogleUriAutomation,
-                    ShareStreetViewGoogleUriAutomation,
-                    SavePointGpxAutomation,
-                    SavePointToContactAutomation,
+                    AutomationOption(CopyCoordsDecAutomation),
+                    AutomationOption(CopyCoordsDegMinSecAutomation),
+                    AutomationOption(CopyNameAutomation),
+                    AutomationOption(CopyGeoUriAutomation),
+                    AutomationOption(ShareDisplayGeoUriAutomation),
+                    AutomationOption(ShareNavigationGoogleUriAutomation),
+                    AutomationOption(ShareStreetViewGoogleUriAutomation),
+                    AutomationOption(SavePointGpxAutomation),
+                    AutomationOption(SavePointToContactAutomation),
                 ),
                 listOf(
-                    ShareRouteGpxAutomation,
-                    SharePointsGpxAutomation,
-                    SaveRouteGpxAutomation,
-                    SavePointsGpxAutomation,
+                    AutomationOption(ShareRouteGpxAutomation),
+                    AutomationOption(SharePointsGpxAutomation),
+                    AutomationOption(SaveRouteGpxAutomation),
+                    AutomationOption(SavePointsGpxAutomation),
                 ),
                 listOf(
-                    OpenDisplayGeoUriAutomation(PackageNames.TEST),
-                    OpenRouteOnePointGpxAutomation(PackageNames.TOMTOM),
+                    AutomationOption(OpenDisplayGeoUriAutomation(PackageNames.TEST)),
+                    AutomationOption(OpenRouteOnePointGpxAutomation(PackageNames.TOMTOM)),
                 ),
             ),
-            AutomationPreference
-                .getOptionGroups(
-                    activities = listOf(
-                        UriActivity(PackageNames.MAGIC_EARTH, UriScheme.MAGIC_EARTH),
-                        UriActivity(PackageNames.TEST, UriScheme.GEO),
-                        FileActivity(PackageNames.TOMTOM, FileType.GPX_ONE_POINT),
-                    ),
-                    hiddenApps = setOf(PackageNames.MAGIC_EARTH),
-                    links = emptyList(),
+            AutomationPreference.getOptionGroups(
+                activities = listOf(
+                    UriActivity(PackageNames.MAGIC_EARTH, UriScheme.MAGIC_EARTH),
+                    UriActivity(PackageNames.TEST, UriScheme.GEO),
+                    FileActivity(PackageNames.TOMTOM, FileType.GPX_ONE_POINT),
                 ),
+                hiddenApps = setOf(PackageNames.MAGIC_EARTH),
+                links = emptyList(),
+                appDetails = emptyMap(),
+            ),
         )
     }
 
@@ -158,11 +194,12 @@ class AutomationPreferenceTest {
             ),
             hiddenApps = emptySet(),
             links = defaultFakeLinks,
-        ).flatten().forEach { expectedAutomation ->
+            appDetails = emptyMap(),
+        ).flatten().forEach { expectedAutomationOption ->
             val preferences = mutablePreferencesOf()
-            AutomationPreference.setValue(preferences, expectedAutomation, log = FakeLog)
+            AutomationPreference.setValue(preferences, expectedAutomationOption.automation, log = FakeLog)
             assertEquals(
-                expectedAutomation,
+                expectedAutomationOption.automation,
                 AutomationPreference.getValue(preferences, log = FakeLog),
             )
         }

@@ -1,5 +1,6 @@
 package page.ooooo.geoshare.data.preferences
 
+import android.content.res.Resources
 import android.os.Build
 import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
@@ -9,9 +10,10 @@ import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import page.ooooo.geoshare.BuildConfig
 import page.ooooo.geoshare.data.android.AppActivity
-import page.ooooo.geoshare.data.android.IgoActivity
+import page.ooooo.geoshare.data.android.AppDetails
 import page.ooooo.geoshare.data.android.FileActivity
 import page.ooooo.geoshare.data.android.FileType
+import page.ooooo.geoshare.data.android.IgoActivity
 import page.ooooo.geoshare.data.android.TextActivity
 import page.ooooo.geoshare.data.android.UriActivity
 import page.ooooo.geoshare.data.android.UriScheme
@@ -20,6 +22,7 @@ import page.ooooo.geoshare.data.android.sorted
 import page.ooooo.geoshare.data.database.Link
 import page.ooooo.geoshare.data.log.DefaultLog
 import page.ooooo.geoshare.data.log.Log
+import page.ooooo.geoshare.data.outputs.IconDescriptor
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.DurationUnit
@@ -131,6 +134,17 @@ object CoordinateFormatPreference : OptionsPreference<CoordinateFormat> {
     )
 }
 
+data class AutomationOption(val automation: Automation, val link: Link? = null)
+
+fun AutomationOption.getIcon(appDetails: AppDetails): IconDescriptor? =
+    automation.getIcon(appDetails, link)
+
+fun AutomationOption.getLabel(appDetails: AppDetails, resources: Resources): String? =
+    automation.getLabel(appDetails, link, resources)
+
+fun AutomationOption.getDescription(resources: Resources): String? =
+    automation.getDescription(resources)
+
 object AutomationPreference : OptionsPreference<Automation> {
     val key = stringPreferencesKey("automation")
     override val default = NoopAutomation
@@ -208,38 +222,45 @@ object AutomationPreference : OptionsPreference<Automation> {
         preferences[key] = serializedString
     }
 
+    fun getSelectedOption(values: UserPreferenceValues): AutomationOption =
+        AutomationOption(getValue(values))
+
     fun getOptionGroups(
         activities: List<AppActivity>,
         hiddenApps: Set<String>?,
         links: List<Link>,
-    ): List<List<Automation>> = listOfNotNull(
+        appDetails: AppDetails,
+    ): List<List<AutomationOption>> = listOfNotNull(
         listOf(
-            NoopAutomation,
+            AutomationOption(NoopAutomation),
         ),
         listOf(
-            CopyCoordsDecAutomation,
-            CopyCoordsDegMinSecAutomation,
-            CopyNameAutomation,
-            CopyGeoUriAutomation,
-            ShareDisplayGeoUriAutomation,
-            ShareNavigationGoogleUriAutomation,
-            ShareStreetViewGoogleUriAutomation,
-            SavePointGpxAutomation,
-            SavePointToContactAutomation,
+            AutomationOption(CopyCoordsDecAutomation),
+            AutomationOption(CopyCoordsDegMinSecAutomation),
+            AutomationOption(CopyNameAutomation),
+            AutomationOption(CopyGeoUriAutomation),
+            AutomationOption(ShareDisplayGeoUriAutomation),
+            AutomationOption(ShareNavigationGoogleUriAutomation),
+            AutomationOption(ShareStreetViewGoogleUriAutomation),
+            AutomationOption(SavePointGpxAutomation),
+            AutomationOption(SavePointToContactAutomation),
         ),
         listOf(
-            ShareRouteGpxAutomation,
-            SharePointsGpxAutomation,
-            SaveRouteGpxAutomation,
-            SavePointsGpxAutomation,
+            AutomationOption(ShareRouteGpxAutomation),
+            AutomationOption(SharePointsGpxAutomation),
+            AutomationOption(SaveRouteGpxAutomation),
+            AutomationOption(SavePointsGpxAutomation),
         ),
+        // TODO Test automation sorting by activity label
         activities
+            .sortedBy { activity -> appDetails[activity.packageName]?.label ?: activity.packageName }
             .groupBy { activity -> activity.packageName }
             .filterKeys { packageName -> hiddenApps?.contains(packageName) != true }
             .flatMap { (_, activities) ->
                 activities
                     .sorted()
                     .flatMap { activity -> activity.toAutomations() }
+                    .map { automation -> AutomationOption(automation) }
             }
             .takeIf { it.isNotEmpty() },
         links
@@ -247,8 +268,8 @@ object AutomationPreference : OptionsPreference<Automation> {
             .toSortedMap()
             .flatMap { (_, links) ->
                 listOf(
-                    *links.map { ShareLinkUriAutomation(it.uuid) }.toTypedArray(),
-                    *links.map { CopyLinkUriAutomation(it.uuid) }.toTypedArray(),
+                    *links.map { link -> AutomationOption(ShareLinkUriAutomation(link.uuid), link) }.toTypedArray(),
+                    *links.map { link -> AutomationOption(CopyLinkUriAutomation(link.uuid), link) }.toTypedArray(),
                 )
             }
             .takeIf { it.isNotEmpty() },

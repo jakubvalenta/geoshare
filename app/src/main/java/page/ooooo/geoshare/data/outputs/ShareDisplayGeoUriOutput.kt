@@ -12,23 +12,21 @@ import page.ooooo.geoshare.data.uri.UriQuote
 import javax.inject.Inject
 
 class ShareDisplayGeoUriOutput @Inject constructor(
+    override val value: Point,
     private val coordinateConverter: CoordinateConverter,
     private val uriQuote: UriQuote,
-) : PointOutput.WithoutLocation {
+) : BasicOutput<Point> {
     override val id = "ShareDisplayGeoUriOutput"
     override val category = OutputCategory.SHARE_URI
-    override val icon = ResourceIconDescriptor(R.drawable.location_on_24px)
+    override val smallIcon = ResourceIconDescriptor(R.drawable.location_on_24px)
 
-    fun getUriString(value: Point) =
+    fun getUriString() =
         GeoUriFormatter.formatGeoUriString(coordinateConverter.toWGS84(value), uriQuote = uriQuote)
 
-    override suspend fun execute(value: Point, context: Context) =
-        context.openUriWithChooser(getUriString(value)).toActionResult(openedApp = true)
+    override suspend fun execute(context: Context) =
+        context.openUriWithChooser(getUriString()).toOutputResult(openedApp = true)
 
     override fun getLabel(appDetails: AppDetails, resources: Resources) =
-        resources.getString(R.string.share)
-
-    override fun getAutomationLabel(appDetails: AppDetails, resources: Resources) =
         resources.getString(R.string.share)
 
     override fun equals(other: Any?): Boolean {

@@ -10,9 +10,8 @@ import page.ooooo.geoshare.data.android.PackageNames
 import page.ooooo.geoshare.data.android.UriActivity
 import page.ooooo.geoshare.data.android.UriScheme
 import page.ooooo.geoshare.data.geo.CoordinateConverter
-import page.ooooo.geoshare.data.geo.Source
 import page.ooooo.geoshare.data.geo.WGS84Point
-import page.ooooo.geoshare.data.outputs.ActionResult
+import page.ooooo.geoshare.data.outputs.OutputResult
 import page.ooooo.geoshare.data.outputs.OpenDisplayGeoUriOutput
 import page.ooooo.geoshare.data.uri.FakeUriQuote
 import kotlin.coroutines.cancellation.CancellationException
@@ -22,18 +21,19 @@ import kotlin.time.measureTime
 class ActionAutomationFailedTest {
     private val coordinateConverter: CoordinateConverter = mock()
     private val uriQuote = FakeUriQuote
+    private val point = WGS84Point.Kilimanjaro
     private val output = OpenDisplayGeoUriOutput(
+        point,
         UriActivity(PackageNames.OSMAND_PLUS, UriScheme.GEO),
         coordinateConverter,
         uriQuote,
     )
-    private val action = output.toAction(WGS84Point(source = Source.GENERATED))
-    private val result = ActionResult.FAILED
+    private val result = OutputResult.FAILED
     private val actionStateContext: ActionStateContext = mock()
 
     @Test
     fun transition_whenExecutionIsNotCancelled_waitsAndReturnsActionCompleted() = runTest {
-        val state = ActionAutomationFailed(action)
+        val state = ActionAutomationFailed(output)
         val workDuration = testScheduler.timeSource.measureTime {
             assertEquals(
                 ActionCompleted(result),
@@ -45,7 +45,7 @@ class ActionAutomationFailedTest {
 
     @Test
     fun transition_whenExecutionIsCancelled_returnsActionCompleted() = runTest {
-        val state = ActionAutomationFailed(action)
+        val state = ActionAutomationFailed(output)
         var res: ActionState? = null
         val job = launch {
             res = state.transition(actionStateContext)

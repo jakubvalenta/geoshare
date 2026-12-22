@@ -33,7 +33,7 @@ class DataParsedTest {
         on { getString(R.string.conversion_failed_reason_no_points) } doReturn "No points found"
     }
     private val source = "https://maps.google.com/foo"
-    private val points = persistentListOf(WGS84Point(1.0, 2.0, source = Source.GENERATED))
+    private val points = persistentListOf(WGS84Point.Kilimanjaro)
     private val matchedInput = MatchedInput(
         GoogleMapsShortLinkInput.ID, fakeInputRepository.googleMapsShortLinkInput, source
     )
@@ -125,9 +125,7 @@ class DataParsedTest {
                 ConversionSucceeded(
                     source,
                     matchedInput,
-                    persistentListOf(
-                        WGS84Point(1.0, 2.0, z = 3.14, name = "bar", source = Source.GENERATED)
-                    ),
+                    persistentListOf(WGS84Point.Kilimanjaro.copy(z = 3.14, name = "bar")),
                 ),
                 state.transition(stateContext),
             )

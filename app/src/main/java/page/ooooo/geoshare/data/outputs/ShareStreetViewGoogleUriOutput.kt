@@ -12,23 +12,21 @@ import page.ooooo.geoshare.data.uri.UriQuote
 import javax.inject.Inject
 
 class ShareStreetViewGoogleUriOutput @Inject constructor(
+    override val value: Point,
     private val coordinateConverter: CoordinateConverter,
     private val uriQuote: UriQuote,
-) : PointOutput.WithoutLocation {
+) : BasicOutput<Point> {
     override val id = "ShareStreetViewGoogleUriOutput"
     override val category = OutputCategory.SHARE_URI
-    override val icon = ResourceIconDescriptor(R.drawable.streetview_24px)
+    override val smallIcon = ResourceIconDescriptor(R.drawable.streetview_24px)
 
-    fun getUriString(value: Point) =
+    fun getUriString() =
         GoogleMapsUriFormatter.formatStreetViewUriString(coordinateConverter.toWGS84(value), uriQuote = uriQuote)
 
-    override suspend fun execute(value: Point, context: Context) =
-        context.openUriWithChooser(getUriString(value)).toActionResult(openedApp = true)
+    override suspend fun execute(context: Context) =
+        context.openUriWithChooser(getUriString()).toOutputResult(openedApp = true)
 
     override fun getLabel(appDetails: AppDetails, resources: Resources) =
-        resources.getString(R.string.output_open_street_view)
-
-    override fun getAutomationLabel(appDetails: AppDetails, resources: Resources) =
         resources.getString(R.string.output_open_street_view)
 
     override fun equals(other: Any?): Boolean {

@@ -18,34 +18,30 @@ import javax.inject.Inject
  * We need this output, because Cartes IGN doesn't properly support geo: URIs.
  */
 class OpenDisplayCartesIGNUrlOutput @Inject constructor(
+    override val value: Point,
     override val activity: UriActivity,
     private val coordinateConverter: CoordinateConverter,
     private val uriQuote: UriQuote,
-) : PointOutput.WithoutLocation {
+) : ActivityOutput<Point> {
     override val id = "OpenDisplayCartesIGNUrlOutput(activity=$activity)"
     override val category = OutputCategory.OPEN_APP
-    override val icon = ResourceIconDescriptor(R.drawable.location_on_24px)
+    override val smallIcon = ResourceIconDescriptor(R.drawable.location_on_24px)
 
-    fun getUriString(value: Point) =
+    fun getUriString() =
         UriFormatter.formatUriString(
             coordinateConverter.toWGS84(value),
             "https://cartes-ign.ign.fr?lng={lon}&lat={lat}&z={z}",
             uriQuote = uriQuote,
         )
 
-    override suspend fun execute(value: Point, context: Context) =
-        getUriString(value)
+    override suspend fun execute(context: Context) =
+        getUriString()
             ?.let { uriString -> context.openUriInApp(uriString, activity.packageName) }
-            .toActionResult(openedApp = true)
+            .toOutputResult(openedApp = true)
+
 
     override fun getLabel(appDetails: AppDetails, resources: Resources) =
         resources.getString(R.string.output_open_display)
-
-    override fun getAutomationLabel(appDetails: AppDetails, resources: Resources) =
-        resources.getString(
-            R.string.conversion_succeeded_open_app_display,
-            appDetails[activity.packageName]?.label.orEmpty()
-        )
 
     override fun equals(other: Any?): Boolean {
         if (this === other) return true

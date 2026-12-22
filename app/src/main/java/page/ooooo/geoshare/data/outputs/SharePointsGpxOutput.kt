@@ -12,24 +12,25 @@ import java.io.File
 import javax.inject.Inject
 
 class SharePointsGpxOutput @Inject constructor(
+    override val value: Points,
     private val coordinateConverter: CoordinateConverter,
-) : PointsOutput.WithoutLocation {
+) : BasicOutput<Points> {
     override val id = "SharePointsGpxOutput"
     override val category = OutputCategory.SHARE_FILE
-    override val icon = ResourceIconDescriptor(R.drawable.route_24px)
+    override val smallIcon = ResourceIconDescriptor(R.drawable.route_24px)
 
     fun write(value: Points, writer: Appendable) {
         GpxFormatter.writeGpxPoints(coordinateConverter.toWGS84(value), writer)
     }
 
-    override suspend fun execute(value: Points, context: Context) =
+    override suspend fun execute(context: Context) =
         File(context.filesDir, "points").run {
             deleteRecursively()
             writeFile("${System.currentTimeMillis()}.gpx") {
                 write(value, this)
             }
                 ?.let { file -> context.openFileWithChooser(file) }
-        }.toActionResult(openedApp = true)
+        }.toOutputResult(openedApp = true)
 
     override fun getLabel(appDetails: AppDetails, resources: Resources) =
         resources.getString(R.string.output_gpx_points_share)

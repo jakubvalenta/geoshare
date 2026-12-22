@@ -22,39 +22,16 @@ import page.ooooo.geoshare.data.AppRepository
 import page.ooooo.geoshare.data.LinkRepository
 import page.ooooo.geoshare.data.UserPreferenceRepository
 import page.ooooo.geoshare.data.android.AppDetails
-import page.ooooo.geoshare.data.database.Link
-import page.ooooo.geoshare.data.database.findByUUID
-import page.ooooo.geoshare.data.geo.CoordinateConverter
-import page.ooooo.geoshare.data.log.Log
 import page.ooooo.geoshare.data.message.Message
-import page.ooooo.geoshare.data.outputs.NoopOutput
-import page.ooooo.geoshare.data.outputs.Output
-import page.ooooo.geoshare.data.preferences.ActivityAutomation
-import page.ooooo.geoshare.data.preferences.Automation
+import page.ooooo.geoshare.data.preferences.AutomationOption
 import page.ooooo.geoshare.data.preferences.AutomationPreference
-import page.ooooo.geoshare.data.preferences.BasicAutomation
 import page.ooooo.geoshare.data.preferences.CoordinateFormat
 import page.ooooo.geoshare.data.preferences.CoordinateFormatPreference
 import page.ooooo.geoshare.data.preferences.DynamicColorPreference
 import page.ooooo.geoshare.data.preferences.HiddenAppsPreference
-import page.ooooo.geoshare.data.preferences.LinkAutomation
 import page.ooooo.geoshare.data.preferences.NoopAutomation
 import page.ooooo.geoshare.data.preferences.UserPreferenceValues
-import page.ooooo.geoshare.data.toOutput
 import javax.inject.Inject
-
-data class AutomationOption(
-    val automation: Automation = NoopAutomation,
-    val output: Output<*> = NoopOutput,
-)
-
-data class SelectedAutomationOptionState(
-    val option: AutomationOption = AutomationOption(),
-)
-
-data class AutomationOptionsState(
-    val optionGroups: List<List<AutomationOption>> = emptyList(),
-)
 
 data class SelectedHiddenAppsState(
     val totalCount: Int = 0,
@@ -70,8 +47,6 @@ class UserPreferenceViewModel @Inject constructor(
     @ApplicationContext private val context: Context,
     appRepository: AppRepository,
     linkRepository: LinkRepository,
-    private val coordinateConverter: CoordinateConverter,
-    private val log: Log,
     private val userPreferenceRepository: UserPreferenceRepository,
 ) : ViewModel() {
 
@@ -97,45 +72,31 @@ class UserPreferenceViewModel @Inject constructor(
 
     // Automation
 
-    val selectedAutomationOption: StateFlow<SelectedAutomationOptionState> =
+    val selectedAutomationOption: StateFlow<AutomationOption> =
         userPreferenceRepository.values
-            .map { it.automation }
-            .distinctUntilChanged()
-            .combine(linkRepository.all) { automation, links ->
-                val output = when (automation) {
-                    is BasicAutomation -> automation.toOutput(coordinateConverter)
-                    is ActivityAutomation -> automation.toOutput(coordinateConverter, log)
-                    is LinkAutomation -> links.findByUUID(automation.linkUUID)?.let { link ->
-                        automation.toOutput(coordinateConverter, link)
-                    }
-                } ?: NoopOutput
-                SelectedAutomationOptionState(option = AutomationOption(automation, output))
+            .map { values ->
+                AutomationPreference.getSelectedOption(values)
             }
             .stateIn(
                 viewModelScope,
                 SharingStarted.WhileSubscribed(5000),
-                SelectedAutomationOptionState(),
+                AutomationOption(NoopAutomation),
             )
-    val automationOptions: StateFlow<AutomationOptionsState> =
+    val automationOptionGroups: StateFlow<List<List<AutomationOption>>> =
         combine(
             appRepository.activities.filterNotNull(),
             userPreferenceRepository.values
                 .map { it.hiddenApps }
                 .distinctUntilChanged(),
             linkRepository.all,
-        ) { activities, hiddenApps, links ->
-            AutomationOptionsState(
-                optionGroups = AutomationPreference.getOptionGroups(activities, hiddenApps, links).map { group ->
-                    group.map { automation ->
-                        AutomationOption(automation, automation.toOutput(coordinateConverter, links, log))
-                    }
-                }
-            )
+            appDetails,
+        ) { activities, hiddenApps, links, appDetails ->
+            AutomationPreference.getOptionGroups(activities, hiddenApps, links, appDetails)
         }
             .stateIn(
                 viewModelScope,
                 SharingStarted.WhileSubscribed(5000),
-                AutomationOptionsState(),
+                emptyList(),
             )
 
     // Coordinate format
@@ -214,12 +175,3 @@ class UserPreferenceViewModel @Inject constructor(
         _message.value = null
     }
 }
-
-fun Automation.toOutput(coordinateConverter: CoordinateConverter, links: List<Link>, log: Log): Output<*> =
-    when (this) {
-        is BasicAutomation -> toOutput(coordinateConverter)
-        is ActivityAutomation -> toOutput(coordinateConverter, log)
-        is LinkAutomation -> links.findByUUID(linkUUID)?.let { link ->
-            toOutput(coordinateConverter, link)
-        }
-    } ?: NoopOutput

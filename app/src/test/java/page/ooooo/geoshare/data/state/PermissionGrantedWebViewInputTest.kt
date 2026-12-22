@@ -61,7 +61,7 @@ class PermissionGrantedWebViewInputTest {
         val ID = "TestInput"
     }
     private val matchedInput = MatchedInput<WebViewInput>(input.ID, input, source)
-    private val points = persistentListOf(WGS84Point(1.0, 2.0, source = Source.GENERATED))
+    private val points = persistentListOf(WGS84Point.Kilimanjaro)
     private val result = ParseResult.Success(points, nextInputId = DebugUriInput.ID, nextMatch = source)
     private val oldPoints = persistentListOf(WGS84Point(3.0, 4.0, source = Source.GENERATED))
     private val oldResult = ParseResult.Success(oldPoints)

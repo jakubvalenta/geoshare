@@ -18,28 +18,23 @@ import javax.inject.Inject
  * We need this output, because Magic Earth doesn't properly support geo: URIs.
  */
 class OpenDisplayMagicEarthUriOutput @Inject constructor(
+    override val value: Point,
     override val activity: UriActivity,
     private val coordinateConverter: CoordinateConverter,
     private val uriQuote: UriQuote,
-) : PointOutput.WithoutLocation {
+) : ActivityOutput<Point> {
     override val id = "OpenDisplayMagicEarthUriOutput(activity=$activity)"
     override val category = OutputCategory.OPEN_APP
-    override val icon = ResourceIconDescriptor(R.drawable.location_on_24px)
+    override val smallIcon = ResourceIconDescriptor(R.drawable.location_on_24px)
 
-    fun getUriString(value: Point) =
+    fun getUriString() =
         MagicEarthUriFormatter.formatDisplayUriString(coordinateConverter.toWGS84(value), uriQuote)
 
-    override suspend fun execute(value: Point, context: Context) =
-        context.openUriInApp(getUriString(value), activity.packageName).toActionResult(openedApp = true)
+    override suspend fun execute(context: Context) =
+        context.openUriInApp(getUriString(), activity.packageName).toOutputResult(openedApp = true)
 
     override fun getLabel(appDetails: AppDetails, resources: Resources) =
         resources.getString(R.string.output_open_display)
-
-    override fun getAutomationLabel(appDetails: AppDetails, resources: Resources) =
-        resources.getString(
-            R.string.conversion_succeeded_open_app_display,
-            appDetails[activity.packageName]?.label.orEmpty()
-        )
 
     override fun equals(other: Any?): Boolean {
         if (this === other) return true

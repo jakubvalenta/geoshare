@@ -6,6 +6,10 @@ import androidx.compose.ui.res.stringResource
 import page.ooooo.geoshare.R
 import page.ooooo.geoshare.data.android.AppDetails
 import page.ooooo.geoshare.data.outputs.Output
+import page.ooooo.geoshare.data.outputs.ActivityOutput
+import page.ooooo.geoshare.data.outputs.BasicOutput
+import page.ooooo.geoshare.data.outputs.FileOutput
+import page.ooooo.geoshare.data.outputs.LocationActivityOutput
 import page.ooooo.geoshare.data.outputs.OutputCategory
 import kotlin.time.Duration
 import kotlin.time.DurationUnit
@@ -26,11 +30,14 @@ fun Output<*>.errorMessage(appDetails: AppDetails): String? =
     when (category) {
         OutputCategory.NOOP -> null
         OutputCategory.COPY_COORDS, OutputCategory.COPY_LINK, OutputCategory.COPY_NAME -> null
-        OutputCategory.OPEN_APP ->
-            stringResource(
+        OutputCategory.OPEN_APP -> when (this) {
+            is ActivityOutput -> stringResource(
                 R.string.conversion_succeeded_open_app_failed,
-                activity?.let { activity -> appDetails[activity.packageName]?.label }.orEmpty(),
+                appDetails[activity.packageName]?.label.orEmpty(),
             )
+
+            is BasicOutput, is FileOutput, is LocationActivityOutput -> null
+        }
 
         OutputCategory.SAVE_TO_CONTACT -> stringResource(R.string.output_save_to_contact_failed)
         OutputCategory.SAVE_FILE -> stringResource(R.string.conversion_succeeded_save_gpx_failed)
@@ -57,11 +64,14 @@ fun Output<*>.automationErrorMessage(appDetails: AppDetails): String? =
     when (category) {
         OutputCategory.NOOP -> null
         OutputCategory.COPY_COORDS, OutputCategory.COPY_LINK, OutputCategory.COPY_NAME -> null
-        OutputCategory.OPEN_APP ->
-            stringResource(
+        OutputCategory.OPEN_APP -> when (this) {
+            is ActivityOutput -> stringResource(
                 R.string.conversion_automation_open_app_failed,
-                activity?.let { activity -> appDetails[activity.packageName]?.label }.orEmpty(),
+                appDetails[activity.packageName]?.label.orEmpty(),
             )
+
+            is BasicOutput, is FileOutput, is LocationActivityOutput -> null
+        }
 
         OutputCategory.SAVE_TO_CONTACT -> stringResource(R.string.output_save_to_contact_automation_failed)
         OutputCategory.SAVE_FILE -> stringResource(R.string.conversion_succeeded_save_gpx_failed)
@@ -75,13 +85,17 @@ fun Output<*>.automationWaitingMessage(appDetails: AppDetails, counter: Duration
     return when (category) {
         OutputCategory.NOOP -> null
         OutputCategory.COPY_COORDS, OutputCategory.COPY_LINK, OutputCategory.COPY_NAME -> null
-        OutputCategory.OPEN_APP ->
-            pluralStringResource(
-                R.plurals.conversion_automation_open_app_waiting,
-                counterSec,
-                activity?.let { activity -> appDetails[activity.packageName]?.label }.orEmpty(),
-                counterSec,
-            )
+        OutputCategory.OPEN_APP -> when (this) {
+            is ActivityOutput ->
+                pluralStringResource(
+                    R.plurals.conversion_automation_open_app_waiting,
+                    counterSec,
+                    appDetails[activity.packageName]?.label.orEmpty(),
+                    counterSec,
+                )
+
+            is BasicOutput, is FileOutput, is LocationActivityOutput -> null
+        }
 
         OutputCategory.SAVE_TO_CONTACT -> null
 

@@ -1,9 +1,10 @@
 package page.ooooo.geoshare.data.outputs
 
+import android.content.Context
 import android.content.res.Resources
+import android.net.Uri
 import page.ooooo.geoshare.data.android.AppActivity
 import page.ooooo.geoshare.data.android.AppDetails
-import page.ooooo.geoshare.data.database.Link
 import page.ooooo.geoshare.data.geo.Point
 import page.ooooo.geoshare.data.geo.Points
 
@@ -19,15 +20,33 @@ enum class OutputCategory {
     SHARE_URI,
 }
 
+enum class OutputResult {
+    SUCCEEDED,
+    SUCCEEDED_AND_OPENED_APP,
+    FAILED,
+}
+
+fun Boolean?.toOutputResult(openedApp: Boolean = false): OutputResult =
+    if (this == true) {
+        if (openedApp) {
+            OutputResult.SUCCEEDED_AND_OPENED_APP
+        } else {
+            OutputResult.SUCCEEDED
+        }
+    } else {
+        OutputResult.FAILED
+    }
+
 /**
- * Output describes an action that can be performed on a conversion result [T] ([Point] or [Points]).
+ * Output describes an action that can be executed on a value ([Point] or [Points]).
  *
- * Example outputs:
- * - Copy decimal coordinates ([CopyCoordsDecOutput])
- * - Open geo: URI in an installed map app ([OpenDisplayGeoUriOutput])
- * - Save GPX file ([SavePointsGpxOutput])
+ * Example: copy decimal coordinates, open geo: URI in an app, save GPX file.
+ *
+ * The sub-interfaces [BasicOutput], [ActivityOutput], [FileOutput], [LocationActivityOutput], etc. describe which
+ * additional data is required for the execution. For example [FileOutput] requires a `content:` URI of a file, and
+ * [LocationActivityOutput] requires the current device location.
  */
-sealed interface Output<T> {
+sealed interface Output<V> {
     /**
      * A unique id of the output and its parameters. It is used as a LazyList key, testTag, etc.
      */
@@ -39,39 +58,76 @@ sealed interface Output<T> {
     val category: OutputCategory
 
     /**
-     * The icon of the output when it appears in a sheet or context menu.
+     * The icon of the output when it appears in a context menu.
      */
-    val icon: IconDescriptor?
-
-    val param: OutputParam get() = NoneOutputParam
-
-    fun toAction(value: T): Action
+    val smallIcon: IconDescriptor?
 
     /**
-     * Returns true if the output can be executed for the given [value] and should be visible in the UI.
+     * The value to execute the output on, such as a [Point] or [Points].
+     */
+    val value: V
+
+    /**
+     * Returns true if the output can be executed on its value and should thus be visible in the UI.
      */
     @Suppress("SameReturnValue")
-    fun isEnabled(value: T): Boolean = true
+    fun isEnabled(): Boolean = true
 
     fun getLabel(appDetails: AppDetails, resources: Resources): String
 
-    fun getDescription(value: T): String? = null
+    fun getDescription(): String? = null
 
-    fun getAutomationLabel(appDetails: AppDetails, resources: Resources): String = getLabel(appDetails, resources)
-
-    fun getAutomationDescription(resources: Resources): String? = null
+    fun getLargeIcon(appDetails: AppDetails): IconDescriptor? = smallIcon
 }
 
-sealed interface OutputParam
+/**
+ * An [Output] that doesn't require any additional data.
+ *
+ * Example: Copy decimal coordinates
+ */
+interface BasicOutput<V> : Output<V> {
+    suspend fun execute(context: Context): OutputResult
+}
 
-data class ActivityOutputParam(val activity: AppActivity) : OutputParam
+/**
+ * An [Output] that requires an [AppActivity].
+ *
+ * Example: Open geo: URI in an installed map app
+ */
+interface ActivityOutput<V> : Output<V> {
+    suspend fun execute(context: Context): OutputResult
 
-data class LinkOutputParam(val link: Link) : OutputParam
+    val activity: AppActivity
 
-object NoneOutputParam : OutputParam
+    override fun getLargeIcon(appDetails: AppDetails) =
+        appDetails[activity.packageName]?.icon?.let { DrawableIconDescriptor(it) }
+}
 
-interface PointOutput : Output<Point>
+/**
+ * An [Output] that requires a `content:` [Uri] of a file.
+ *
+ * Example: Save GPX file
+ */
+interface FileOutput<V> : Output<V> {
+    suspend fun execute(uri: Uri, context: Context): OutputResult
 
-interface PointsOutput : Output<Points>
+    val mimeType: String
 
-interface StringOutput : Output<String>
+    fun getFilename(resources: Resources): String
+}
+
+/**
+ * An [Output] that requires the current device location as a [Point] and a [AppActivity]
+ *
+ * Example: Open a route from the current location to a point in an installed map app
+ */
+interface LocationActivityOutput<V> : Output<V> {
+    suspend fun execute(location: Point, context: Context): OutputResult
+
+    val activity: AppActivity
+
+    fun getPermissionText(resources: Resources): String
+
+    override fun getLargeIcon(appDetails: AppDetails) =
+        appDetails[activity.packageName]?.icon?.let { DrawableIconDescriptor(it) }
+}

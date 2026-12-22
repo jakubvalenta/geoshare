@@ -50,8 +50,6 @@ import page.ooooo.geoshare.data.inputs.GoogleMapsInputGroup
 import page.ooooo.geoshare.data.inputs.InputGroup
 import page.ooooo.geoshare.data.inputs.OpenStreetMapInputGroup
 import page.ooooo.geoshare.data.log.DefaultLog
-import page.ooooo.geoshare.data.outputs.Action
-import page.ooooo.geoshare.data.outputs.IconDescriptor
 import page.ooooo.geoshare.data.outputs.Output
 import page.ooooo.geoshare.data.preferences.CoordinateFormat
 import page.ooooo.geoshare.data.uri.DefaultUriQuote
@@ -71,7 +69,7 @@ fun ResultCoordinates(
     coordinateConverter: CoordinateConverter,
     coordinateFormat: StateFlow<CoordinateFormat>,
     inputGroup: InputGroup,
-    onExecute: (action: Action, output: Output<*>) -> Unit,
+    onExecute: (output: Output<*>) -> Unit,
     onNavigateToFaqScreen: (itemId: FaqItemId?) -> Unit,
     onCopyPoint: (point: Point, pointCount: Int, pointIndex: Int) -> Unit,
     onSavePoint: (point: Point, pointCount: Int, pointIndex: Int) -> Unit,
@@ -101,7 +99,7 @@ fun ResultCoordinates(
                 ResultCoordinatesChips(
                     appDetails = appDetails,
                     state = state,
-                    onExecute = { output -> onExecute(output.toAction(point)) },
+                    onExecute = { output -> onExecute(output) },
                 )
             }
             content()
@@ -255,7 +253,7 @@ private fun ResultCoordinatesChips(
                         onClick = { onExecute(output) },
                         label = { Text(output.getLabel(appDetails, resources)) },
                         modifier = Modifier.testTag("geoShareResultChip_${output.id}"),
-                        icon = output.getChipIcon(appDetails)?.let {
+                        icon = output.getLargeIcon(appDetails)?.let {
                             { IconFromDescriptor(it, contentDescription = null) }
                         },
                     )
@@ -264,9 +262,6 @@ private fun ResultCoordinatesChips(
         }
     }
 }
-
-private fun Output<*>.getChipIcon(appDetails: AppDetails): IconDescriptor? =
-    getActivityIcon(appDetails) ?: getLinkIcon() ?: icon
 
 @Composable
 private fun ColumnScope.ResultCoordinatesAttribution(inputGroup: InputGroup) {
@@ -303,9 +298,14 @@ private fun DefaultPreview() {
                 log = log,
                 uriQuote = uriQuote,
             )
+            val lastPoint = WGS84Point.Kilimanjaro
             ResultCoordinates(
                 appDetails = MutableStateFlow(getFakeAppDetails(context)),
-                state = MutableStateFlow(ResultCoordinatesState(chipsOutputs = outputRepository.getPointChipsOutputs(defaultFakeLinks))),
+                state = MutableStateFlow(
+                    ResultCoordinatesState(
+                        chipsOutputs = outputRepository.getPointChipsOutputs(lastPoint, defaultFakeLinks)
+                    )
+                ),
                 point = coordinateConverter.toGCJ02(WGS84Point.ForbiddenCity),
                 pointCount = 1,
                 pointIndex = 0,
@@ -313,7 +313,7 @@ private fun DefaultPreview() {
                 coordinateFormat = MutableStateFlow(CoordinateFormat.DEC),
                 inputGroup = OpenStreetMapInputGroup,
                 onCopyPoint = { _, _, _ -> },
-                onExecute = { _, _ -> },
+                onExecute = {},
                 onNavigateToFaqScreen = {},
                 onSavePoint = { _, _, _ -> },
             ) {}
@@ -336,9 +336,14 @@ private fun DarkPreview() {
                 log = log,
                 uriQuote = uriQuote,
             )
+            val lastPoint = WGS84Point.Kilimanjaro
             ResultCoordinates(
                 appDetails = MutableStateFlow(getFakeAppDetails(context)),
-                state = MutableStateFlow(ResultCoordinatesState(chipsOutputs = outputRepository.getPointChipsOutputs(defaultFakeLinks))),
+                state = MutableStateFlow(
+                    ResultCoordinatesState(
+                        chipsOutputs = outputRepository.getPointChipsOutputs(lastPoint, defaultFakeLinks)
+                    )
+                ),
                 point = coordinateConverter.toGCJ02(WGS84Point.ForbiddenCity),
                 pointCount = 1,
                 pointIndex = 0,
@@ -346,7 +351,7 @@ private fun DarkPreview() {
                 coordinateFormat = MutableStateFlow(CoordinateFormat.DEC),
                 inputGroup = OpenStreetMapInputGroup,
                 onCopyPoint = { _, _, _ -> },
-                onExecute = { _, _ -> },
+                onExecute = {},
                 onNavigateToFaqScreen = {},
                 onSavePoint = { _, _, _ -> },
             ) {}
@@ -369,9 +374,14 @@ private fun SeveralPointsPreview() {
                 log = log,
                 uriQuote = uriQuote,
             )
+            val lastPoint = WGS84Point.Kilimanjaro
             ResultCoordinates(
                 appDetails = MutableStateFlow(getFakeAppDetails(context)),
-                state = MutableStateFlow(ResultCoordinatesState(chipsOutputs = outputRepository.getPointChipsOutputs(defaultFakeLinks))),
+                state = MutableStateFlow(
+                    ResultCoordinatesState(
+                        chipsOutputs = outputRepository.getPointChipsOutputs(lastPoint, defaultFakeLinks)
+                    )
+                ),
                 point = WGS84Point(NaivePoint.example.copy(source = Source.HTML_NOT_SEMANTIC)),
                 pointCount = 2,
                 pointIndex = 1,
@@ -379,7 +389,7 @@ private fun SeveralPointsPreview() {
                 coordinateFormat = MutableStateFlow(CoordinateFormat.DEC),
                 inputGroup = GoogleMapsInputGroup,
                 onCopyPoint = { _, _, _ -> },
-                onExecute = { _, _ -> },
+                onExecute = {},
                 onNavigateToFaqScreen = {},
                 onSavePoint = { _, _, _ -> },
             ) {}
@@ -402,9 +412,14 @@ private fun NameOnlyPreview() {
                 log = log,
                 uriQuote = uriQuote,
             )
+            val lastPoint = WGS84Point.Kilimanjaro
             ResultCoordinates(
                 appDetails = MutableStateFlow(getFakeAppDetails(context)),
-                state = MutableStateFlow(ResultCoordinatesState(chipsOutputs = outputRepository.getPointChipsOutputs(defaultFakeLinks))),
+                state = MutableStateFlow(
+                    ResultCoordinatesState(
+                        chipsOutputs = outputRepository.getPointChipsOutputs(lastPoint, defaultFakeLinks)
+                    )
+                ),
                 point = WGS84Point(name = "Berlin, Germany", z = 13.0, source = Source.URI),
                 pointCount = 1,
                 pointIndex = 0,
@@ -412,7 +427,7 @@ private fun NameOnlyPreview() {
                 coordinateFormat = MutableStateFlow(CoordinateFormat.DEC),
                 inputGroup = GeoUriInputGroup,
                 onCopyPoint = { _, _, _ -> },
-                onExecute = { _, _ -> },
+                onExecute = {},
                 onNavigateToFaqScreen = {},
                 onSavePoint = { _, _, _ -> },
             ) {}
@@ -435,9 +450,14 @@ private fun CoordinateFormatPreview() {
                 log = log,
                 uriQuote = uriQuote,
             )
+            val lastPoint = WGS84Point.Kilimanjaro
             ResultCoordinates(
                 appDetails = MutableStateFlow(getFakeAppDetails(context)),
-                state = MutableStateFlow(ResultCoordinatesState(chipsOutputs = outputRepository.getPointChipsOutputs(defaultFakeLinks))),
+                state = MutableStateFlow(
+                    ResultCoordinatesState(
+                        chipsOutputs = outputRepository.getPointChipsOutputs(lastPoint, defaultFakeLinks)
+                    )
+                ),
                 point = WGS84Point(NaivePoint.genRandomPoint(name = "Berlin, Germany", z = 13.0)),
                 pointCount = 1,
                 pointIndex = 0,
@@ -445,7 +465,7 @@ private fun CoordinateFormatPreview() {
                 coordinateFormat = MutableStateFlow(CoordinateFormat.DEG_MIN_SEC),
                 inputGroup = GeoUriInputGroup,
                 onCopyPoint = { _, _, _ -> },
-                onExecute = { _, _ -> },
+                onExecute = {},
                 onNavigateToFaqScreen = {},
                 onSavePoint = { _, _, _ -> },
             ) {}

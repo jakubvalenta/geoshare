@@ -12,23 +12,24 @@ import page.ooooo.geoshare.data.uri.UriQuote
 import javax.inject.Inject
 
 class CopyGeoUriOutput @Inject constructor(
+    override val value: Point,
     private val coordinateConverter: CoordinateConverter,
     private val uriQuote: UriQuote,
-) : PointOutput.WithoutLocation {
+) : BasicOutput<Point> {
     override val id = "CopyGeoUriOutput"
     override val category = OutputCategory.COPY_LINK
-    override val icon = ResourceIconDescriptor(R.drawable.language_24px)
+    override val smallIcon = ResourceIconDescriptor(R.drawable.language_24px)
 
     fun getText(value: Point) =
         GeoUriFormatter.formatGeoUriString(coordinateConverter.toWGS84(value), uriQuote = uriQuote)
 
-    override suspend fun execute(value: Point, context: Context) =
-        context.copyToClipboard(getText(value)).toActionResult()
+    override suspend fun execute(context: Context) =
+        context.copyToClipboard(getText(value)).toOutputResult()
 
     override fun getLabel(appDetails: AppDetails, resources: Resources) =
         resources.getString(R.string.conversion_succeeded_copy_link, resources.getString(R.string.converter_geo_name))
 
-    override fun getDescription(value: Point) =
+    override fun getDescription() =
         getText(value)
 
     override fun equals(other: Any?): Boolean {

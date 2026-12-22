@@ -5,12 +5,13 @@ import android.content.res.Resources
 import page.ooooo.geoshare.R
 import page.ooooo.geoshare.data.android.AppDetails
 
-object NoopOutput : StringOutput {
+object NoopOutput : BasicOutput<Unit> {
     override val id = "NoopOutput"
     override val category = OutputCategory.NOOP
-    override val icon = null
+    override val smallIcon = null
+    override val value = Unit
 
-    override suspend fun execute(value: String, context: Context) = ActionResult.SUCCEEDED
+    override suspend fun execute(context: Context) = OutputResult.SUCCEEDED
 
     override fun getLabel(appDetails: AppDetails, resources: Resources) =
         resources.getString(R.string.user_preferences_automation_nothing)

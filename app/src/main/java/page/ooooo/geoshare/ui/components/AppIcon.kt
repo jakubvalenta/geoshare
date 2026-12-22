@@ -59,16 +59,13 @@ import page.ooooo.geoshare.data.extensions.firstGraphemeOrNull
 import page.ooooo.geoshare.data.extensions.zipWithNextFirstNull
 import page.ooooo.geoshare.data.geo.CoordinateConverter
 import page.ooooo.geoshare.data.geo.Geometries
-import page.ooooo.geoshare.data.geo.Point
-import page.ooooo.geoshare.data.geo.Points
-import page.ooooo.geoshare.data.outputs.Action
+import page.ooooo.geoshare.data.geo.WGS84Point
 import page.ooooo.geoshare.data.outputs.CharacterIconDescriptor
 import page.ooooo.geoshare.data.outputs.DrawableIconDescriptor
 import page.ooooo.geoshare.data.outputs.ImageVectorIconDescriptor
 import page.ooooo.geoshare.data.outputs.Output
 import page.ooooo.geoshare.data.outputs.ShareDisplayGeoUriOutput
 import page.ooooo.geoshare.data.outputs.SpacerIconDescriptor
-import page.ooooo.geoshare.data.outputs.isEnabled
 import page.ooooo.geoshare.data.uri.DefaultUriQuote
 import page.ooooo.geoshare.ui.theme.AppTheme
 import page.ooooo.geoshare.ui.theme.LocalSpacing
@@ -138,12 +135,9 @@ fun AppIcon(
 fun AppMenu(
     appDetails: AppDetails,
     expanded: Boolean,
-    lastPoint: Point,
     outputs: List<Output<*>>,
-    points: Points,
-    source: String,
     onDismissRequest: () -> Unit,
-    onExecute: (action: Action, output: Output<*>) -> Unit,
+    onExecute: (output: Output<*>) -> Unit,
     onHide: (() -> Unit)?,
 ) {
     val resources = LocalResources.current
@@ -165,15 +159,15 @@ fun AppMenu(
                 },
                 onClick = {
                     onDismissRequest()
-                    onExecute(output.toAction(lastPoint, points, source))
+                    onExecute(output)
                 },
                 leadingIcon = {
                     IconFromDescriptor(
-                        output.icon?.takeIf { it != prevOutput?.icon } ?: SpacerIconDescriptor,
+                        output.smallIcon?.takeIf { it != prevOutput?.smallIcon } ?: SpacerIconDescriptor,
                         contentDescription = null,
                     )
                 },
-                enabled = output.isEnabled(lastPoint, points, source),
+                enabled = output.isEnabled(),
             )
         }
         if (onHide != null) {
@@ -227,7 +221,8 @@ private fun DefaultPreview() {
                     val geometries = Geometries(context)
                     val coordinateConverter = CoordinateConverter(geometries)
                     val uriQuote = DefaultUriQuote
-                    val output = ShareDisplayGeoUriOutput(coordinateConverter, uriQuote)
+                    val point = WGS84Point.Kilimanjaro
+                    val output = ShareDisplayGeoUriOutput(point, coordinateConverter, uriQuote)
                     AppIcon(
                         label = null,
                         menu = { _, _ -> },
@@ -311,7 +306,8 @@ private fun DarkPreview() {
                     val geometries = Geometries(context)
                     val coordinateConverter = CoordinateConverter(geometries)
                     val uriQuote = DefaultUriQuote
-                    val output = ShareDisplayGeoUriOutput(coordinateConverter, uriQuote)
+                    val point = WGS84Point.Kilimanjaro
+                    val output = ShareDisplayGeoUriOutput(point, coordinateConverter, uriQuote)
                     AppIcon(
                         label = null,
                         menu = { _, _ -> },

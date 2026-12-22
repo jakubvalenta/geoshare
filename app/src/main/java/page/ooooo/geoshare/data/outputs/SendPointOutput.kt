@@ -20,34 +20,32 @@ import javax.inject.Inject
  * Creates a Google Maps display URI and sends it via [activity], which is often a messaging app.
  */
 class SendPointOutput @Inject constructor(
+    override val value: Point,
     override val activity: TextActivity,
     private val coordinateConverter: CoordinateConverter,
     private val uriQuote: UriQuote,
-) : PointOutput.WithoutLocation {
+) : ActivityOutput<Point> {
     override val id = "SendPointOutput(activity=$activity)"
     override val category = OutputCategory.OPEN_APP
-    override val icon = ImageVectorIconDescriptor(Icons.AutoMirrored.Default.Send)
+    override val smallIcon = ImageVectorIconDescriptor(Icons.AutoMirrored.Default.Send)
 
-    fun getUriString(value: Point): String? =
+    fun getUriString(): String? =
         GoogleMapsUriFormatter.formatDisplayUriString(
             coordinateConverter.toSrs(value, Srs.GCJ02_MAINLAND_CHINA),
             activity.packageName.packageNameToGoogleMapsUriFlavor(),
             uriQuote,
         )
 
-    override fun isEnabled(value: Point) =
-        !getUriString(value).isNullOrEmpty()
-
-    override suspend fun execute(value: Point, context: Context) =
-        getUriString(value)
+    override suspend fun execute(context: Context) =
+        getUriString()
             ?.let { text -> context.sendTextViaApp(text, activity.packageName, activity.mimeType) }
-            .toActionResult(openedApp = true)
+            .toOutputResult(openedApp = true)
+
+    override fun isEnabled() =
+        !getUriString().isNullOrEmpty()
 
     override fun getLabel(appDetails: AppDetails, resources: Resources) =
         resources.getString(R.string.output_send)
-
-    override fun getAutomationLabel(appDetails: AppDetails, resources: Resources) =
-        resources.getString(R.string.output_send_via, appDetails[activity.packageName]?.label.orEmpty())
 
     override fun equals(other: Any?): Boolean {
         if (this === other) return true

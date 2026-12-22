@@ -10,15 +10,15 @@ import page.ooooo.geoshare.data.android.openUriInApp
  * Opens a source string as a URI in [activity].
  */
 class OpenUnknownUriOutput(
+    override val value: String,
     override val activity: UriActivity,
-) : StringOutput {
+) : ActivityOutput<String> {
     override val id = "OpenUnknownUriOutput(activity=$activity)"
     override val category = OutputCategory.OPEN_APP
-    override val icon = null
+    override val smallIcon = null
 
-    override suspend fun execute(value: String, context: Context) =
-        context.openUriInApp(value, activity.packageName)
-            .toActionResult(openedApp = true)
+    override suspend fun execute(context: Context) =
+        context.openUriInApp(value, activity.packageName).toOutputResult(openedApp = true)
 
     override fun getLabel(appDetails: AppDetails, resources: Resources) =
         appDetails[activity.packageName]?.label.orEmpty()

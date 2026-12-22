@@ -72,18 +72,18 @@ class FakeUserPreferenceRepository(
 
     init {
         _preferences.value = _preferences.value.toMutablePreferences().apply {
-            AutomationPreference.setValue(this, initialValues.automation)
-            AutomationDelayPreference.setValue(this, initialValues.automationDelay)
-            CacheExpirationPreference.setValue(this, initialValues.cacheExpiration)
-            CachedServerTokenPreference.setValue(this, initialValues.cachedServerToken)
-            CachedPurchasePreference.setValue(this, initialValues.cachedPurchase)
-            ChangelogShownForVersionCodePreference.setValue(this, initialValues.changelogShownForVersionCode)
-            ConnectionPermissionPreference.setValue(this, initialValues.connectionPermission)
-            CoordinateFormatPreference.setValue(this, initialValues.coordinateFormat)
-            DismissedHelpMessagesPreference.setValue(this, initialValues.dismissedHelpMessages)
-            DynamicColorPreference.setValue(this, initialValues.dynamicColor)
-            FinishPreference.setValue(this, initialValues.finish)
-            HiddenAppsPreference.setValue(this, initialValues.hiddenApps)
+            AutomationPreference.setValue(this, initialValues.automation, log)
+            AutomationDelayPreference.setValue(this, initialValues.automationDelay, log)
+            CacheExpirationPreference.setValue(this, initialValues.cacheExpiration, log)
+            CachedServerTokenPreference.setValue(this, initialValues.cachedServerToken, log)
+            CachedPurchasePreference.setValue(this, initialValues.cachedPurchase, log)
+            ChangelogShownForVersionCodePreference.setValue(this, initialValues.changelogShownForVersionCode, log)
+            ConnectionPermissionPreference.setValue(this, initialValues.connectionPermission, log)
+            CoordinateFormatPreference.setValue(this, initialValues.coordinateFormat, log)
+            DismissedHelpMessagesPreference.setValue(this, initialValues.dismissedHelpMessages, log)
+            DynamicColorPreference.setValue(this, initialValues.dynamicColor, log)
+            FinishPreference.setValue(this, initialValues.finish, log)
+            HiddenAppsPreference.setValue(this, initialValues.hiddenApps, log)
         }
     }
 

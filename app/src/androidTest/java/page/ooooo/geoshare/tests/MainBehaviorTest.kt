@@ -122,12 +122,13 @@ class MainBehaviorTest {
         waitForAppToBeVisible()
 
         // Enter text in the main form and submit it
-        setMainInput()
+        val source = "52.47254, 13.4345"
+        setMainInput(source)
         submitMainForm()
 
         // Open the source sheet and tap an app
         onElement { viewIdResourceName == "geoShareMainSourceButton" }.click()
-        val output = SendStringOutput(TextActivity(messagingAppPackageName, MimeType.TEXT_PLAIN))
+        val output = SendStringOutput(source, TextActivity(messagingAppPackageName, MimeType.TEXT_PLAIN))
         onElement { viewIdResourceName == "geoShareResultSheet" }
             .scrollToElement(Direction.DOWN) { viewIdResourceName == "geoShareResultSheetItem_${output.id}" }
             .click()
@@ -144,7 +145,8 @@ class MainBehaviorTest {
         }
 
         // Share a Google Maps place link with the app
-        shareUri("https://www.google.com/maps/place/Park+am+Gleisdreieck/@52.4911357,13.3764779,15z/data=!4m6!3m5!1s0x47a850301366c17b:0x5c368c54cfd1eb6!8m2!3d52.4945256!4d13.3765945!16s")
+        val source = "https://www.google.com/maps/place/Park+am+Gleisdreieck/@52.4911357,13.3764779,15z/data=!4m6!3m5!1s0x47a850301366c17b:0x5c368c54cfd1eb6!8m2!3d52.4945256!4d13.3765945!16s"
+        shareUri(source)
 
         // Wait for the conversion to succeed
         assertConversionSucceeds(
@@ -158,7 +160,7 @@ class MainBehaviorTest {
 
         // Open the source sheet and tap an app
         onElement { viewIdResourceName == "geoShareMainSourceButton" }.click()
-        val output = OpenUnknownUriOutput(UriActivity(PackageNames.GOOGLE_MAPS, UriScheme.UNKNOWN))
+        val output = OpenUnknownUriOutput(source, UriActivity(PackageNames.GOOGLE_MAPS, UriScheme.UNKNOWN))
         onElement { viewIdResourceName == "geoShareResultSheet" }
             .scrollToElement(Direction.DOWN) { viewIdResourceName == "geoShareResultSheetItem_${output.id}" }
             .click()
@@ -184,14 +186,15 @@ class MainBehaviorTest {
         }
 
         // Share a Google Maps place link with the app
-        shareUri("https://www.google.com/maps/place/Hermannstr.+10,+Berlin/")
+        val source = "https://www.google.com/maps/place/Hermannstr.+10,+Berlin/"
+        shareUri(source)
 
         // Grant connection permission
         grantConnectionPermission()
 
         // Open the source sheet
         onElement { viewIdResourceName == "geoShareMainSourceButton" }.click()
-        val output = OpenUnknownUriOutput(UriActivity(PackageNames.GOOGLE_MAPS, UriScheme.UNKNOWN))
+        val output = OpenUnknownUriOutput(source, UriActivity(PackageNames.GOOGLE_MAPS, UriScheme.UNKNOWN))
         onElement { viewIdResourceName == "geoShareResultSheet" }
             .scrollToElement(Direction.DOWN) { viewIdResourceName == "geoShareResultSheetItem_${output.id}" }
             // Tap an app while the conversion is still running. This is an imperfect test scenario, because there's a

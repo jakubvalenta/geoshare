@@ -15,6 +15,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.BufferOverflow
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -27,9 +28,9 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.firstOrNull
-import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -51,10 +52,9 @@ import page.ooooo.geoshare.data.geo.Point
 import page.ooooo.geoshare.data.geo.Points
 import page.ooooo.geoshare.data.geo.WGS84Point
 import page.ooooo.geoshare.data.log.Log
-import page.ooooo.geoshare.data.outputs.Action
-import page.ooooo.geoshare.data.outputs.ActionResult
-import page.ooooo.geoshare.data.outputs.LocationAction
+import page.ooooo.geoshare.data.outputs.LocationActivityOutput
 import page.ooooo.geoshare.data.outputs.Output
+import page.ooooo.geoshare.data.outputs.OutputResult
 import page.ooooo.geoshare.data.preferences.FinishPreference
 import page.ooooo.geoshare.data.preferences.shouldAppFinish
 import page.ooooo.geoshare.data.state.ActionCompleted
@@ -72,7 +72,7 @@ import page.ooooo.geoshare.data.state.ExtendedStateLog
 import page.ooooo.geoshare.data.state.ExtendedStateLogItem
 import page.ooooo.geoshare.data.state.FileActionReady
 import page.ooooo.geoshare.data.state.FileUriRequested
-import page.ooooo.geoshare.data.state.LocationActionReady
+import page.ooooo.geoshare.data.state.LocationActivityActionReady
 import page.ooooo.geoshare.data.state.LocationPermissionReceived
 import page.ooooo.geoshare.data.state.LocationRationaleConfirmed
 import page.ooooo.geoshare.data.state.LocationRationaleShown
@@ -113,7 +113,7 @@ sealed interface ResultSheetState {
         val point: Point,
         val pointIndex: Int,
         val pointCount: Int,
-        val appsOutputs: List<AppOutputs<Output<Point>>>,
+        val appsOutputs: List<AppOutputs<Output<*>>>,
     ) : ResultSheetState
 
     class PointSave(
@@ -271,7 +271,7 @@ class MainViewModel @Inject constructor(
     private var actionJob: Job? = null
     private val actionExceptionHandler = CoroutineExceptionHandler { _, tr ->
         log.e(TAG, "Exception when transitioning state", tr)
-        val newState = ActionCompleted(ActionResult.FAILED)
+        val newState = ActionCompleted(OutputResult.FAILED)
         _actionState.value = newState
     }
 
@@ -314,10 +314,10 @@ class MainViewModel @Inject constructor(
             .launchIn(viewModelScope)
     }
 
-    // Any action
+    // Any output
 
-    fun startAction(action: Action, output: Output<*>) {
-        transitionAction { ActionReady(action, output, isAutomation = false) }
+    fun startAction(output: Output<*>) {
+        transitionAction { ActionReady(output, isAutomation = false) }
     }
 
     fun grantAction(doNotAsk: Boolean) {
@@ -336,7 +336,7 @@ class MainViewModel @Inject constructor(
         actionJob?.cancel()
     }
 
-    // Basic action
+    // Basic output
 
     /**
      * Provide activity [context] from the UI to the action, because the application context available in ViewModel
@@ -348,11 +348,11 @@ class MainViewModel @Inject constructor(
         }
     }
 
-    // File action
+    // File output
 
     fun receiveFileUri(uri: Uri) {
         (_actionState.value as? FileUriRequested)?.apply {
-            transitionAction { FileActionReady(action, output, isAutomation, uri) }
+            transitionAction { FileActionReady(output, isAutomation, uri) }
         }
     }
 
@@ -367,46 +367,53 @@ class MainViewModel @Inject constructor(
 
     fun cancelFileUriRequest() {
         (_actionState.value as? FileUriRequested)?.apply {
-            transitionAction { ActionCompleted(ActionResult.FAILED) }
+            transitionAction { ActionCompleted(OutputResult.FAILED) }
         }
     }
 
-    // Location action
+    // Location output
 
-    fun showLocationRationale(action: LocationAction, output: Output<*>, isAutomation: Boolean) {
-        transitionAction { LocationRationaleShown(action, output, isAutomation) }
+    fun showLocationRationale(output: LocationActivityOutput<*>, isAutomation: Boolean) {
+        transitionAction { LocationRationaleShown(output, isAutomation) }
     }
 
-    fun skipLocationRationale(action: LocationAction, output: Output<*>, isAutomation: Boolean) {
-        transitionAction { LocationPermissionReceived(action, output,isAutomation) }
+    fun skipLocationRationale(output: LocationActivityOutput<*>, isAutomation: Boolean) {
+        transitionAction { LocationPermissionReceived(output, isAutomation) }
     }
 
     fun receiveLocationPermission() {
         (_actionState.value as? LocationRationaleConfirmed)?.apply {
-            transitionAction { LocationPermissionReceived(action, output, isAutomation) }
+            transitionAction { LocationPermissionReceived(output, isAutomation) }
         }
     }
 
-    fun receiveLocation(action: LocationAction, output: Output<*>, isAutomation: Boolean, location: Point?) {
-        transitionAction { LocationReceived(action, output,isAutomation, location) }
+    fun receiveLocation(output: LocationActivityOutput<*>, isAutomation: Boolean, location: Point?) {
+        transitionAction { LocationReceived(output, isAutomation, location) }
     }
 
     /**
      * See [executeBasicAction]
      */
-    fun executeLocationAction(context: Context) {
-        (_actionState.value as? LocationActionReady)?.apply {
+    fun executeLocationActivityAction(context: Context) {
+        (_actionState.value as? LocationActivityActionReady)?.apply {
             transitionAction { execute(context) }
         }
     }
 
     fun cancelLocationFinding() {
         (_actionState.value as? LocationPermissionReceived)?.apply {
-            transitionAction { ActionCompleted(ActionResult.FAILED) }
+            transitionAction { ActionCompleted(OutputResult.FAILED) }
         }
     }
 
     // Result
+
+    private val points: Flow<Points> = conversionState
+        .filterIsInstance<ConversionState.HasResult>()
+        .map { conversionState -> conversionState.points }
+        .distinctUntilChanged()
+    private val lastPoint: Flow<Point> = points
+        .mapNotNull { points -> points.lastOrNull() }
 
     val appDetails: StateFlow<AppDetails> =
         appRepository.appDetails
@@ -418,18 +425,32 @@ class MainViewModel @Inject constructor(
             )
 
     val resultAppsState: StateFlow<ResultAppsState> =
-        appRepository.activities
-            .filterNotNull()
-            .combine(
-                userPreferenceRepository.values
-                    .map { it.hiddenApps }
-                    .distinctUntilChanged()
-            ) { activities, hiddenApps ->
-                ResultAppsState(
-                    appsOutputs = outputRepository.getAppsOutputs(activities, hiddenApps),
-                    shareOutputs = outputRepository.shareOutputs,
-                )
-            }
+        combine(
+            conversionState
+                .filterIsInstance<ConversionState.HasSource>()
+                .map { conversionState -> conversionState.source }
+                .distinctUntilChanged(),
+            points
+                .mapNotNull { points ->
+                    val lastPoint = points.lastOrNull()
+                    if (lastPoint != null) {
+                        lastPoint to points
+                    } else {
+                        null
+                    }
+                }
+                .distinctUntilChanged(),
+            appRepository.activities
+                .filterNotNull(),
+            userPreferenceRepository.values
+                .map { it.hiddenApps }
+                .distinctUntilChanged()
+        ) { source, (point, points), activities, hiddenApps ->
+            ResultAppsState(
+                appsOutputs = outputRepository.getAppsOutputs(point, points, source, activities, hiddenApps),
+                shareOutputs = outputRepository.getShareOutputs(point, points),
+            )
+        }
             .stateIn(
                 viewModelScope,
                 SharingStarted.WhileSubscribed(5000),
@@ -437,10 +458,12 @@ class MainViewModel @Inject constructor(
             )
 
     val resultCoordinatesState: StateFlow<ResultCoordinatesState> =
-        linkRepository.all
-            .map { links ->
-                ResultCoordinatesState(chipsOutputs = outputRepository.getPointChipsOutputs(links))
-            }
+        combine(
+            lastPoint,
+            linkRepository.all,
+        ) { point, links ->
+            ResultCoordinatesState(chipsOutputs = outputRepository.getPointChipsOutputs(point, links))
+        }
             .stateIn(
                 viewModelScope,
                 SharingStarted.WhileSubscribed(5000),
@@ -448,7 +471,10 @@ class MainViewModel @Inject constructor(
             )
 
     val resultPointsState: StateFlow<ResultPointsState> =
-        flow { emit(ResultPointsState(chipsOutputs = outputRepository.pointsChipsOutputs)) }
+        points
+            .map { points ->
+                ResultPointsState(chipsOutputs = outputRepository.getPointsChipsOutputs(points))
+            }
             .stateIn(
                 viewModelScope,
                 SharingStarted.WhileSubscribed(5000),
@@ -456,8 +482,12 @@ class MainViewModel @Inject constructor(
             )
 
     val resultLinksState: StateFlow<ResultLinksState> =
-        linkRepository.all
-            .map { links -> ResultLinksState(outputRepository.getLinksOutputs(links)) }
+        combine(
+            lastPoint,
+            linkRepository.all,
+        ) { point, links ->
+            ResultLinksState(outputRepository.getLinksOutputs(point, links))
+        }
             .stateIn(
                 viewModelScope,
                 SharingStarted.WhileSubscribed(5000),
@@ -478,7 +508,7 @@ class MainViewModel @Inject constructor(
                 point = point,
                 pointIndex = pointIndex,
                 pointCount = pointCount,
-                outputs = outputRepository.getPointCopyOutputs(links),
+                outputs = outputRepository.getPointCopyOutputs(point, links),
             )
         }
     }
@@ -493,7 +523,7 @@ class MainViewModel @Inject constructor(
                 point = point,
                 pointIndex = pointIndex,
                 pointCount = pointCount,
-                appsOutputs = outputRepository.getPointOpenOutputs(activities, hiddenApps),
+                appsOutputs = outputRepository.getPointOpenOutputs(point, activities, hiddenApps),
             )
         }
     }
@@ -506,7 +536,7 @@ class MainViewModel @Inject constructor(
                 point = point,
                 pointIndex = pointIndex,
                 pointCount = pointCount,
-                outputs = outputRepository.pointSaveOutputs,
+                outputs = outputRepository.getPointSaveOutputs(point),
             )
         }
     }
@@ -517,7 +547,7 @@ class MainViewModel @Inject constructor(
         resultSheetJob = viewModelScope.launch {
             _resultSheetState.value = ResultSheetState.PointsSave(
                 points = points,
-                outputs = outputRepository.pointsSaveOutputs,
+                outputs = outputRepository.getPointsSaveOutputs(points),
             )
         }
     }
@@ -528,7 +558,7 @@ class MainViewModel @Inject constructor(
         resultSheetJob = viewModelScope.launch {
             _resultSheetState.value = ResultSheetState.PointsShare(
                 points = points,
-                outputs = outputRepository.pointsShareOutputs,
+                outputs = outputRepository.getPointsShareOutputs(points),
             )
         }
     }
@@ -539,12 +569,12 @@ class MainViewModel @Inject constructor(
         resultSheetJob = viewModelScope.launch {
             // First load only activities and outputs
             val activitiesForUri = appRepository.queryActivitiesForUri(source)
-            val appsOutputs = outputRepository.getSourceAppsOutputs(activitiesForUri)
+            val appsOutputs = outputRepository.getSourceAppsOutputs(source, activitiesForUri)
             _resultSheetState.value = ResultSheetState.SourceShare(
                 source = source,
                 appDetailsForSource = emptyMap(),
                 appsOutputs = appsOutputs,
-                copyOutput = outputRepository.sourceCopyOutput,
+                copyOutput = outputRepository.getSourceCopyOutput(source),
             )
             // Then load app details
             val appDetailsForSource = appRepository.queryAppDetails(activitiesForUri)
@@ -552,7 +582,7 @@ class MainViewModel @Inject constructor(
                 source = source,
                 appDetailsForSource = appDetailsForSource,
                 appsOutputs = appsOutputs,
-                copyOutput = outputRepository.sourceCopyOutput,
+                copyOutput = outputRepository.getSourceCopyOutput(source),
             )
         }
     }
