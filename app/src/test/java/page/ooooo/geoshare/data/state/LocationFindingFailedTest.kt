@@ -13,26 +13,26 @@ import kotlin.time.measureTime
 
 class LocationFindingFailedTest {
     private val result = OutputResult.FAILED
-    private val actionStateContext: ActionStateContext = mock()
+    private val outputStateContext: OutputStateContext = mock()
 
     @Test
-    fun transition_whenExecutionIsNotCancelled_waitsAndReturnsActionCompleted() = runTest {
+    fun transition_whenExecutionIsNotCancelled_waitsAndReturnsOutputCompleted() = runTest {
         val state = LocationFindingFailed(result)
         val workDuration = testScheduler.timeSource.measureTime {
             assertEquals(
-                ActionCompleted(result),
-                state.transition(actionStateContext),
+                OutputCompleted(result),
+                state.transition(outputStateContext),
             )
         }
         assertEquals(3.seconds, workDuration)
     }
 
     @Test
-    fun transition_whenExecutionIsCancelled_returnsActionCompleted() = runTest {
+    fun transition_whenExecutionIsCancelled_returnsOutputCompleted() = runTest {
         val state = LocationFindingFailed(result)
-        var res: ActionState? = null
+        var res: OutputState? = null
         val job = launch {
-            res = state.transition(actionStateContext)
+            res = state.transition(outputStateContext)
         }
         testScheduler.runCurrent()
         testScheduler.advanceTimeBy(1.seconds)
@@ -43,7 +43,7 @@ class LocationFindingFailedTest {
         }
         assertEquals(
             res,
-            ActionCompleted(result),
+            OutputCompleted(result),
         )
     }
 }

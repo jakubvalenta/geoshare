@@ -22,11 +22,11 @@ class LocationRationaleConfirmedTest {
         coordinateConverter,
         log,
     )
-    private val actionStateContext: ActionStateContext = mock()
+    private val outputStateContext: OutputStateContext = mock()
 
     @Test
     fun transition_returnsNull() = runTest {
         val state = LocationRationaleConfirmed(output, isAutomation = false)
-        assertNull(state.transition(actionStateContext))
+        assertNull(state.transition(outputStateContext))
     }
 }

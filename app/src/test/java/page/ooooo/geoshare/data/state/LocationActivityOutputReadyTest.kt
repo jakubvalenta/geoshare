@@ -17,11 +17,11 @@ import page.ooooo.geoshare.data.outputs.OutputResult
 import page.ooooo.geoshare.data.outputs.LocationActivityOutput
 import page.ooooo.geoshare.data.outputs.OutputCategory
 
-class LocationActivityActionReadyTest {
+class LocationActivityOutputReadyTest {
     private val context: Context = mock()
 
     @Test
-    fun execute_executesActionAndReturnsActionRan() = runTest {
+    fun execute_executesOutputAndReturnsOutputRan() = runTest {
         val location = WGS84Point(3.0, 4.0, source = Source.GENERATED)
         val result = OutputResult.SUCCEEDED
         val output = object : LocationActivityOutput<Point> {
@@ -39,9 +39,9 @@ class LocationActivityActionReadyTest {
             override fun getPermissionText(resources: Resources) =
                 "GeoShare will create a route that starts at your current location."
         }
-        val state = LocationActivityActionReady(output, isAutomation = false, location)
+        val state = LocationActivityOutputReady(output, isAutomation = false, location)
         assertEquals(
-            ActionRan(output, result, isAutomation = false),
+            OutputRan(output, result, isAutomation = false),
             state.execute(context),
         )
     }

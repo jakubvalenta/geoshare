@@ -27,7 +27,7 @@ class LocationReceivedTest {
         coordinateConverter,
         log,
     )
-    private val actionStateContext: ActionStateContext = mock {
+    private val outputStateContext: OutputStateContext = mock {
         on { context } doReturn context
     }
 
@@ -36,17 +36,17 @@ class LocationReceivedTest {
         val state = LocationReceived(output, isAutomation = false, location = null)
         assertEquals(
             LocationFindingFailed(OutputResult.FAILED),
-            state.transition(actionStateContext),
+            state.transition(outputStateContext),
         )
     }
 
     @Test
-    fun transition_whenLocationIsNotNull_returnsLocationActivityActionReady() = runTest {
+    fun transition_whenLocationIsNotNull_returnsLocationActivityOutputReady() = runTest {
         val location = WGS84Point(3.0, 4.0, source = Source.GENERATED)
         val state = LocationReceived(output, isAutomation = false, location)
         assertEquals(
-            LocationActivityActionReady(output, isAutomation = false, location = location),
-            state.transition(actionStateContext),
+            LocationActivityOutputReady(output, isAutomation = false, location = location),
+            state.transition(outputStateContext),
         )
     }
 }

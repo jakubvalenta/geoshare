@@ -18,7 +18,7 @@ import kotlin.coroutines.cancellation.CancellationException
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.measureTime
 
-class ActionAutomationFailedTest {
+class OutputFailedTest {
     private val coordinateConverter: CoordinateConverter = mock()
     private val uriQuote = FakeUriQuote
     private val point = WGS84Point.Kilimanjaro
@@ -29,26 +29,26 @@ class ActionAutomationFailedTest {
         uriQuote,
     )
     private val result = OutputResult.FAILED
-    private val actionStateContext: ActionStateContext = mock()
+    private val outputStateContext: OutputStateContext = mock()
 
     @Test
-    fun transition_whenExecutionIsNotCancelled_waitsAndReturnsActionCompleted() = runTest {
-        val state = ActionAutomationFailed(output)
+    fun transition_whenExecutionIsNotCancelled_waitsAndReturnsOutputCompleted() = runTest {
+        val state = OutputFailed(output)
         val workDuration = testScheduler.timeSource.measureTime {
             assertEquals(
-                ActionCompleted(result),
-                state.transition(actionStateContext),
+                OutputCompleted(result),
+                state.transition(outputStateContext),
             )
         }
         assertEquals(3.seconds, workDuration)
     }
 
     @Test
-    fun transition_whenExecutionIsCancelled_returnsActionCompleted() = runTest {
-        val state = ActionAutomationFailed(output)
-        var res: ActionState? = null
+    fun transition_whenExecutionIsCancelled_returnsOutputCompleted() = runTest {
+        val state = OutputFailed(output)
+        var res: OutputState? = null
         val job = launch {
-            res = state.transition(actionStateContext)
+            res = state.transition(outputStateContext)
         }
         testScheduler.runCurrent()
         testScheduler.advanceTimeBy(1.seconds)
@@ -59,7 +59,7 @@ class ActionAutomationFailedTest {
         }
         assertEquals(
             res,
-            ActionCompleted(result),
+            OutputCompleted(result),
         )
     }
 }

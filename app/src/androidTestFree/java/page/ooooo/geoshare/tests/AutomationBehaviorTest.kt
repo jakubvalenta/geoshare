@@ -210,7 +210,7 @@ class AutomationBehaviorTest {
     }
 
     @Test
-    fun whenAutomationIsWaitingAndAnotherActionIsStarted_automationIsCanceled() = uiAutomator {
+    fun whenAutomationIsWaitingAndAnotherOutputIsStarted_automationIsCanceled() = uiAutomator {
         // Launch app
         launchApplication()
         waitForAppToBeVisible()

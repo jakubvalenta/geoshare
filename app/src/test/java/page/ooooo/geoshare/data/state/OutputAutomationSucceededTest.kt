@@ -15,31 +15,31 @@ import kotlin.coroutines.cancellation.CancellationException
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.measureTime
 
-class ActionSucceededTest {
+class OutputAutomationSucceededTest {
     private val coordinateConverter: CoordinateConverter = mock()
     private val points = persistentListOf(WGS84Point.Kilimanjaro)
     private val output = SavePointsGpxOutput(points, coordinateConverter)
     private val result = OutputResult.SUCCEEDED_AND_OPENED_APP
-    private val actionStateContext: ActionStateContext = mock()
+    private val outputStateContext: OutputStateContext = mock()
 
     @Test
-    fun transition_whenExecutionIsNotCancelled_waitsAndReturnsActionCompleted() = runTest {
-        val state = ActionSucceeded(output, result)
+    fun transition_whenExecutionIsNotCancelled_waitsAndReturnsOutputCompleted() = runTest {
+        val state = OutputAutomationSucceeded(output, result)
         val workDuration = testScheduler.timeSource.measureTime {
             assertEquals(
-                ActionCompleted(result),
-                state.transition(actionStateContext),
+                OutputCompleted(result),
+                state.transition(outputStateContext),
             )
         }
         assertEquals(3.seconds, workDuration)
     }
 
     @Test
-    fun transition_whenExecutionIsCancelled_returnsActionCompleted() = runTest {
-        val state = ActionSucceeded(output, result)
-        var res: ActionState? = null
+    fun transition_whenExecutionIsCancelled_returnsOutputCompleted() = runTest {
+        val state = OutputAutomationSucceeded(output, result)
+        var res: OutputState? = null
         val job = launch {
-            res = state.transition(actionStateContext)
+            res = state.transition(outputStateContext)
         }
         testScheduler.runCurrent()
         testScheduler.advanceTimeBy(1.seconds)
@@ -50,7 +50,7 @@ class ActionSucceededTest {
         }
         assertEquals(
             res,
-            ActionCompleted(result),
+            OutputCompleted(result),
         )
     }
 }

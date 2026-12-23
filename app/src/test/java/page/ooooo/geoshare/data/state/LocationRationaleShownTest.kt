@@ -23,23 +23,23 @@ class LocationRationaleShownTest {
         coordinateConverter,
         log,
     )
-    private val actionStateContext: ActionStateContext = mock()
+    private val outputStateContext: OutputStateContext = mock()
 
     @Test
     fun grant_returnsLocationRationaleConfirmed() = runTest {
         val state = LocationRationaleShown(output, isAutomation = false)
         assertEquals(
             LocationRationaleConfirmed(output, isAutomation = false),
-            state.grant(actionStateContext, false),
+            state.grant(outputStateContext, false),
         )
     }
 
     @Test
-    fun deny_returnsActionCompleted() = runTest {
+    fun deny_returnsOutputCompleted() = runTest {
         val state = LocationRationaleShown(output, isAutomation = false)
         assertEquals(
-            ActionCompleted(OutputResult.FAILED),
-            state.deny(actionStateContext, false),
+            OutputCompleted(OutputResult.FAILED),
+            state.deny(outputStateContext, false),
         )
     }
 }

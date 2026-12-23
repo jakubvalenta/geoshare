@@ -12,12 +12,12 @@ import page.ooooo.geoshare.data.outputs.SavePointsGpxOutput
 class FileUriRequestedTest {
     private val coordinateConverter: CoordinateConverter = mock()
     private val points = persistentListOf(WGS84Point.Kilimanjaro)
-    private val actionStateContext: ActionStateContext = mock()
+    private val outputStateContext: OutputStateContext = mock()
 
     @Test
     fun transition_returnsNull() = runTest {
         val output = SavePointsGpxOutput(points, coordinateConverter)
         val state = FileUriRequested(output, isAutomation = false)
-        assertNull(state.transition(actionStateContext))
+        assertNull(state.transition(outputStateContext))
     }
 }

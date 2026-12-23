@@ -64,22 +64,22 @@ import page.ooooo.geoshare.data.outputs.OutputResult
 import page.ooooo.geoshare.data.outputs.OpenDisplayGeoUriOutput
 import page.ooooo.geoshare.data.outputs.OpenRouteOnePointGpxOutput
 import page.ooooo.geoshare.data.outputs.SavePointsGpxOutput
-import page.ooooo.geoshare.data.state.ActionAutomationFailed
-import page.ooooo.geoshare.data.state.ActionAutomationSucceeded
-import page.ooooo.geoshare.data.state.ActionCompleted
-import page.ooooo.geoshare.data.state.ActionFailed
-import page.ooooo.geoshare.data.state.ActionRan
-import page.ooooo.geoshare.data.state.ActionReady
-import page.ooooo.geoshare.data.state.ActionState
-import page.ooooo.geoshare.data.state.ActionSucceeded
-import page.ooooo.geoshare.data.state.ActionWaiting
-import page.ooooo.geoshare.data.state.ActivityActionReady
+import page.ooooo.geoshare.data.state.OutputAutomationFailed
+import page.ooooo.geoshare.data.state.OutputAutomationSucceeded
+import page.ooooo.geoshare.data.state.OutputCompleted
+import page.ooooo.geoshare.data.state.OutputFailed
+import page.ooooo.geoshare.data.state.OutputRan
+import page.ooooo.geoshare.data.state.OutputReady
+import page.ooooo.geoshare.data.state.OutputState
+import page.ooooo.geoshare.data.state.OutputSucceeded
+import page.ooooo.geoshare.data.state.OutputWaiting
+import page.ooooo.geoshare.data.state.ActivityOutputReady
 import page.ooooo.geoshare.data.state.ActivityFinishingRequested
 import page.ooooo.geoshare.data.state.AutomationRequested
-import page.ooooo.geoshare.data.state.BasicActionReady
-import page.ooooo.geoshare.data.state.FileActionReady
+import page.ooooo.geoshare.data.state.BasicOutputReady
+import page.ooooo.geoshare.data.state.FileOutputReady
 import page.ooooo.geoshare.data.state.FileUriRequested
-import page.ooooo.geoshare.data.state.LocationActivityActionReady
+import page.ooooo.geoshare.data.state.LocationActivityOutputReady
 import page.ooooo.geoshare.data.state.LocationFindingFailed
 import page.ooooo.geoshare.data.state.LocationPermissionReceived
 import page.ooooo.geoshare.data.state.LocationRationaleConfirmed
@@ -105,24 +105,24 @@ private sealed interface ResultTitleState {
 }
 
 @Composable
-private fun ActionState.toResultTitleState(appDetails: AppDetails, counter: Duration): ResultTitleState? =
+private fun OutputState.toResultTitleState(appDetails: AppDetails, counter: Duration): ResultTitleState? =
     when (this) {
-        ActionState.Initial -> null
+        OutputState.Initial -> null
         ActivityFinishingRequested -> null
-        is ActionCompleted -> null
-        is ActionFailed -> output.errorMessage(appDetails)?.let { Failed(it) }
-        is ActionSucceeded -> output.successMessage()?.let { Succeeded(it) }
-        is ActionAutomationFailed -> output.automationErrorMessage(appDetails)?.let { Failed(it) }
-        is ActionAutomationSucceeded -> output.automationSuccessMessage()?.let { Succeeded(it) }
-        is ActionRan -> null
-        is ActionReady -> null
-        is ActionWaiting -> output.automationWaitingMessage(appDetails, counter)?.let { Waiting(delay, it) }
-        is ActivityActionReady -> null
+        is OutputCompleted -> null
+        is OutputFailed -> output.errorMessage(appDetails)?.let { Failed(it) }
+        is OutputSucceeded -> output.successMessage()?.let { Succeeded(it) }
+        is OutputAutomationFailed -> output.automationErrorMessage(appDetails)?.let { Failed(it) }
+        is OutputAutomationSucceeded -> output.automationSuccessMessage()?.let { Succeeded(it) }
+        is OutputRan -> null
+        is OutputReady -> null
+        is OutputWaiting -> output.automationWaitingMessage(appDetails, counter)?.let { Waiting(delay, it) }
+        is ActivityOutputReady -> null
         is AutomationRequested -> null
-        is BasicActionReady -> null
-        is FileActionReady -> null
+        is BasicOutputReady -> null
+        is FileOutputReady -> null
         is FileUriRequested -> null
-        is LocationActivityActionReady -> null
+        is LocationActivityOutputReady -> null
         is LocationFindingFailed -> Failed(stringResource(R.string.conversion_succeeded_location_failed))
         is LocationPermissionReceived -> Loading(stringResource(R.string.conversion_succeeded_location_loading_indicator_title))
         is LocationRationaleConfirmed -> null
@@ -133,23 +133,23 @@ private fun ActionState.toResultTitleState(appDetails: AppDetails, counter: Dura
 
 @Composable
 fun ResultTitle(
-    actionState: StateFlow<ActionState>,
+    outputState: StateFlow<OutputState>,
     appDetails: StateFlow<AppDetails>,
     billingFeatures: List<Feature>,
     billingStatus: StateFlow<BillingStatus>,
     modifier: Modifier = Modifier,
     animationsEnabled: Boolean = true,
-    onCancelAction: () -> Unit,
+    onCancelOutput: () -> Unit,
     onNavigateToUserPreferencesScreen: (groupId: UserPreferenceGroupId?) -> Unit,
 ) {
     var counter by retain { mutableStateOf(Duration.ZERO) }
 
     val appDetails by appDetails.collectAsStateWithLifecycle()
     val billingStatus by billingStatus.collectAsStateWithLifecycle()
-    val actionState by actionState.collectAsStateWithLifecycle()
+    val outputState by outputState.collectAsStateWithLifecycle()
 
     AnimatedMessage(
-        state = actionState.toResultTitleState(appDetails, counter),
+        state = outputState.toResultTitleState(appDetails, counter),
         isMessageShown = { state -> state != null },
         modifier = modifier
             .fillMaxWidth()
@@ -171,7 +171,7 @@ fun ResultTitle(
                     Modifier.testTag("geoShareResultSmallLoadingIndicatorMessage"),
                 )
                 FilledIconButton(
-                    onCancelAction,
+                    onCancelOutput,
                     colors = IconButtonDefaults.filledIconButtonColors(
                         containerColor = MaterialTheme.colorScheme.tertiary,
                         contentColor = MaterialTheme.colorScheme.onTertiary,
@@ -204,7 +204,7 @@ fun ResultTitle(
                     Modifier.testTag("geoShareResultAutomationCounter"),
                 )
                 FilledIconButton(
-                    onCancelAction,
+                    onCancelOutput,
                     Modifier.testTag("geoShareResultAutomationCancel"),
                     colors = IconButtonDefaults.filledIconButtonColors(
                         containerColor = MaterialTheme.colorScheme.tertiary,
@@ -291,11 +291,11 @@ private fun RowScope.ResultMessageText(
 
 @Preview(showBackground = true)
 @Composable
-private fun ActionCompletedPreview() {
+private fun OutputCompletedPreview() {
     AppTheme {
         Surface {
             ResultTitle(
-                actionState = MutableStateFlow(ActionState.Initial),
+                outputState = MutableStateFlow(OutputState.Initial),
                 appDetails = MutableStateFlow(emptyMap()),
                 billingFeatures = listOf(AutomationFeature, CustomLinkFeature),
                 billingStatus = MutableStateFlow(
@@ -307,7 +307,7 @@ private fun ActionCompletedPreview() {
                     )
                 ),
                 animationsEnabled = false,
-                onCancelAction = {},
+                onCancelOutput = {},
                 onNavigateToUserPreferencesScreen = {},
             )
         }
@@ -316,11 +316,11 @@ private fun ActionCompletedPreview() {
 
 @Preview(showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
-private fun DarkActionCompletedPreview() {
+private fun DarkOutputCompletedPreview() {
     AppTheme {
         Surface {
             ResultTitle(
-                actionState = MutableStateFlow(ActionState.Initial),
+                outputState = MutableStateFlow(OutputState.Initial),
                 appDetails = MutableStateFlow(emptyMap()),
                 billingFeatures = listOf(AutomationFeature, CustomLinkFeature),
                 billingStatus = MutableStateFlow(
@@ -332,7 +332,7 @@ private fun DarkActionCompletedPreview() {
                     )
                 ),
                 animationsEnabled = false,
-                onCancelAction = {},
+                onCancelOutput = {},
                 onNavigateToUserPreferencesScreen = {},
             )
         }
@@ -341,17 +341,17 @@ private fun DarkActionCompletedPreview() {
 
 @Preview(showBackground = true)
 @Composable
-private fun ActionCompletedFeatureNotAvailablePreview() {
+private fun OutputCompletedFeatureNotAvailablePreview() {
     AppTheme {
         Surface {
             Column {
                 ResultTitle(
-                    actionState = MutableStateFlow(ActionState.Initial),
+                    outputState = MutableStateFlow(OutputState.Initial),
                     appDetails = MutableStateFlow(emptyMap()),
                     billingFeatures = listOf(AutomationFeature, CustomLinkFeature),
                     billingStatus = MutableStateFlow(BillingStatus.NotPurchased),
                     animationsEnabled = false,
-                    onCancelAction = {},
+                    onCancelOutput = {},
                     onNavigateToUserPreferencesScreen = {},
                 )
                 Spacer(Modifier.height(15.dp))
@@ -362,17 +362,17 @@ private fun ActionCompletedFeatureNotAvailablePreview() {
 
 @Preview(showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
-private fun DarkActionCompletedFeatureNotAvailablePreview() {
+private fun DarkOutputCompletedFeatureNotAvailablePreview() {
     AppTheme {
         Surface {
             Column {
                 ResultTitle(
-                    actionState = MutableStateFlow(ActionState.Initial),
+                    outputState = MutableStateFlow(OutputState.Initial),
                     appDetails = MutableStateFlow(emptyMap()),
                     billingFeatures = listOf(AutomationFeature, CustomLinkFeature),
                     billingStatus = MutableStateFlow(BillingStatus.NotPurchased),
                     animationsEnabled = false,
-                    onCancelAction = {},
+                    onCancelOutput = {},
                     onNavigateToUserPreferencesScreen = {},
                 )
                 Spacer(Modifier.height(15.dp))
@@ -383,7 +383,7 @@ private fun DarkActionCompletedFeatureNotAvailablePreview() {
 
 @Preview(showBackground = true)
 @Composable
-private fun ActionWaitingPreview() {
+private fun OutputWaitingPreview() {
     AppTheme {
         Surface {
             val context = LocalContext.current
@@ -398,7 +398,7 @@ private fun ActionWaitingPreview() {
                 uriQuote,
             )
             ResultTitle(
-                actionState = MutableStateFlow(ActionWaiting(output,  isAutomation = true, delay = 3.seconds)),
+                outputState = MutableStateFlow(OutputWaiting(output,  isAutomation = true, delay = 3.seconds)),
                 appDetails = MutableStateFlow(getFakeAppDetails(context)),
                 billingFeatures = listOf(AutomationFeature, CustomLinkFeature),
                 billingStatus = MutableStateFlow(
@@ -410,7 +410,7 @@ private fun ActionWaitingPreview() {
                     )
                 ),
                 animationsEnabled = false,
-                onCancelAction = {},
+                onCancelOutput = {},
                 onNavigateToUserPreferencesScreen = {},
             )
         }
@@ -419,7 +419,7 @@ private fun ActionWaitingPreview() {
 
 @Preview(showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
-private fun DarkActionWaitingPreview() {
+private fun DarkOutputWaitingPreview() {
     AppTheme {
         Surface {
             val context = LocalContext.current
@@ -434,7 +434,7 @@ private fun DarkActionWaitingPreview() {
                 uriQuote,
             )
             ResultTitle(
-                actionState = MutableStateFlow(ActionWaiting(output, isAutomation = false, delay = 3.seconds)),
+                outputState = MutableStateFlow(OutputWaiting(output, isAutomation = false, delay = 3.seconds)),
                 appDetails = MutableStateFlow(getFakeAppDetails(context)),
                 billingFeatures = listOf(AutomationFeature, CustomLinkFeature),
                 billingStatus = MutableStateFlow(
@@ -446,7 +446,7 @@ private fun DarkActionWaitingPreview() {
                     )
                 ),
                 animationsEnabled = false,
-                onCancelAction = {},
+                onCancelOutput = {},
                 onNavigateToUserPreferencesScreen = {},
             )
         }
@@ -469,7 +469,7 @@ private fun LocationPermissionReceivedPreview() {
                 FakeLog,
             )
             ResultTitle(
-                actionState = MutableStateFlow(LocationPermissionReceived(output, isAutomation = false)),
+                outputState = MutableStateFlow(LocationPermissionReceived(output, isAutomation = false)),
                 appDetails = MutableStateFlow(getFakeAppDetails(context)),
                 billingFeatures = listOf(AutomationFeature, CustomLinkFeature),
                 billingStatus = MutableStateFlow(
@@ -481,7 +481,7 @@ private fun LocationPermissionReceivedPreview() {
                     )
                 ),
                 animationsEnabled = false,
-                onCancelAction = {},
+                onCancelOutput = {},
                 onNavigateToUserPreferencesScreen = {},
             )
         }
@@ -504,7 +504,7 @@ private fun DarkLocationPermissionReceivedPreview() {
                 FakeLog,
             )
             ResultTitle(
-                actionState = MutableStateFlow(LocationPermissionReceived(output, isAutomation = false)),
+                outputState = MutableStateFlow(LocationPermissionReceived(output, isAutomation = false)),
                 appDetails = MutableStateFlow(getFakeAppDetails(context)),
                 billingFeatures = listOf(AutomationFeature, CustomLinkFeature),
                 billingStatus = MutableStateFlow(
@@ -516,7 +516,7 @@ private fun DarkLocationPermissionReceivedPreview() {
                     )
                 ),
                 animationsEnabled = false,
-                onCancelAction = {},
+                onCancelOutput = {},
                 onNavigateToUserPreferencesScreen = {},
             )
         }
@@ -534,7 +534,7 @@ private fun SucceededPreview() {
             val points = persistentListOf(WGS84Point(NaivePoint.example))
             val output = SavePointsGpxOutput(points, coordinateConverter)
             ResultTitle(
-                actionState = MutableStateFlow(ActionSucceeded(output, OutputResult.SUCCEEDED)),
+                outputState = MutableStateFlow(OutputSucceeded(output, OutputResult.SUCCEEDED)),
                 appDetails = MutableStateFlow(getFakeAppDetails(context)),
                 billingFeatures = listOf(AutomationFeature, CustomLinkFeature),
                 billingStatus = MutableStateFlow(
@@ -546,7 +546,7 @@ private fun SucceededPreview() {
                     )
                 ),
                 animationsEnabled = false,
-                onCancelAction = {},
+                onCancelOutput = {},
                 onNavigateToUserPreferencesScreen = {},
             )
         }
@@ -564,7 +564,7 @@ private fun DarkSucceededPreview() {
             val points = persistentListOf(WGS84Point(NaivePoint.example))
             val output = SavePointsGpxOutput(points, coordinateConverter)
             ResultTitle(
-                actionState = MutableStateFlow(ActionSucceeded(output, OutputResult.SUCCEEDED)),
+                outputState = MutableStateFlow(OutputSucceeded(output, OutputResult.SUCCEEDED)),
                 appDetails = MutableStateFlow(getFakeAppDetails(context)),
                 billingFeatures = listOf(AutomationFeature, CustomLinkFeature),
                 billingStatus = MutableStateFlow(
@@ -576,7 +576,7 @@ private fun DarkSucceededPreview() {
                     )
                 ),
                 animationsEnabled = false,
-                onCancelAction = {},
+                onCancelOutput = {},
                 onNavigateToUserPreferencesScreen = {},
             )
         }
@@ -594,7 +594,7 @@ private fun FailedPreview() {
             val points = persistentListOf(WGS84Point(NaivePoint.example))
             val output = SavePointsGpxOutput(points, coordinateConverter)
             ResultTitle(
-                actionState = MutableStateFlow(ActionFailed(output)),
+                outputState = MutableStateFlow(OutputFailed(output)),
                 appDetails = MutableStateFlow(getFakeAppDetails(context)),
                 billingFeatures = listOf(AutomationFeature, CustomLinkFeature),
                 billingStatus = MutableStateFlow(
@@ -606,7 +606,7 @@ private fun FailedPreview() {
                     )
                 ),
                 animationsEnabled = false,
-                onCancelAction = {},
+                onCancelOutput = {},
                 onNavigateToUserPreferencesScreen = {},
             )
         }
@@ -624,7 +624,7 @@ private fun DarkFailedPreview() {
             val points = persistentListOf(WGS84Point(NaivePoint.example))
             val output = SavePointsGpxOutput(points, coordinateConverter)
             ResultTitle(
-                actionState = MutableStateFlow(ActionFailed(output)),
+                outputState = MutableStateFlow(OutputFailed(output)),
                 appDetails = MutableStateFlow(getFakeAppDetails(context)),
                 billingFeatures = listOf(AutomationFeature, CustomLinkFeature),
                 billingStatus = MutableStateFlow(
@@ -636,7 +636,7 @@ private fun DarkFailedPreview() {
                     )
                 ),
                 animationsEnabled = false,
-                onCancelAction = {},
+                onCancelOutput = {},
                 onNavigateToUserPreferencesScreen = {},
             )
         }

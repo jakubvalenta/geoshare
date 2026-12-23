@@ -10,47 +10,47 @@ import page.ooooo.geoshare.data.geo.WGS84Point
 import page.ooooo.geoshare.data.outputs.OutputResult
 import page.ooooo.geoshare.data.outputs.SavePointsGpxOutput
 
-class ActionRanTest {
+class OutputRanTest {
     private val coordinateConverter: CoordinateConverter = mock()
     private val points = persistentListOf(WGS84Point.Kilimanjaro)
     private val output = SavePointsGpxOutput(points, coordinateConverter)
-    private val actionStateContext: ActionStateContext = mock()
+    private val outputStateContext: OutputStateContext = mock()
 
     @Test
-    fun transition_whenAutomationIsFalseAndResultIsSucceeded_returnsActionSucceeded() = runTest {
+    fun transition_whenAutomationIsFalseAndResultIsSucceeded_returnsOutputSucceeded() = runTest {
         for (result in setOf(OutputResult.SUCCEEDED, OutputResult.SUCCEEDED_AND_OPENED_APP)) {
             assertEquals(
-                ActionSucceeded(output, result),
-                ActionRan(output, result, isAutomation = false).transition(actionStateContext),
+                OutputSucceeded(output, result),
+                OutputRan(output, result, isAutomation = false).transition(outputStateContext),
             )
         }
     }
 
     @Test
-    fun transition_whenAutomationIsFalseAndResultIsFailed_returnsActionFailed() = runTest {
+    fun transition_whenAutomationIsFalseAndResultIsFailed_returnsOutputFailed() = runTest {
         val result = OutputResult.FAILED
         assertEquals(
-            ActionFailed(output),
-            ActionRan(output, result, isAutomation = false).transition(actionStateContext),
+            OutputFailed(output),
+            OutputRan(output, result, isAutomation = false).transition(outputStateContext),
         )
     }
 
     @Test
-    fun transition_whenAutomationIsTrueAndResultIsSucceeded_returnsActionAutomationSucceeded() = runTest {
+    fun transition_whenAutomationIsTrueAndResultIsSucceeded_returnsOutputAutomationSucceeded() = runTest {
         for (result in setOf(OutputResult.SUCCEEDED, OutputResult.SUCCEEDED_AND_OPENED_APP)) {
             assertEquals(
-                ActionAutomationSucceeded(output, result),
-                ActionRan(output, result, isAutomation = true).transition(actionStateContext),
+                OutputAutomationSucceeded(output, result),
+                OutputRan(output, result, isAutomation = true).transition(outputStateContext),
             )
         }
     }
 
     @Test
-    fun transition_whenAutomationIsTrueAndResultIsFailed_returnsActionAutomationFailed() = runTest {
+    fun transition_whenAutomationIsTrueAndResultIsFailed_returnsOutputAutomationFailed() = runTest {
         val result = OutputResult.FAILED
         assertEquals(
-            ActionAutomationFailed(output),
-            ActionRan(output, result, isAutomation = true).transition(actionStateContext),
+            OutputAutomationFailed(output),
+            OutputRan(output, result, isAutomation = true).transition(outputStateContext),
         )
     }
 }

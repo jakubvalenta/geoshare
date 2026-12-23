@@ -6,12 +6,12 @@ import org.junit.Test
 import org.mockito.kotlin.mock
 import page.ooooo.geoshare.data.outputs.OutputResult
 
-class ActionCompletedTest {
-    private val actionStateContext: ActionStateContext = mock()
+class OutputCompletedTest {
+    private val outputStateContext: OutputStateContext = mock()
 
     @Test
     fun transition_returnsNull() = runTest {
-        val state = ActionCompleted(OutputResult.SUCCEEDED_AND_OPENED_APP)
-        assertNull(state.transition(actionStateContext))
+        val state = OutputCompleted(OutputResult.SUCCEEDED_AND_OPENED_APP)
+        assertNull(state.transition(outputStateContext))
     }
 }

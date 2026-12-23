@@ -14,11 +14,11 @@ import page.ooooo.geoshare.data.outputs.OutputCategory
 import page.ooooo.geoshare.data.outputs.OutputResult
 import page.ooooo.geoshare.data.outputs.FileOutput
 
-class FileActionReadyTest {
+class FileOutputReadyTest {
     private val context: Context = mock()
 
     @Test
-    fun execute_executesActionAndReturnsActionRan() = runTest {
+    fun execute_executesOutputAndReturnsOutputRan() = runTest {
         val uri: Uri = mock()
         val result = OutputResult.SUCCEEDED
         val output = object : FileOutput<Point> {
@@ -33,12 +33,12 @@ class FileActionReadyTest {
 
             override fun getFilename(resources: Resources) = "my_file.xml"
 
-            override fun getLabel(appDetails: AppDetails, resources: Resources): String =
+            override fun getLabel(appDetails: AppDetails, resources: Resources) =
                 "Test output"
         }
-        val state = FileActionReady(output, isAutomation = true, uri = uri)
+        val state = FileOutputReady(output, isAutomation = true, uri = uri)
         assertEquals(
-            ActionRan(output, result, isAutomation = true),
+            OutputRan(output, result, isAutomation = true),
             state.execute(context),
         )
     }

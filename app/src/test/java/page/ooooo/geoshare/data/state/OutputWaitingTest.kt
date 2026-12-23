@@ -18,7 +18,7 @@ import kotlin.coroutines.cancellation.CancellationException
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.measureTime
 
-class ActionWaitingTest {
+class OutputWaitingTest {
     private val coordinateConverter: CoordinateConverter = mock()
     private val uriQuote = FakeUriQuote
     private val point = WGS84Point.Kilimanjaro
@@ -28,38 +28,38 @@ class ActionWaitingTest {
         coordinateConverter,
         uriQuote,
     )
-    private val actionStateContext: ActionStateContext = mock()
+    private val outputStateContext: OutputStateContext = mock()
 
     @Test
-    fun transition_whenExecutionIsNotCancelled_waitsAndReturnsActionReady() = runTest {
-        val state = ActionWaiting(output, isAutomation = true, 3.seconds)
+    fun transition_whenExecutionIsNotCancelled_waitsAndReturnsOutputReady() = runTest {
+        val state = OutputWaiting(output, isAutomation = true, 3.seconds)
         val workDuration = testScheduler.timeSource.measureTime {
             assertEquals(
-                ActionReady(output, isAutomation = true),
-                state.transition(actionStateContext),
+                OutputReady(output, isAutomation = true),
+                state.transition(outputStateContext),
             )
         }
         assertEquals(3.seconds, workDuration)
     }
 
     @Test
-    fun transition_whenExecutionIsNotCancelledAndDelayIsNotPositive_doesNotWaitAndReturnsActionReady() = runTest {
-        val state = ActionWaiting(output, isAutomation = true, (-1).seconds)
+    fun transition_whenExecutionIsNotCancelledAndDelayIsNotPositive_doesNotWaitAndReturnsOutputReady() = runTest {
+        val state = OutputWaiting(output, isAutomation = true, (-1).seconds)
         val workDuration = testScheduler.timeSource.measureTime {
             assertEquals(
-                ActionReady(output, isAutomation = true),
-                state.transition(actionStateContext),
+                OutputReady(output, isAutomation = true),
+                state.transition(outputStateContext),
             )
         }
         assertEquals(0.seconds, workDuration)
     }
 
     @Test
-    fun transition_whenExecutionIsCancelled_returnsActionCompleted() = runTest {
-        val state = ActionWaiting(output, isAutomation = true, 3.seconds)
-        var res: ActionState? = null
+    fun transition_whenExecutionIsCancelled_returnsOutputCompleted() = runTest {
+        val state = OutputWaiting(output, isAutomation = true, 3.seconds)
+        var res: OutputState? = null
         val job = launch {
-            res = state.transition(actionStateContext)
+            res = state.transition(outputStateContext)
         }
         testScheduler.runCurrent()
         testScheduler.advanceTimeBy(1.seconds)
@@ -70,7 +70,7 @@ class ActionWaitingTest {
         }
         assertEquals(
             res,
-            ActionCompleted(OutputResult.FAILED),
+            OutputCompleted(OutputResult.FAILED),
         )
     }
 }

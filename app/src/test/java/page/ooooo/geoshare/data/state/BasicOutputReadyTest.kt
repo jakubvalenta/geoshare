@@ -13,11 +13,11 @@ import page.ooooo.geoshare.data.outputs.OutputCategory
 import page.ooooo.geoshare.data.outputs.OutputResult
 import page.ooooo.geoshare.data.outputs.BasicOutput
 
-class BasicActionReadyTest {
+class BasicOutputReadyTest {
     private val context: Context = mock()
 
     @Test
-    fun execute_executesActionAndReturnsActionRan() = runTest {
+    fun execute_executesOutputAndReturnsOutputRan() = runTest {
         val result = OutputResult.SUCCEEDED
         val output = object : BasicOutput<Point> {
             override val id = "TestOutput"
@@ -27,12 +27,12 @@ class BasicActionReadyTest {
 
             override suspend fun execute(context: Context) = result
 
-            override fun getLabel(appDetails: AppDetails, resources: Resources): String =
+            override fun getLabel(appDetails: AppDetails, resources: Resources) =
                 "Test output"
         }
-        val state = BasicActionReady(output, isAutomation = true)
+        val state = BasicOutputReady(output, isAutomation = true)
         assertEquals(
-            ActionRan(output, result, isAutomation = true),
+            OutputRan(output, result, isAutomation = true),
             state.execute(context),
         )
     }

@@ -6,11 +6,11 @@ import org.junit.Test
 import org.mockito.kotlin.mock
 
 class ActivityFinishingRequestedTest {
-    private val actionStateContext: ActionStateContext = mock()
+    private val outputStateContext: OutputStateContext = mock()
 
     @Test
     fun transition_returnsNull() = runTest {
         val state = ActivityFinishingRequested
-        assertNull(state.transition(actionStateContext))
+        assertNull(state.transition(outputStateContext))
     }
 }
