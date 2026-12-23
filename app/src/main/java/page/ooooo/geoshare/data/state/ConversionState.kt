@@ -10,6 +10,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import page.ooooo.geoshare.R
 import page.ooooo.geoshare.data.UserPreferenceRepository
+import page.ooooo.geoshare.data.cache.ConversionCache
 import page.ooooo.geoshare.data.geo.Points
 import page.ooooo.geoshare.data.inputs.BasicInput
 import page.ooooo.geoshare.data.inputs.BasicOfflineInput
@@ -78,6 +79,7 @@ interface ConversionState : State<ConversionStateContext> {
 }
 
 data class ConversionStateContext(
+    val cache: ConversionCache? = null,
     val inputs: List<Input> = emptyList(),
     val log: Log = DefaultLog,
     val resources: Resources,
@@ -118,8 +120,14 @@ data class InputMatched(
     val permission: Permission? = null,
     val results: Results = emptyMap(),
 ) : ConversionState, ConversionState.HasSource, ConversionState.HasMatchedInput {
-    override suspend fun transition(stateContext: ConversionStateContext): ConversionState =
-        when (matchedInput.input) {
+    override suspend fun transition(stateContext: ConversionStateContext): ConversionState {
+        if (matchedInput.input.cacheEnabled) {
+            stateContext.cache?.match(source)?.let { cachedResult ->
+                stateContext.log.i(TAG, "Read cached points ${cachedResult.points} for $matchedInput")
+                return ConversionSucceeded(source, matchedInput, cachedResult.points)
+            }
+        }
+        return when (matchedInput.input) {
             // Online interfaces must be checked before offline interfaces, so that online interfaces take precedence if
             // the input extends both an online and offline interface
             is BasicOnlineInput, is WebViewInput ->
@@ -131,9 +139,14 @@ data class InputMatched(
 
             is BasicOfflineInput, is NoopInput -> PermissionGranted(source, matchedInput, permission, results)
         }
+    }
 
     override fun toString() =
         "InputMatched(source=$source, matchedInput=$matchedInput, permission=$permission, results=$results)"
+
+    private companion object {
+        const val TAG = "InputMatched"
+    }
 }
 
 data class PermissionRequested(
@@ -395,6 +408,9 @@ data class DataParsed(
                 stateContext.log.i(
                     TAG, "Read coordinates $points from $matchedInput"
                 )
+                if (matchedInput.input.cacheEnabled) {
+                    stateContext.cache?.store(source, this)
+                }
                 ConversionSucceeded(source, matchedInput, points)
             } else if (next != null) {
                 if (next in results) {
@@ -416,6 +432,9 @@ data class DataParsed(
                 stateContext.log.i(
                     TAG, "Read point with name $points from $matchedInput"
                 )
+                if (matchedInput.input.cacheEnabled) {
+                    stateContext.cache?.store(source, this)
+                }
                 ConversionSucceeded(source, matchedInput, points)
             } else if (permission == Permission.NEVER) {
                 stateContext.log.i(

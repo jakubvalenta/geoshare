@@ -16,6 +16,11 @@ sealed interface Input {
     val group: InputGroup
     val changelog: ImmutableList<InputChangelogItem> get() = persistentListOf()
 
+    /**
+     * False when the terms of service of the service that the input connects to don't allow caching the results.
+     */
+    val cacheEnabled: Boolean get() = true
+
     interface HasPattern {
         val pattern: Regex
 

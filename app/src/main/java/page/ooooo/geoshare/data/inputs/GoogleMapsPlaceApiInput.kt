@@ -30,6 +30,7 @@ class GoogleMapsPlaceApiInput @Inject constructor(
 ) : BasicOnlineInput {
     override fun getName(resources: Resources) = resources.getString(R.string.input_google_maps_place_api_name)
     override val group = GoogleMapsInputGroup
+    override val cacheEnabled = false
 
     override suspend fun parse(match: String, resources: Resources, fetchTools: FetchTools) =
         parseResultAsync {

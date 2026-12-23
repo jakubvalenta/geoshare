@@ -10,6 +10,7 @@ import dagger.hilt.android.scopes.ViewModelScoped
 import dagger.hilt.components.SingletonComponent
 import page.ooooo.geoshare.data.InputRepository
 import page.ooooo.geoshare.data.UserPreferenceRepository
+import page.ooooo.geoshare.data.cache.ConversionCache
 import page.ooooo.geoshare.data.log.Log
 import page.ooooo.geoshare.data.state.ConversionStateContext
 import page.ooooo.geoshare.data.uri.UriQuote
@@ -29,12 +30,14 @@ object ConversionStateContextModule {
     @ViewModelScoped
     fun provideConversionStateContext(
         @ApplicationContext context: Context,
+        cache: ConversionCache,
         inputRepository: InputRepository,
         log: Log,
         uriQuote: UriQuote,
         userPreferenceRepository: UserPreferenceRepository,
     ): ConversionStateContext =
         ConversionStateContext(
+            cache = cache,
             inputs = inputRepository.all,
             resources = context.resources,
             userPreferenceRepository = userPreferenceRepository,

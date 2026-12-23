@@ -16,6 +16,7 @@ import page.ooooo.geoshare.data.log.FakeLog
 import page.ooooo.geoshare.data.log.Log
 import page.ooooo.geoshare.data.preferences.AutomationDelayPreference
 import page.ooooo.geoshare.data.preferences.AutomationPreference
+import page.ooooo.geoshare.data.preferences.CacheExpirationPreference
 import page.ooooo.geoshare.data.preferences.CachedPurchasePreference
 import page.ooooo.geoshare.data.preferences.CachedServerTokenPreference
 import page.ooooo.geoshare.data.preferences.ChangelogShownForVersionCodePreference
@@ -56,6 +57,7 @@ class FakeUserPreferenceRepository(
         UserPreferenceValues(
             automation = AutomationPreference.getValue(it),
             automationDelay = AutomationDelayPreference.getValue(it),
+            cacheExpiration = CacheExpirationPreference.getValue(it),
             cachedServerToken = CachedServerTokenPreference.getValue(it),
             cachedPurchase = CachedPurchasePreference.getValue(it),
             changelogShownForVersionCode = ChangelogShownForVersionCodePreference.getValue(it),
@@ -72,6 +74,7 @@ class FakeUserPreferenceRepository(
         _preferences.value = _preferences.value.toMutablePreferences().apply {
             AutomationPreference.setValue(this, initialValues.automation)
             AutomationDelayPreference.setValue(this, initialValues.automationDelay)
+            CacheExpirationPreference.setValue(this, initialValues.cacheExpiration)
             CachedServerTokenPreference.setValue(this, initialValues.cachedServerToken)
             CachedPurchasePreference.setValue(this, initialValues.cachedPurchase)
             ChangelogShownForVersionCodePreference.setValue(this, initialValues.changelogShownForVersionCode)
@@ -103,6 +106,7 @@ val defaultFakeUserPreferences = UserPreferenceValues(
     automationDelay = 5.seconds,
     cachedServerToken = null,
     cachedPurchase = null,
+    cacheExpiration = CacheExpirationPreference.default,
     changelogShownForVersionCode = 22,
     connectionPermission = Permission.ALWAYS,
     coordinateFormat = CoordinateFormat.DEC,

@@ -2,6 +2,7 @@ package page.ooooo.geoshare.data.geo
 
 import androidx.compose.runtime.Immutable
 import com.lbt05.evil_transform.TransformUtil
+import kotlinx.serialization.Serializable
 import page.ooooo.geoshare.data.extensions.toScale
 import page.ooooo.geoshare.data.extensions.toTrimmedString
 
@@ -15,6 +16,7 @@ import page.ooooo.geoshare.data.extensions.toTrimmedString
  * implementations must not set a default value in the constructor, so that when you create a point, you must
  * consciously decide where you read it from.
  */
+@Serializable
 sealed interface Point {
     val lat: Double?
     val lon: Double?
@@ -49,6 +51,7 @@ sealed interface Point {
  * Used by OpenStreetMap and many other services.
  */
 @Immutable
+@Serializable
 data class WGS84Point(
     override val lat: Double? = null,
     override val lon: Double? = null,
@@ -92,6 +95,7 @@ data class WGS84Point(
  * Used by Evil Transform.
  */
 @Immutable
+@Serializable
 data class GCJ02Point(
     override val lat: Double? = null,
     override val lon: Double? = null,
@@ -129,6 +133,7 @@ data class GCJ02Point(
  * Used by Google Maps.
  */
 @Immutable
+@Serializable
 data class GCJ02MainlandChinaPoint(
     override val lat: Double? = null,
     override val lon: Double? = null,
@@ -166,6 +171,7 @@ data class GCJ02MainlandChinaPoint(
  * Used by Amap.
  */
 @Immutable
+@Serializable
 data class GCJ02GreaterChinaAndTaiwanPoint(
     override val lat: Double? = null,
     override val lon: Double? = null,
@@ -200,6 +206,7 @@ data class GCJ02GreaterChinaAndTaiwanPoint(
  * Point that has coordinates in the Baidu Map spatial reference system.
  */
 @Immutable
+@Serializable
 data class BD09MCPoint(
     override val lat: Double? = null,
     override val lon: Double? = null,

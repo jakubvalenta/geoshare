@@ -8,9 +8,13 @@ import org.junit.Test
 import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.mock
 import page.ooooo.geoshare.R
+import page.ooooo.geoshare.data.di.FakeConversionCache
 import page.ooooo.geoshare.data.di.FakeInputRepository
+import page.ooooo.geoshare.data.di.FakeUserPreferenceRepository
 import page.ooooo.geoshare.data.geo.Source
 import page.ooooo.geoshare.data.geo.WGS84Point
+import page.ooooo.geoshare.data.inputs.BasicOfflineInput
+import page.ooooo.geoshare.data.inputs.DebugInputGroup
 import page.ooooo.geoshare.data.inputs.MatchedInput
 import page.ooooo.geoshare.data.inputs.ParseResult
 import page.ooooo.geoshare.data.log.FakeLog
@@ -277,5 +281,70 @@ class DataParsedTest {
             ),
             state.transition(stateContext),
         )
+    }
+
+    @Test
+    fun transition_whenLastPointHasCoordinates_storesResultInCache() = runTest {
+        val cache = FakeConversionCache()
+        val stateContext = ConversionStateContext(
+            cache = cache,
+            log = log,
+            resources = resources,
+            userPreferenceRepository = FakeUserPreferenceRepository(),
+        )
+        val results: Results = mapOf(matchedInput to ParseResult.Success(points))
+        val state = DataParsed(source, matchedInput, permission = null, results)
+        assertEquals(
+            ConversionSucceeded(source, matchedInput, points),
+            state.transition(stateContext),
+        )
+        assertEquals(mapOf(source to ParseResult.Success(points)), cache.results)
+    }
+
+    @Test
+    fun transition_whenLastPointHasNameOnly_storesResultInCache() = runTest {
+        val cache = FakeConversionCache()
+        val stateContext = ConversionStateContext(
+            cache = cache,
+            log = log,
+            resources = resources,
+            userPreferenceRepository = FakeUserPreferenceRepository(),
+        )
+        val points = persistentListOf(WGS84Point(name = "bar", source = Source.GENERATED))
+        val results: Results = mapOf(matchedInput to ParseResult.Success(points))
+        val state = DataParsed(source, matchedInput, permission = null, results)
+        assertEquals(
+            ConversionSucceeded(source, matchedInput, points),
+            state.transition(stateContext),
+        )
+        assertEquals(mapOf(source to ParseResult.Success(points)), cache.results)
+    }
+
+    @Test
+    fun transition_whenInputIsNotCacheEnabled_doesNotStoreResultInCache() = runTest {
+        val cache = FakeConversionCache()
+        val stateContext = ConversionStateContext(
+            cache = cache,
+            log = log,
+            resources = resources,
+            userPreferenceRepository = FakeUserPreferenceRepository(),
+        )
+        val input = object : BasicOfflineInput {
+            override fun getName(resources: Resources) = "Test Input"
+            override val group = DebugInputGroup
+            override val cacheEnabled = false
+
+            override fun parse(match: String, resources: Resources): ParseResult {
+                throw NotImplementedError()
+            }
+        }
+        val matchedInput = MatchedInput(input, source)
+        val results: Results = mapOf(matchedInput to ParseResult.Success(points))
+        val state = DataParsed(source, matchedInput, permission = null, results)
+        assertEquals(
+            ConversionSucceeded(source, matchedInput, points),
+            state.transition(stateContext),
+        )
+        assertEquals(emptyMap<String, ParseResult.Success>(), cache.results)
     }
 }

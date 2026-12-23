@@ -313,6 +313,34 @@ object AutomationDelayPreference : DurationPreference {
     override fun getValue(values: UserPreferenceValues) = values.automationDelay
 }
 
+object CacheExpirationPreference : OptionsPreference<CacheExpiration> {
+    val key = stringPreferencesKey("cache_expiration")
+    override val default = CacheExpiration.ONE_HOUR
+    val loading = default
+
+    override fun getValue(values: UserPreferenceValues) = values.cacheExpiration
+
+    /**
+     * The preference is stored as expiration time in seconds.
+     */
+    override fun getValue(preferences: Preferences, log: Log): CacheExpiration =
+        preferences[key]?.let { storedValue ->
+            CacheExpiration.entries.firstOrNull { it.duration.inWholeSeconds.toString() == storedValue }
+        } ?: default
+
+    override fun setValue(preferences: MutablePreferences, value: CacheExpiration, log: Log) {
+        preferences[key] = value.duration.inWholeSeconds.toString()
+    }
+
+    fun getOptionGroups(): List<List<CacheExpiration>> = listOf(
+        listOf(
+            CacheExpiration.ONE_HOUR,
+            CacheExpiration.TWENTY_FOUR_HOURS,
+            CacheExpiration.OFF,
+        ),
+    )
+}
+
 object CachedPurchasePreference : TextPreference<CachedPurchase?> {
     override val key = stringPreferencesKey("cached_purchase")
     override val default = null
@@ -514,6 +542,7 @@ data class UserPreferenceValues(
     val automationDelay: Duration = AutomationDelayPreference.loading,
     val cachedServerToken: CachedServerToken? = CachedServerTokenPreference.loading,
     val cachedPurchase: CachedPurchase? = CachedPurchasePreference.loading,
+    val cacheExpiration: CacheExpiration = CacheExpirationPreference.loading,
     val changelogShownForVersionCode: Int? = ChangelogShownForVersionCodePreference.loading,
     val connectionPermission: Permission = ConnectionPermissionPreference.loading,
     val coordinateFormat: CoordinateFormat = CoordinateFormatPreference.loading,

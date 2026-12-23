@@ -6,6 +6,7 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.mockito.kotlin.mock
+import page.ooooo.geoshare.data.di.FakeConversionCache
 import page.ooooo.geoshare.data.di.FakeInputRepository
 import page.ooooo.geoshare.data.di.FakeUserPreferenceRepository
 import page.ooooo.geoshare.data.geo.Source
@@ -248,6 +249,74 @@ class InputMatchedTest {
         val state = InputMatched(source, matchedInput, Permission.NEVER, results)
         assertEquals(
             PermissionDenied(source, matchedInput, results),
+            state.transition(stateContext),
+        )
+    }
+
+    @Test
+    fun transition_whenCacheHasResult_returnsConversionSucceeded() = runTest {
+        val cachedPoints = persistentListOf(WGS84Point(3.0, 4.0, source = Source.GENERATED))
+        val cache = FakeConversionCache().apply {
+            results[source] = ParseResult.Success(cachedPoints)
+        }
+        val stateContext = ConversionStateContext(
+            cache = cache,
+            log = log,
+            resources = resources,
+            userPreferenceRepository = FakeUserPreferenceRepository(
+                UserPreferenceValues(connectionPermission = Permission.ASK)
+            ),
+        )
+        val state = InputMatched(source, matchedInput, permission = null, results)
+        assertEquals(
+            ConversionSucceeded(source, matchedInput, cachedPoints),
+            state.transition(stateContext),
+        )
+    }
+
+    @Test
+    fun transition_whenCacheHasNoResult_returnsPermissionRequested() = runTest {
+        val stateContext = ConversionStateContext(
+            cache = FakeConversionCache(),
+            log = log,
+            resources = resources,
+            userPreferenceRepository = FakeUserPreferenceRepository(
+                UserPreferenceValues(connectionPermission = Permission.ASK)
+            ),
+        )
+        val state = InputMatched(source, matchedInput, permission = null, results)
+        assertEquals(
+            PermissionRequested(source, matchedInput, results),
+            state.transition(stateContext),
+        )
+    }
+
+    @Test
+    fun transition_whenInputIsNotCacheEnabled_returnsPermissionRequested() = runTest {
+        val input = object : BasicOnlineInput {
+            override fun getName(resources: Resources) = "Test Input"
+            override val group = DebugInputGroup
+            override val cacheEnabled = false
+
+            override suspend fun parse(match: String, resources: Resources, fetchTools: FetchTools): ParseResult {
+                throw NotImplementedError()
+            }
+        }
+        val matchedInput = MatchedInput(input, source)
+        val cache = FakeConversionCache().apply {
+            results[source] = ParseResult.Success(persistentListOf(WGS84Point(3.0, 4.0, source = Source.GENERATED)))
+        }
+        val stateContext = ConversionStateContext(
+            cache = cache,
+            log = log,
+            resources = resources,
+            userPreferenceRepository = FakeUserPreferenceRepository(
+                UserPreferenceValues(connectionPermission = Permission.ASK)
+            ),
+        )
+        val state = InputMatched(source, matchedInput, permission = null, results)
+        assertEquals(
+            PermissionRequested(source, matchedInput, results),
             state.transition(stateContext),
         )
     }
