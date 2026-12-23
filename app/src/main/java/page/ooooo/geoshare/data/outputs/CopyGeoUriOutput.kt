@@ -16,7 +16,7 @@ class CopyGeoUriOutput @Inject constructor(
     private val coordinateConverter: CoordinateConverter,
     private val uriQuote: UriQuote,
 ) : BasicOutput<Point> {
-    override val id = "CopyGeoUriOutput"
+    override val id = "CopyGeoUriOutput(value=$value)"
     override val category = OutputCategory.COPY_LINK
     override val smallIcon = ResourceIconDescriptor(R.drawable.language_24px)
 
@@ -35,7 +35,8 @@ class CopyGeoUriOutput @Inject constructor(
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
         if (javaClass != other?.javaClass) return false
-        return other is CopyGeoUriOutput
+        other as CopyGeoUriOutput
+        return value == other.value
     }
 
     override fun hashCode() = javaClass.hashCode()

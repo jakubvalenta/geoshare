@@ -25,10 +25,10 @@ class LocationActivityOutputReadyTest {
         val location = WGS84Point(3.0, 4.0, source = Source.GENERATED)
         val result = OutputResult.SUCCEEDED
         val output = object : LocationActivityOutput<Point> {
-            override val id = "TestOutput"
+            override val value = WGS84Point.Kilimanjaro
+            override val id = "TestOutput(value=$value)"
             override val category = OutputCategory.OPEN_APP
             override val smallIcon = null
-            override val value = WGS84Point.Kilimanjaro
             override val activity = FileActivity(PackageNames.TOMTOM, FileType.GPX_ONE_POINT)
 
             override suspend fun execute(location: Point, context: Context) = result

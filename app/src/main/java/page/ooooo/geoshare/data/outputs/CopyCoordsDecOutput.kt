@@ -14,7 +14,7 @@ class CopyCoordsDecOutput @Inject constructor(
     override val value: Point,
     private val coordinateConverter: CoordinateConverter,
 ) : BasicOutput<Point> {
-    override val id = "CopyCoordsDecOutput"
+    override val id = "CopyCoordsDecOutput(value=$value)"
     override val category = OutputCategory.COPY_COORDS
     override val smallIcon = ResourceIconDescriptor(R.drawable.content_copy_24px)
 
@@ -33,7 +33,8 @@ class CopyCoordsDecOutput @Inject constructor(
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
         if (javaClass != other?.javaClass) return false
-        return other is CopyCoordsDecOutput
+        other as CopyCoordsDecOutput
+        return value == other.value
     }
 
     override fun hashCode() = javaClass.hashCode()

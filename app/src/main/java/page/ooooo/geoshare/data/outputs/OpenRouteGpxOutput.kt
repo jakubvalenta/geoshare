@@ -19,7 +19,7 @@ class OpenRouteGpxOutput @Inject constructor(
     private val coordinateConverter: CoordinateConverter,
     private val log: Log,
 ) : ActivityOutput<Points> {
-    override val id = "OpenRouteGpxOutput(activity=$activity)"
+    override val id = "OpenRouteGpxOutput(value=$value, activity=$activity)"
     override val category = OutputCategory.OPEN_APP
     override val smallIcon = ResourceIconDescriptor(R.drawable.route_24px)
 
@@ -41,7 +41,7 @@ class OpenRouteGpxOutput @Inject constructor(
         if (this === other) return true
         if (javaClass != other?.javaClass) return false
         other as OpenRouteGpxOutput
-        return activity == other.activity
+        return value == other.value && activity == other.activity
     }
 
     override fun hashCode() = activity.hashCode()

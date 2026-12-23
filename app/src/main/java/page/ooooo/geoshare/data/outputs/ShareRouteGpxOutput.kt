@@ -15,7 +15,7 @@ class ShareRouteGpxOutput @Inject constructor(
     override val value: Points,
     private val coordinateConverter: CoordinateConverter,
 ) : BasicOutput<Points> {
-    override val id = "ShareRouteGpxOutput"
+    override val id = "ShareRouteGpxOutput(value=$value)"
     override val category = OutputCategory.SHARE_FILE
     override val smallIcon = ResourceIconDescriptor(R.drawable.route_24px)
 
@@ -38,7 +38,8 @@ class ShareRouteGpxOutput @Inject constructor(
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
         if (javaClass != other?.javaClass) return false
-        return other is ShareRouteGpxOutput
+        other as ShareRouteGpxOutput
+        return value == other.value
     }
 
     override fun hashCode() = javaClass.hashCode()

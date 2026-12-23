@@ -25,7 +25,7 @@ class SendPointOutput @Inject constructor(
     private val coordinateConverter: CoordinateConverter,
     private val uriQuote: UriQuote,
 ) : ActivityOutput<Point> {
-    override val id = "SendPointOutput(activity=$activity)"
+    override val id = "SendPointOutput(value=$value, activity=$activity)"
     override val category = OutputCategory.OPEN_APP
     override val smallIcon = ImageVectorIconDescriptor(Icons.AutoMirrored.Default.Send)
 
@@ -51,7 +51,7 @@ class SendPointOutput @Inject constructor(
         if (this === other) return true
         if (javaClass != other?.javaClass) return false
         other as SendPointOutput
-        return activity == other.activity
+        return value == other.value && activity == other.activity
     }
 
     override fun hashCode() = activity.hashCode()

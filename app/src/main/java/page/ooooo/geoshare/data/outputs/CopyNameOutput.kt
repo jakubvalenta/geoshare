@@ -13,7 +13,7 @@ import page.ooooo.geoshare.data.geo.Point
  * Only available when the point actually has a name.
  */
 data class CopyNameOutput(override val value: Point) : BasicOutput<Point> {
-    override val id = "CopyNameOutput"
+    override val id = "CopyNameOutput(value=$value)"
     override val category = OutputCategory.COPY_NAME
     override val smallIcon = ResourceIconDescriptor(R.drawable.content_copy_24px)
 

@@ -22,7 +22,7 @@ class ShareLinkUriOutput @Inject constructor(
     private val coordinateConverter: CoordinateConverter,
     private val uriQuote: UriQuote,
 ) : BasicOutput<Point> {
-    override val id = "ShareLinkUriOutput(link.uuid=${link.uuid})"
+    override val id = "ShareLinkUriOutput(value=$value, link.uuid=${link.uuid})"
     override val category = OutputCategory.SHARE_URI
     override val smallIcon = when (link.type) {
         LinkType.DISPLAY -> ResourceIconDescriptor(R.drawable.location_on_24px)
@@ -57,7 +57,7 @@ class ShareLinkUriOutput @Inject constructor(
         if (this === other) return true
         if (javaClass != other?.javaClass) return false
         other as ShareLinkUriOutput
-        return link == other.link
+        return value == other.value && link == other.link
     }
 
     override fun hashCode() = link.hashCode()

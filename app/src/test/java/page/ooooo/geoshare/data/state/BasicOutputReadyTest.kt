@@ -20,10 +20,10 @@ class BasicOutputReadyTest {
     fun execute_executesOutputAndReturnsOutputRan() = runTest {
         val result = OutputResult.SUCCEEDED
         val output = object : BasicOutput<Point> {
-            override val id = "TestOutput"
+            override val value = WGS84Point.Kilimanjaro
+            override val id = "TestOutput(value=$value)"
             override val category = OutputCategory.COPY_COORDS
             override val smallIcon = null
-            override val value = WGS84Point.Kilimanjaro
 
             override suspend fun execute(context: Context) = result
 

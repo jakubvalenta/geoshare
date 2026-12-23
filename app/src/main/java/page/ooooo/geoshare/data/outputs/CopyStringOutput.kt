@@ -7,7 +7,7 @@ import page.ooooo.geoshare.data.android.AppDetails
 import page.ooooo.geoshare.data.android.copyToClipboard
 
 data class CopyStringOutput(override val value: String) : BasicOutput<String> {
-    override val id = "CopyStringOutput"
+    override val id = "CopyStringOutput(value=$value)"
     override val category = OutputCategory.COPY_LINK
     override val smallIcon = ResourceIconDescriptor(R.drawable.content_copy_24px)
 

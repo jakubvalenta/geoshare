@@ -6,10 +6,10 @@ import page.ooooo.geoshare.R
 import page.ooooo.geoshare.data.android.AppDetails
 
 object NoopOutput : BasicOutput<Unit> {
-    override val id = "NoopOutput"
+    override val value = Unit
+    override val id = "NoopOutput(value=$value)"
     override val category = OutputCategory.NOOP
     override val smallIcon = null
-    override val value = Unit
 
     override suspend fun execute(context: Context) = OutputResult.SUCCEEDED
 

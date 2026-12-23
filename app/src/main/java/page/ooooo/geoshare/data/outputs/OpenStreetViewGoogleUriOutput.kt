@@ -22,7 +22,7 @@ class OpenStreetViewGoogleUriOutput @Inject constructor(
     private val coordinateConverter: CoordinateConverter,
     private val uriQuote: UriQuote,
 ) : ActivityOutput<Point> {
-    override val id = "OpenStreetViewGoogleUriOutput(activity=$activity)"
+    override val id = "OpenStreetViewGoogleUriOutput(value=$value, activity=$activity)"
     override val category = OutputCategory.OPEN_APP
     override val smallIcon = ResourceIconDescriptor(R.drawable.streetview_24px)
 
@@ -42,7 +42,7 @@ class OpenStreetViewGoogleUriOutput @Inject constructor(
         if (this === other) return true
         if (javaClass != other?.javaClass) return false
         other as OpenStreetViewGoogleUriOutput
-        return activity == other.activity
+        return value == other.value && activity == other.activity
     }
 
     override fun hashCode() = activity.hashCode()

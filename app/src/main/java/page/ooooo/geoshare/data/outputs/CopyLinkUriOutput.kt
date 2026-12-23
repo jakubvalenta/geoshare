@@ -19,7 +19,7 @@ class CopyLinkUriOutput @Inject constructor(
     private val coordinateConverter: CoordinateConverter,
     private val uriQuote: UriQuote,
 ) : BasicOutput<Point> {
-    override val id = "CopyLinkUriOutput"
+    override val id = "CopyLinkUriOutput(value=$value, link.uuid=${link.uuid})"
     override val category = OutputCategory.COPY_LINK
     override val smallIcon = ResourceIconDescriptor(R.drawable.content_copy_24px)
 
@@ -50,7 +50,7 @@ class CopyLinkUriOutput @Inject constructor(
         if (this === other) return true
         if (javaClass != other?.javaClass) return false
         other as CopyLinkUriOutput
-        return link == other.link
+        return value == other.value && link == other.link
     }
 
     override fun hashCode() = link.hashCode()

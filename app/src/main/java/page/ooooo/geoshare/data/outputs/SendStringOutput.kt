@@ -10,8 +10,7 @@ class SendStringOutput(
     override val value: String,
     override val activity: TextActivity,
 ) : ActivityOutput<String> {
-    // TODO Add value to id
-    override val id = "SendStringOutput(activity=$activity)"
+    override val id = "SendStringOutput(value=$value, activity=$activity)"
     override val category = OutputCategory.OPEN_APP
     override val smallIcon = null
 
@@ -22,12 +21,11 @@ class SendStringOutput(
     override fun getLabel(appDetails: AppDetails, resources: Resources) =
         appDetails[activity.packageName]?.label.orEmpty()
 
-    // TODO Add value to equals
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
         if (javaClass != other?.javaClass) return false
         other as SendStringOutput
-        return activity == other.activity
+        return value == other.value && activity == other.activity
     }
 
     override fun hashCode() = activity.hashCode()

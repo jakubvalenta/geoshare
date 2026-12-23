@@ -22,10 +22,10 @@ class FileOutputReadyTest {
         val uri: Uri = mock()
         val result = OutputResult.SUCCEEDED
         val output = object : FileOutput<Point> {
-            override val id = "TestOutput"
+            override val value = WGS84Point.Kilimanjaro
+            override val id = "TestOutput(value=$value)"
             override val category = OutputCategory.SAVE_FILE
             override val smallIcon = null
-            override val value = WGS84Point.Kilimanjaro
 
             override suspend fun execute(uri: Uri, context: Context) = result
 

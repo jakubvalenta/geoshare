@@ -17,7 +17,7 @@ class SaveRouteGpxOutput @Inject constructor(
     override val value: Points,
     private val coordinateConverter: CoordinateConverter,
 ) : FileOutput<Points> {
-    override val id = "SaveRouteGpxOutput"
+    override val id = "SaveRouteGpxOutput(value=$value)"
     override val category = OutputCategory.SAVE_FILE
     override val smallIcon = ResourceIconDescriptor(R.drawable.download_24px)
 
@@ -47,7 +47,8 @@ class SaveRouteGpxOutput @Inject constructor(
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
         if (javaClass != other?.javaClass) return false
-        return other is SaveRouteGpxOutput
+        other as SaveRouteGpxOutput
+        return value == other.value
     }
 
     override fun hashCode() = javaClass.hashCode()

@@ -23,7 +23,7 @@ class OpenDisplayMagicEarthUriOutput @Inject constructor(
     private val coordinateConverter: CoordinateConverter,
     private val uriQuote: UriQuote,
 ) : ActivityOutput<Point> {
-    override val id = "OpenDisplayMagicEarthUriOutput(activity=$activity)"
+    override val id = "OpenDisplayMagicEarthUriOutput(value=$value, activity=$activity)"
     override val category = OutputCategory.OPEN_APP
     override val smallIcon = ResourceIconDescriptor(R.drawable.location_on_24px)
 
@@ -40,7 +40,7 @@ class OpenDisplayMagicEarthUriOutput @Inject constructor(
         if (this === other) return true
         if (javaClass != other?.javaClass) return false
         other as OpenDisplayMagicEarthUriOutput
-        return activity == other.activity
+        return value == other.value && activity == other.activity
     }
 
     override fun hashCode() = activity.hashCode()

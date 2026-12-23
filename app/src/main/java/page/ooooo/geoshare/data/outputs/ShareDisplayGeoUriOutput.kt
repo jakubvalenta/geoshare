@@ -16,7 +16,7 @@ class ShareDisplayGeoUriOutput @Inject constructor(
     private val coordinateConverter: CoordinateConverter,
     private val uriQuote: UriQuote,
 ) : BasicOutput<Point> {
-    override val id = "ShareDisplayGeoUriOutput"
+    override val id = "ShareDisplayGeoUriOutput(value=$value)"
     override val category = OutputCategory.SHARE_URI
     override val smallIcon = ResourceIconDescriptor(R.drawable.location_on_24px)
 
@@ -32,7 +32,8 @@ class ShareDisplayGeoUriOutput @Inject constructor(
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
         if (javaClass != other?.javaClass) return false
-        return other is ShareDisplayGeoUriOutput
+        other as ShareDisplayGeoUriOutput
+        return value == other.value
     }
 
     override fun hashCode() = javaClass.hashCode()

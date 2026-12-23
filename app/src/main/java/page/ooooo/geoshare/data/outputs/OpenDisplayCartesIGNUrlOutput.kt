@@ -23,7 +23,7 @@ class OpenDisplayCartesIGNUrlOutput @Inject constructor(
     private val coordinateConverter: CoordinateConverter,
     private val uriQuote: UriQuote,
 ) : ActivityOutput<Point> {
-    override val id = "OpenDisplayCartesIGNUrlOutput(activity=$activity)"
+    override val id = "OpenDisplayCartesIGNUrlOutput(value=$value, activity=$activity)"
     override val category = OutputCategory.OPEN_APP
     override val smallIcon = ResourceIconDescriptor(R.drawable.location_on_24px)
 
@@ -47,7 +47,7 @@ class OpenDisplayCartesIGNUrlOutput @Inject constructor(
         if (this === other) return true
         if (javaClass != other?.javaClass) return false
         other as OpenDisplayCartesIGNUrlOutput
-        return activity == other.activity
+        return value == other.value && activity == other.activity
     }
 
     override fun hashCode() = activity.hashCode()

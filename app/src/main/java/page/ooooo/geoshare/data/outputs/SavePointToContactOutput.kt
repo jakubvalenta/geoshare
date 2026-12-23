@@ -19,7 +19,7 @@ class SavePointToContactOutput @Inject constructor(
     override val value: Point,
     private val coordinateConverter: CoordinateConverter,
 ) : BasicOutput<Point> {
-    override val id = "SavePointToContactOutput"
+    override val id = "SavePointToContactOutput(value=$value)"
     override val category = OutputCategory.SAVE_TO_CONTACT
     override val smallIcon = ImageVectorIconDescriptor(Icons.Default.AccountBox)
 
@@ -36,7 +36,8 @@ class SavePointToContactOutput @Inject constructor(
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
         if (javaClass != other?.javaClass) return false
-        return other is SavePointToContactOutput
+        other as SavePointToContactOutput
+        return value == other.value
     }
 
     override fun hashCode() = javaClass.hashCode()

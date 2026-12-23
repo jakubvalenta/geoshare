@@ -13,7 +13,7 @@ class OpenUnknownUriOutput(
     override val value: String,
     override val activity: UriActivity,
 ) : ActivityOutput<String> {
-    override val id = "OpenUnknownUriOutput(activity=$activity)"
+    override val id = "OpenUnknownUriOutput(value=$value, activity=$activity)"
     override val category = OutputCategory.OPEN_APP
     override val smallIcon = null
 
@@ -27,7 +27,7 @@ class OpenUnknownUriOutput(
         if (this === other) return true
         if (javaClass != other?.javaClass) return false
         other as OpenUnknownUriOutput
-        return activity == other.activity
+        return value == other.value && activity == other.activity
     }
 
     override fun hashCode() = activity.hashCode()
