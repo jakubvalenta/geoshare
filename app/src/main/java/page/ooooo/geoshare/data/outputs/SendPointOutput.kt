@@ -29,7 +29,7 @@ class SendPointOutput @Inject constructor(
     override val category = OutputCategory.OPEN_APP
     override val smallIcon = ImageVectorIconDescriptor(Icons.AutoMirrored.Default.Send)
 
-    fun getUriString(): String? =
+    fun getText(): String? =
         GoogleMapsUriFormatter.formatDisplayUriString(
             coordinateConverter.toSrs(value, Srs.GCJ02_MAINLAND_CHINA),
             activity.packageName.packageNameToGoogleMapsUriFlavor(),
@@ -37,12 +37,12 @@ class SendPointOutput @Inject constructor(
         )
 
     override suspend fun execute(context: Context) =
-        getUriString()
+        getText()
             ?.let { text -> context.sendTextViaApp(text, activity.packageName, activity.mimeType) }
             .toOutputResult(openedApp = true)
 
     override fun isEnabled() =
-        !getUriString().isNullOrEmpty()
+        !getText().isNullOrEmpty()
 
     override fun getLabel(appDetails: AppDetails, resources: Resources) =
         resources.getString(R.string.output_send)

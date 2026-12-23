@@ -5,7 +5,9 @@ import android.content.Intent
 import android.content.res.Resources
 import page.ooooo.geoshare.R
 import page.ooooo.geoshare.data.android.AppDetails
+import page.ooooo.geoshare.data.android.DefaultIntentBuilder
 import page.ooooo.geoshare.data.android.IgoActivity
+import page.ooooo.geoshare.data.android.IntentBuilder
 import page.ooooo.geoshare.data.android.startActivityOrFalse
 import page.ooooo.geoshare.data.geo.CoordinateConverter
 import page.ooooo.geoshare.data.geo.Point
@@ -23,22 +25,26 @@ class OpenIgoOutput @Inject constructor(
     override val category = OutputCategory.OPEN_APP
     override val smallIcon = ResourceIconDescriptor(R.drawable.navigation_24px)
 
-    override suspend fun execute(context: Context) =
+    fun setIntentProperties(builder: IntentBuilder): IntentBuilder? =
         coordinateConverter.toWGS84(value).let { wgs84Point ->
             wgs84Point.lat?.let { wgs84Lat ->
                 wgs84Point.lon?.let { wgs84Lon ->
-                    Intent("com.navngo.igo.javaclient.NAVIGATE_TO").apply {
-                        setPackage(activity.packageName)
+                    builder.apply {
+                        action = "com.navngo.igo.javaclient.NAVIGATE_TO"
+                        `package` = activity.packageName
                         setClassName(activity.packageName, "com.navngo.igo.javaclient.MainActivity")
                         addCategory(Intent.CATEGORY_DEFAULT)
                         type = "vnd.navngo.igo.item/address"
                         putExtra("com.navngo.igo.address.LATITUDE", wgs84Lat)
                         putExtra("com.navngo.igo.address.LONGITUDE", wgs84Lon)
                     }
-                        .let { intent -> context.startActivityOrFalse(intent) }
                 }
             }
         }
+
+    override suspend fun execute(context: Context) =
+        setIntentProperties(DefaultIntentBuilder())
+            ?.let { builder -> context.startActivityOrFalse(builder.build()) }
             .toOutputResult(openedApp = true)
 
     override fun isEnabled(): Boolean =

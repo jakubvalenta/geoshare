@@ -39,7 +39,6 @@ class OpenDisplayCartesIGNUrlOutput @Inject constructor(
             ?.let { uriString -> context.openUriInApp(uriString, activity.packageName) }
             .toOutputResult(openedApp = true)
 
-
     override fun getLabel(appDetails: AppDetails, resources: Resources) =
         resources.getString(R.string.output_open_display)
 
