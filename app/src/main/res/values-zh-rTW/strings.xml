@@ -90,4 +90,20 @@
     <string name="user_preferences_automation_nothing">什麼也沒有</string>
     <string name="user_preferences_automation_title">自動地</string>
     <string name="not_available">無法使用</string>
+    <string name="billing_offers_empty">%1$s在您所在區域無法使用</string>
+    <string name="billing_one_time">一次性付款</string>
+    <string name="billing_order_history">訂單記錄</string>
+    <string name="billing_pricing">定價</string>
+    <string name="billing_pro_feature">進階版功能</string>
+    <string name="billing_purchase_button">結帳</string>
+    <string name="billing_purchase_success">感謝您購買%1$s</string>
+    <string name="billing_refund_description">您可以在購買後48小時內辦理退款</string>
+    <string name="billing_status_expired">您的訂閱即將到期</string>
+    <string name="billing_status_pending">您的付款待處理</string>
+    <string name="billing_subscription_cancel_description">隨時取消</string>
+    <string name="conversion_succeeded_hide">隱藏</string>
+    <string name="conversion_succeeded_location_failed">尋找位置失敗</string>
+    <string name="conversion_succeeded_location_loading_indicator_title">正在尋找位置中…</string>
+    <string name="conversion_succeeded_location_rationale_dialog_title">開啟定位權限？</string>
+    <string name="conversion_succeeded_copy_name">複製名稱</string>
 </resources>
