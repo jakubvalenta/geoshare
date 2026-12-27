@@ -1,6 +1,6 @@
 Partagez un lien de carte avec GeoShare et l'application l'ouvrira dans une autre application de cartographie installée.
 
-<b>Liens de cartes compatibles</b>
+<b>Liens de cartes pris en charge</b>
 
 - Google Maps
 - Apple Maps
@@ -10,40 +10,45 @@ Partagez un lien de carte avec GeoShare et l'application l'ouvrira dans une autr
 - Cartes IGN
 - CoMaps
 - HERE WeGo
+- Kagi Maps
 - Magic Earth
+- MapQuest
 - Maps.me
 - Mapy.com
 - OpenStreetMap
 - Organic Maps
 - OsmAnd
-- Codes Plus (uniquement à l'international)
+- Plus Codes (codes globaux uniquement)
 - Urbi
 - Waze
+- Yahoo! Maps
 - Yandex Maps
 - coordonnées
 
+GeoShare n'est affilié à aucun des services mentionnés et n'est approuvé par aucun d'entre eux.
+
 <b>Exemples d'utilisation</b>
 
-Si quelqu'un vous envoie un lien Google Maps, mais que vous préférez utiliser OpenStreetMap, vous pouvez rapidement <b>ouvrir le même lieu</b> dans OsmAnd ou Organic Maps.
+Lorsque quelqu'un vous envoie un lien Google Maps, mais que vous préférez utiliser OpenStreetMap, vous pouvez rapidement <b>ouvrir le même lieu</b> dans OsmAnd ou Organic Maps.
 
-Si vous utilisez Google Maps pour trouver des lieux, mais que vous préférez une autre application pour la navigation, vous pouvez facilement passer de Google Maps à votre <b>application de navigation</b> préférée.
+Si vous aimez Google Maps pour trouver des lieux, mais que vous préférez une autre application pour la navigation, vous pouvez facilement passer de Google Maps à votre <b>application de navigation</b> préférée.
 
 <b>Autres fonctionnalités</b>
 
 - Affiche les <b>coordonnées géographiques</b> d'un lien de carte et permet de les copier dans le presse-papiers dans différents formats, par exemple sous forme de lien geo:.
 - Affiche tous les points d'un lien de <b>liste de lieux</b>.
-- Permet d'exécuter une action <b>automatiquement</b> lors du traitement d'un lien de carte.
-- Permet de <b>lancer la navigation</b> dans toutes les applications qui prennent cette fonctionnalité en charge, y compris TomTom.
-- Permet d'ouvrir un lieu dans <b>des cartes Web</b>, qu'elles soient préinstallées ou de votre choix.
-- Permet d'enregistrer une position au format <b>GPX</b>.
-- Permet d'envoyer une position via une <b>application de messagerie</b>.
-- Permet d'enregistrer une position dans un <b>contact</b>.
-- Gestion des tentatives de connexion en cas de <b>connexion Internet instable</b>.
-- Permet de <b>coller</b> les liens de carte directement dans l'application, sans avoir à les partager.
-- Interface adaptée aux <b>tablettes</b>.
+- Permet d'effectuer une action <b>automatiquement</b> lorsqu'un lien de carte est traité. (Fonctionnalité Pro)
+- Permet de <b>lancer la navigation</b> dans toutes les applications qui la prennent en charge, y compris TomTom.
+- Permet d'ouvrir un lieu dans des <b>cartes web</b>, préinstallées ou ajoutées par vos soins. (Fonctionnalité Pro)
+- Permet d'enregistrer un lieu sous forme de <b>fichier GPX</b>.
+- Permet d'envoyer un lieu via une <b>application de messagerie</b>.
+- Permet d'enregistrer un lieu dans un <b>contact</b>.
+- Réessaie en cas de <b>connexion Internet instable</b>.
+- Permet de <b>coller des liens de cartes</b> directement dans l'application, au lieu de les partager avec elle.
+- L'interface s'adapte aux <b>tablettes</b>.
 
-<b>Fonctionnement et confidentialité</b>
+<b>Fonctionnement et respect de la vie privée</b>
 
-GeoShare convertit les liens de cartes (par exemple, https://maps.app.goo.gl/...) en liens geo: compatibles avec d'autres applications de cartographie. La création d'un lien geo: nécessite des coordonnées géographiques. GeoShare les extrait de l'URL de la carte.
+GeoShare convertit les liens de cartes (par exemple https://maps.app.goo.gl/...) en liens geo: qui peuvent être ouverts par d'autres applications de cartographie. Pour créer un lien geo:, les coordonnées géographiques sont nécessaires. GeoShare les lit depuis l'URL de la carte.
 
-Cependant, certaines URL de cartes ne contiennent pas de coordonnées. Dans ce cas, GeoShare vous <b>demandera l'autorisation de vous connecter au service de cartographie (Google Maps, Apple Maps, etc.)</b> et récupérera les coordonnées à partir des en-têtes HTTP ou du code HTML du lien. Pour plus d'informations, consultez la FAQ de l'application.
+Cependant, toutes les URL de cartes ne contiennent pas de coordonnées. Dans ce cas, GeoShare vous <b>demandera l'autorisation de se connecter au service de cartographie (Google Maps, Apple Maps, etc.)</b> pour lire les coordonnées depuis les en-têtes HTTP, le document HTML ou une API. Pour plus d'informations, consultez l'écran FAQ de l'application.
