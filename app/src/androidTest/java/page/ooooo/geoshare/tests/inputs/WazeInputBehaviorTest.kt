@@ -59,7 +59,7 @@ class WazeInputBehaviorTest : InputBehaviorTest {
         testUriFails(
             setOf(
                 "Route has expired.",
-                // TODO Add French
+                @Suppress("GrazieInspectionRunner", "SpellCheckingInspection") "L’itinéraire a expiré.",
             ),
             "https://www.waze.com/ul?a=share_drive&locale=fr&sd=73U16hXD2OJwGD1-Rw-sd&env=row&utm_source=waze_app&utm_campaign=share_drive",
             grantConnectionPermission = true,

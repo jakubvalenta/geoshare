@@ -7,13 +7,13 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 import org.mockito.kotlin.mock
-import page.ooooo.geoshare.data.di.FakeInputRepository
+import page.ooooo.geoshare.data.di.fakeInputRepository
 import page.ooooo.geoshare.data.geo.Source
 import page.ooooo.geoshare.data.geo.WGS84Point
 
 class WazeUriInputTest : InputTest {
     override val resources: Resources = mock()
-    private val input = FakeInputRepository.wazeUriInput
+    private val input = fakeInputRepository.wazeUriInput
 
     @Test
     fun match_fullUrl() {
@@ -158,37 +158,29 @@ class WazeUriInputTest : InputTest {
     fun parse_directionsPlace() = runTest {
         assertEquals(
             ParseResult.Success(
-                next = MatchedInput(
-                    FakeInputRepository.wazeHtmlInput,
-                    "https://www.waze.com/live-map/directions?to=place.w.2884104.28644432.6709020"
-                )
+                nextInputId = WazeHtmlInput.ID,
+                nextMatch = "https://www.waze.com/live-map/directions?to=place.w.2884104.28644432.6709020",
             ),
             input.parse("https://www.waze.com/live-map/directions?place=w.2884104.28644432.6709020"),
         )
         assertEquals(
             ParseResult.Success(
-                next = MatchedInput(
-                    FakeInputRepository.wazeHtmlInput,
-                    "https://www.waze.com/live-map/directions?to=place.w.2884104.28644432.6709020"
-                )
+                nextInputId = WazeHtmlInput.ID,
+                nextMatch = "https://www.waze.com/live-map/directions?to=place.w.2884104.28644432.6709020",
             ),
             input.parse("https://www.waze.com/live-map/directions?to=place.w.2884104.28644432.6709020"),
         )
         assertEquals(
             ParseResult.Success(
-                next = MatchedInput(
-                    FakeInputRepository.wazeHtmlInput,
-                    "https://www.waze.com/live-map/directions/cn-tower-front-st-w-301-toronto?to=place.w.2884104.28644432.6709020"
-                )
+                nextInputId = WazeHtmlInput.ID,
+                nextMatch = "https://www.waze.com/live-map/directions/cn-tower-front-st-w-301-toronto?to=place.w.2884104.28644432.6709020",
             ),
             input.parse("https://www.waze.com/live-map/directions/cn-tower-front-st-w-301-toronto?to=place.w.2884104.28644432.6709020"),
         )
         assertEquals(
             ParseResult.Success(
-                next = MatchedInput(
-                    FakeInputRepository.wazeHtmlInput,
-                    "https://www.waze.com/live-map/directions/potsdam-bb-de?to=place.ChIJt9Y6hM31qEcRm-yqC5j4ZcU&from=place.ChIJAVkDPzdOqEcRcDteW0YgIQQ"
-                )
+                nextInputId = WazeHtmlInput.ID,
+                nextMatch = "https://www.waze.com/live-map/directions/potsdam-bb-de?to=place.ChIJt9Y6hM31qEcRm-yqC5j4ZcU&from=place.ChIJAVkDPzdOqEcRcDteW0YgIQQ",
             ),
             input.parse("https://www.waze.com/live-map/directions/potsdam-bb-de?to=place.ChIJt9Y6hM31qEcRm-yqC5j4ZcU&from=place.ChIJAVkDPzdOqEcRcDteW0YgIQQ"),
         )
@@ -198,19 +190,15 @@ class WazeUriInputTest : InputTest {
     fun parse_place() = runTest {
         assertEquals(
             ParseResult.Success(
-                next = MatchedInput(
-                    FakeInputRepository.wazeHtmlInput,
-                    "https://www.waze.com/live-map/directions?to=place.w.2884104.28644432.6709020"
-                )
+                nextInputId = WazeHtmlInput.ID,
+                nextMatch = "https://www.waze.com/live-map/directions?to=place.w.2884104.28644432.6709020",
             ),
             input.parse("https://ul.waze.com/ul?venue_id=2884104.28644432.6709020&overview=yes&utm_campaign=default&utm_source=waze_website&utm_medium=lm_share_location"),
         )
         assertEquals(
             ParseResult.Success(
-                next = MatchedInput(
-                    FakeInputRepository.wazeHtmlInput,
-                    "https://www.waze.com/live-map/directions?to=place.w.2884104.28644432.6709020"
-                )
+                nextInputId = WazeHtmlInput.ID,
+                nextMatch = "https://www.waze.com/live-map/directions?to=place.w.2884104.28644432.6709020",
             ),
             input.parse("https://www.waze.com/ul?venue_id=2884104.28644432.6709020"),
         )
@@ -220,13 +208,15 @@ class WazeUriInputTest : InputTest {
     fun parse_route() = runTest {
         assertEquals(
             ParseResult.Success(
-                next = MatchedInput(FakeInputRepository.wazeApiInput, "test-token")
+                nextInputId = WazeApiInput.ID,
+                nextMatch = "test-token",
             ),
             input.parse("https://www.waze.com/ul?a=share_drive&locale=fr&sd=test-token&env=row&utm_source=waze_app&utm_campaign=share_drive"),
         )
         assertEquals(
             ParseResult.Success(
-                next = MatchedInput(FakeInputRepository.wazeApiInput, "test-token")
+                nextInputId = WazeApiInput.ID,
+                nextMatch = "test-token",
             ),
             input.parse("https://www.waze.com/live-map/meeting?token=test-token&locale=fr&env=row&utm_campaign=share_drive&utm_source=waze_app"),
         )

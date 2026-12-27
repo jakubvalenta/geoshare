@@ -4,9 +4,11 @@ import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
+import io.ktor.client.engine.HttpClientEngine
 import io.ktor.client.engine.mock.MockEngine
-import page.ooooo.geoshare.data.DefaultInputRepository
 import page.ooooo.geoshare.data.InputRepository
+import page.ooooo.geoshare.data.ServerRepository
+import page.ooooo.geoshare.data.UserPreferenceRepository
 import page.ooooo.geoshare.data.inputs.AmapShortLinkInput
 import page.ooooo.geoshare.data.inputs.AmapUriInput
 import page.ooooo.geoshare.data.inputs.AppleMapsHtmlInput
@@ -21,7 +23,6 @@ import page.ooooo.geoshare.data.inputs.DebugWebViewInput
 import page.ooooo.geoshare.data.inputs.GeoUriInput
 import page.ooooo.geoshare.data.inputs.GoogleMapsAddressApiInput
 import page.ooooo.geoshare.data.inputs.GoogleMapsHtmlInput
-import page.ooooo.geoshare.data.inputs.GoogleMapsInputGroup
 import page.ooooo.geoshare.data.inputs.GoogleMapsPlaceApiInput
 import page.ooooo.geoshare.data.inputs.GoogleMapsPlaceListInput
 import page.ooooo.geoshare.data.inputs.GoogleMapsShortLinkInput
@@ -53,8 +54,10 @@ import page.ooooo.geoshare.data.inputs.YandexMapsHtmlInput
 import page.ooooo.geoshare.data.inputs.YandexMapsShortLinkInput
 import page.ooooo.geoshare.data.inputs.YandexMapsUriInput
 import page.ooooo.geoshare.data.log.FakeLog
+import page.ooooo.geoshare.data.log.Log
 import page.ooooo.geoshare.data.network.ServerHttpClientFactory
 import page.ooooo.geoshare.data.uri.FakeUriQuote
+import page.ooooo.geoshare.data.uri.UriQuote
 import javax.inject.Singleton
 import kotlin.time.Clock
 
@@ -67,91 +70,113 @@ object InputRepositoryModule {
     fun provideInputRepository(
         amapShortLinkInput: AmapShortLinkInput,
         amapUriInput: AmapUriInput,
+        appleMapsHtmlInput: AppleMapsHtmlInput,
         appleMapsUriInput: AppleMapsUriInput,
         baiduMapShortLinkInput: BaiduMapShortLinkInput,
         baiduMapUriInput: BaiduMapUriInput,
+        baiduMapWebViewInput: BaiduMapWebViewInput,
         cartesIGNUriInput: CartesIGNUriInput,
         geoUriInput: GeoUriInput,
+        googleMapsAddressApiInput: GoogleMapsAddressApiInput,
+        googleMapsHtmlInput: GoogleMapsHtmlInput,
+        googleMapsPlaceApiInput: GoogleMapsPlaceApiInput,
+        googleMapsPlaceListInput: GoogleMapsPlaceListInput,
         googleMapsShortLinkInput: GoogleMapsShortLinkInput,
         googleMapsUriInput: GoogleMapsUriInput,
         googleNavigationUriInput: GoogleNavigationUriInput,
-        kagiMapsUriInput: KagiMapsUriInput,
         hereWeGoUriInput: HereWeGoUriInput,
+        kagiMapsUriInput: KagiMapsUriInput,
         magicEarthUriInput: MagicEarthUriInput,
         mapQuestHtmlInput: MapQuestHtmlInput,
         mapQuestUriInput: MapQuestUriInput,
         mapsMeUriInput: MapsMeUriInput,
         mapyComShortLinkInput: MapyComShortLinkInput,
         mapyComUriInput: MapyComUriInput,
+        openStreetMapApiInput: OpenStreetMapApiInput,
         openStreetMapUriInput: OpenStreetMapUriInput,
         osmAndUriInput: OsmAndUriInput,
         plusCodeUriInput: PlusCodeUriInput,
+        urbiHtmlInput: UrbiHtmlInput,
         urbiUriInput: UrbiUriInput,
+        wazeApiInput: WazeApiInput,
+        wazeHtmlInput: WazeHtmlInput,
         wazeUriInput: WazeUriInput,
         yahooMapsShortLinkInput: YahooMapsShortLinkInput,
         yahooMapsUriInput: YahooMapsUriInput,
+        yahooMapsWebViewInput: YahooMapsWebViewInput,
+        yandexMapsHtmlInput: YandexMapsHtmlInput,
         yandexMapsShortLinkInput: YandexMapsShortLinkInput,
         yandexMapsUriInput: YandexMapsUriInput,
     ): InputRepository =
-        DefaultInputRepository(
-            amapShortLinkInput,
-            amapUriInput,
-            appleMapsUriInput,
-            baiduMapShortLinkInput,
-            baiduMapUriInput,
-            cartesIGNUriInput,
-            CoordinateInput,
-            DebugUriInput,
-            geoUriInput,
-            googleMapsShortLinkInput,
-            googleMapsUriInput,
-            googleNavigationUriInput,
-            GoogleSearchUriInput,
-            kagiMapsUriInput,
-            hereWeGoUriInput,
-            magicEarthUriInput,
-            mapQuestHtmlInput,
-            mapQuestUriInput,
-            mapsMeUriInput,
-            mapyComShortLinkInput,
-            mapyComUriInput,
-            openStreetMapUriInput,
-            osmAndUriInput,
-            PlusCodeTextInput,
-            plusCodeUriInput,
-            urbiUriInput,
-            wazeUriInput,
-            yahooMapsShortLinkInput,
-            yahooMapsUriInput,
-            yandexMapsShortLinkInput,
-            yandexMapsUriInput,
+        InputRepository(
+            amapShortLinkInput = amapShortLinkInput,
+            amapUriInput = amapUriInput,
+            appleMapsHtmlInput = appleMapsHtmlInput,
+            appleMapsUriInput = appleMapsUriInput,
+            baiduMapShortLinkInput = baiduMapShortLinkInput,
+            baiduMapUriInput = baiduMapUriInput,
+            baiduMapWebViewInput = baiduMapWebViewInput,
+            cartesIGNUriInput = cartesIGNUriInput,
+            coordinateInput = CoordinateInput,
+            debugUriInput = DebugUriInput,
+            debugWebViewInput = DebugWebViewInput,
+            geoUriInput = geoUriInput,
+            googleMapsAddressApiInput = googleMapsAddressApiInput,
+            googleMapsHtmlInput = googleMapsHtmlInput,
+            googleMapsPlaceApiInput = googleMapsPlaceApiInput,
+            googleMapsPlaceListInput = googleMapsPlaceListInput,
+            googleMapsShortLinkInput = googleMapsShortLinkInput,
+            googleMapsUriInput = googleMapsUriInput,
+            googleNavigationUriInput = googleNavigationUriInput,
+            googleSearchUriInput = GoogleSearchUriInput,
+            hereWeGoUriInput = hereWeGoUriInput,
+            kagiMapsUriInput = kagiMapsUriInput,
+            magicEarthUriInput = magicEarthUriInput,
+            mapQuestHtmlInput = mapQuestHtmlInput,
+            mapQuestUriInput = mapQuestUriInput,
+            mapsMeUriInput = mapsMeUriInput,
+            mapyComShortLinkInput = mapyComShortLinkInput,
+            mapyComUriInput = mapyComUriInput,
+            openStreetMapApiInput = openStreetMapApiInput,
+            openStreetMapUriInput = openStreetMapUriInput,
+            osmAndUriInput = osmAndUriInput,
+            plusCodeTextInput = PlusCodeTextInput,
+            plusCodeUriInput = plusCodeUriInput,
+            urbiHtmlInput = urbiHtmlInput,
+            urbiUriInput = urbiUriInput,
+            wazeApiInput = wazeApiInput,
+            wazeHtmlInput = wazeHtmlInput,
+            wazeUriInput = wazeUriInput,
+            yahooMapsShortLinkInput = yahooMapsShortLinkInput,
+            yahooMapsUriInput = yahooMapsUriInput,
+            yahooMapsWebViewInput = yahooMapsWebViewInput,
+            yandexMapsHtmlInput = yandexMapsHtmlInput,
+            yandexMapsShortLinkInput = yandexMapsShortLinkInput,
+            yandexMapsUriInput = yandexMapsUriInput,
         )
 }
 
-object FakeInputRepository : InputRepository {
-    private val engine = MockEngine { throw NotImplementedError() }
-    private val log = FakeLog
-    private val serverRepository = FakeServerRepository()
-    private val uriQuote = FakeUriQuote
-    private val userPreferenceRepository = FakeUserPreferenceRepository()
-    private val serverHttpClientFactory = ServerHttpClientFactory(
+val fakeInputRepository: InputRepository by lazy {
+    val engine: HttpClientEngine = MockEngine { throw NotImplementedError() }
+    val log: Log = FakeLog
+    val serverRepository: ServerRepository = FakeServerRepository()
+    val uriQuote: UriQuote = FakeUriQuote
+    val userPreferenceRepository: UserPreferenceRepository = FakeUserPreferenceRepository()
+    val serverHttpClientFactory = ServerHttpClientFactory(
         engine = engine,
         keyStoreTools = FakeKeyStoreTools(),
         log = log,
         userPreferenceRepository = userPreferenceRepository,
     )
-
-    override val amapShortLinkInput = AmapShortLinkInput(
-        amapUriInput = { amapUriInput },
+    val amapShortLinkInput = AmapShortLinkInput(
         engine = engine,
         log = log,
         uriQuote = uriQuote,
     )
-    override val amapUriInput = AmapUriInput(
+    val amapUriInput = AmapUriInput(
         uriQuote = uriQuote,
     )
-    override val appleMapsUriInput = AppleMapsUriInput(
-        appleMapsHtmlInput = { appleMapsHtmlInput },
+    val appleMapsUriInput = AppleMapsUriInput(
         uriQuote = uriQuote,
     )
     val appleMapsHtmlInput = AppleMapsHtmlInput(
@@ -159,93 +184,72 @@ object FakeInputRepository : InputRepository {
         log = log,
         uriQuote = uriQuote,
     )
-    override val baiduMapShortLinkInput = BaiduMapShortLinkInput(
-        baiduMapUriInput = { baiduMapUriInput },
+    val baiduMapShortLinkInput = BaiduMapShortLinkInput(
         engine = engine,
         log = log,
         uriQuote = uriQuote,
     )
-    override val baiduMapUriInput = BaiduMapUriInput(
-        baiduMapWebViewInput = { baiduMapWebViewInput },
+    val baiduMapUriInput = BaiduMapUriInput(
         uriQuote = uriQuote,
     )
     val baiduMapWebViewInput = BaiduMapWebViewInput(
         log = log,
     )
-    override val cartesIGNUriInput = CartesIGNUriInput(
+    val cartesIGNUriInput = CartesIGNUriInput(
         uriQuote = uriQuote,
     )
-    override val coordinateInput = CoordinateInput
-    override val debugUriInput = DebugUriInput
-    val debugWebViewInput = DebugWebViewInput
-    override val geoUriInput = GeoUriInput(
+    val geoUriInput = GeoUriInput(
         uriQuote = uriQuote,
     )
-    override val googleMapsShortLinkInput = GoogleMapsShortLinkInput(
-        googleMapsUriInput = { googleMapsUriInput },
+    val googleMapsShortLinkInput = GoogleMapsShortLinkInput(
         engine = engine,
         log = log,
         uriQuote = uriQuote,
     )
-    override val googleMapsUriInput = GoogleMapsUriInput(
-        googleMapsAddressApiInput = { googleMapsAddressApiInput },
-        googleMapsHtmlInput = { googleMapsHtmlInput },
-        googleMapsPlaceApiInput = { googleMapsPlaceApiInput },
-        googleMapsPlaceListInput = { googleMapsPlaceListInput },
+    val googleMapsUriInput = GoogleMapsUriInput(
         uriQuote = uriQuote,
     )
     val googleMapsAddressApiInput = GoogleMapsAddressApiInput(
         serverHttpClientFactory = serverHttpClientFactory,
-        googleMapsHtmlInput = { googleMapsHtmlInput },
         serverRepository = serverRepository,
         uriQuote = uriQuote,
     )
     val googleMapsPlaceApiInput = GoogleMapsPlaceApiInput(
         serverHttpClientFactory = serverHttpClientFactory,
-        googleMapsHtmlInput = { googleMapsHtmlInput },
         serverRepository = serverRepository,
         uriQuote = uriQuote,
     )
-    val googleMapsHtmlInput = object : GoogleMapsHtmlInput {
-        override val group = GoogleMapsInputGroup
-    }
-    val googleMapsPlaceListInput = object : GoogleMapsPlaceListInput {
-        override val group = GoogleMapsInputGroup
-    }
-    override val googleNavigationUriInput = GoogleNavigationUriInput(
-        googleMapsAddressApiInput = { googleMapsAddressApiInput },
+    val googleMapsHtmlInput = object : GoogleMapsHtmlInput {}
+    val googleMapsPlaceListInput = object : GoogleMapsPlaceListInput {}
+    val googleNavigationUriInput = GoogleNavigationUriInput(
         uriQuote = uriQuote,
     )
-    override val googleSearchUriInput = GoogleSearchUriInput
-    override val hereWeGoUriInput = HereWeGoUriInput(
+    val hereWeGoUriInput = HereWeGoUriInput(
         uriQuote = uriQuote,
     )
-    override val magicEarthUriInput = MagicEarthUriInput(
+    val magicEarthUriInput = MagicEarthUriInput(
         uriQuote = uriQuote,
     )
-    override val mapQuestHtmlInput = MapQuestHtmlInput(
+    val mapQuestHtmlInput = MapQuestHtmlInput(
         engine = engine,
         log = log,
         uriQuote = uriQuote,
     )
-    override val mapQuestUriInput = MapQuestUriInput(
-        mapQuestHtmlInput = { mapQuestHtmlInput },
+    val mapQuestUriInput = MapQuestUriInput(
         uriQuote = uriQuote,
     )
-    override val mapsMeUriInput = MapsMeUriInput(
+    val mapsMeUriInput = MapsMeUriInput(
         uriQuote = uriQuote,
     )
-    override val mapyComShortLinkInput = MapyComShortLinkInput(
-        mapyComUriInput = { mapyComUriInput },
+    val mapyComShortLinkInput = MapyComShortLinkInput(
         engine = engine,
         log = log,
         uriQuote = uriQuote,
     )
-    override val mapyComUriInput = MapyComUriInput(
+    val mapyComUriInput = MapyComUriInput(
         uriQuote = uriQuote,
     )
-    override val openStreetMapUriInput = OpenStreetMapUriInput(
-        openStreetMapApiInput = { openStreetMapApiInput },
+    val openStreetMapUriInput = OpenStreetMapUriInput(
         uriQuote = uriQuote,
     )
     val openStreetMapApiInput = OpenStreetMapApiInput(
@@ -253,23 +257,19 @@ object FakeInputRepository : InputRepository {
         log = log,
         uriQuote = uriQuote,
     )
-    override val kagiMapsUriInput = KagiMapsUriInput(
-        openStreetMapApiInput = { openStreetMapApiInput },
+    val kagiMapsUriInput = KagiMapsUriInput(
         uriQuote = uriQuote,
     )
-    override val osmAndUriInput = OsmAndUriInput(
+    val osmAndUriInput = OsmAndUriInput(
         uriQuote = uriQuote,
     )
-    override val plusCodeTextInput = PlusCodeTextInput
-    override val plusCodeUriInput = PlusCodeUriInput(
+    val plusCodeUriInput = PlusCodeUriInput(
         uriQuote = uriQuote,
     )
-    override val urbiUriInput = UrbiUriInput(
-        urbiHtmlInput = { urbiHtmlInput },
+    val urbiUriInput = UrbiUriInput(
         uriQuote = uriQuote,
     )
-    val urbiHtmlInput: UrbiHtmlInput = UrbiHtmlInput(
-        urbiUriInput = { urbiUriInput },
+    val urbiHtmlInput = UrbiHtmlInput(
         engine = engine,
         log = log,
         uriQuote = uriQuote,
@@ -279,9 +279,7 @@ object FakeInputRepository : InputRepository {
         engine = engine,
         log = log,
     )
-    override val wazeUriInput = WazeUriInput(
-        wazeApiInput = { wazeApiInput },
-        wazeHtmlInput = { wazeHtmlInput },
+    val wazeUriInput = WazeUriInput(
         uriQuote = uriQuote
     )
     val wazeHtmlInput = WazeHtmlInput(
@@ -289,32 +287,74 @@ object FakeInputRepository : InputRepository {
         log = log,
         uriQuote = uriQuote,
     )
-    override val yahooMapsShortLinkInput = YahooMapsShortLinkInput(
-        yahooMapsUriInput = { yahooMapsUriInput },
+    val yahooMapsShortLinkInput = YahooMapsShortLinkInput(
         engine = engine,
         log = log,
         uriQuote = uriQuote,
     )
-    override val yahooMapsUriInput: YahooMapsUriInput = YahooMapsUriInput(
-        yahooMapsWebViewInput = { yahooMapsWebViewInput },
+    val yahooMapsUriInput = YahooMapsUriInput(
         uriQuote = uriQuote,
     )
     val yahooMapsWebViewInput = YahooMapsWebViewInput(
         log = log,
     )
-    override val yandexMapsShortLinkInput = YandexMapsShortLinkInput(
-        yandexMapsUriInput = { yandexMapsUriInput },
+    val yandexMapsShortLinkInput = YandexMapsShortLinkInput(
         engine = engine,
         log = log,
         uriQuote = uriQuote,
     )
-    override val yandexMapsUriInput = YandexMapsUriInput(
-        yandexMapsHtmlInput = { yandexMapsHtmlInput },
+    val yandexMapsUriInput = YandexMapsUriInput(
         uriQuote = uriQuote,
     )
     val yandexMapsHtmlInput = YandexMapsHtmlInput(
         engine = engine,
         log = log,
         uriQuote = uriQuote,
+    )
+    InputRepository(
+        amapShortLinkInput = amapShortLinkInput,
+        amapUriInput = amapUriInput,
+        appleMapsHtmlInput = appleMapsHtmlInput,
+        appleMapsUriInput = appleMapsUriInput,
+        baiduMapShortLinkInput = baiduMapShortLinkInput,
+        baiduMapUriInput = baiduMapUriInput,
+        baiduMapWebViewInput = baiduMapWebViewInput,
+        cartesIGNUriInput = cartesIGNUriInput,
+        coordinateInput = CoordinateInput,
+        debugUriInput = DebugUriInput,
+        debugWebViewInput = DebugWebViewInput,
+        geoUriInput = geoUriInput,
+        googleMapsAddressApiInput = googleMapsAddressApiInput,
+        googleMapsHtmlInput = googleMapsHtmlInput,
+        googleMapsPlaceApiInput = googleMapsPlaceApiInput,
+        googleMapsPlaceListInput = googleMapsPlaceListInput,
+        googleMapsShortLinkInput = googleMapsShortLinkInput,
+        googleMapsUriInput = googleMapsUriInput,
+        googleNavigationUriInput = googleNavigationUriInput,
+        googleSearchUriInput = GoogleSearchUriInput,
+        hereWeGoUriInput = hereWeGoUriInput,
+        kagiMapsUriInput = kagiMapsUriInput,
+        magicEarthUriInput = magicEarthUriInput,
+        mapQuestHtmlInput = mapQuestHtmlInput,
+        mapQuestUriInput = mapQuestUriInput,
+        mapsMeUriInput = mapsMeUriInput,
+        mapyComShortLinkInput = mapyComShortLinkInput,
+        mapyComUriInput = mapyComUriInput,
+        openStreetMapApiInput = openStreetMapApiInput,
+        openStreetMapUriInput = openStreetMapUriInput,
+        osmAndUriInput = osmAndUriInput,
+        plusCodeTextInput = PlusCodeTextInput,
+        plusCodeUriInput = plusCodeUriInput,
+        urbiHtmlInput = urbiHtmlInput,
+        urbiUriInput = urbiUriInput,
+        wazeApiInput = wazeApiInput,
+        wazeHtmlInput = wazeHtmlInput,
+        wazeUriInput = wazeUriInput,
+        yahooMapsShortLinkInput = yahooMapsShortLinkInput,
+        yahooMapsUriInput = yahooMapsUriInput,
+        yahooMapsWebViewInput = yahooMapsWebViewInput,
+        yandexMapsHtmlInput = yandexMapsHtmlInput,
+        yandexMapsShortLinkInput = yandexMapsShortLinkInput,
+        yandexMapsUriInput = yandexMapsUriInput,
     )
 }

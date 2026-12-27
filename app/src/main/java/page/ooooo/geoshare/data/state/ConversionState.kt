@@ -9,6 +9,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import page.ooooo.geoshare.R
+import page.ooooo.geoshare.data.InputRepository
 import page.ooooo.geoshare.data.UserPreferenceRepository
 import page.ooooo.geoshare.data.cache.ConversionCache
 import page.ooooo.geoshare.data.geo.Points
@@ -80,7 +81,7 @@ interface ConversionState : State<ConversionStateContext> {
 
 data class ConversionStateContext(
     val cache: ConversionCache? = null,
-    val inputs: List<Input> = emptyList(),
+    val inputRepository: InputRepository,
     val log: Log = DefaultLog,
     val resources: Resources,
     val uriQuote: UriQuote = DefaultUriQuote,
@@ -99,10 +100,10 @@ data class SourceReceived(
                 stateContext.resources.getString(R.string.conversion_failed_missing_url),
             )
         }
-        for (input in stateContext.inputs) {
+        for ((inputId, input) in stateContext.inputRepository.orderedConversionInputs) {
             val match = (input as? Input.HasPattern)?.match(source)
             if (match != null) {
-                return InputMatched(source, MatchedInput(input, match))
+                return InputMatched(source, MatchedInput(inputId, input, match))
             }
         }
         return ConversionFailed(
@@ -121,15 +122,16 @@ data class InputMatched(
     val results: Results = emptyMap(),
 ) : ConversionState, ConversionState.HasSource, ConversionState.HasMatchedInput {
     override suspend fun transition(stateContext: ConversionStateContext): ConversionState {
-        if (matchedInput.input.cacheEnabled) {
-            stateContext.cache?.match(source)?.let { cachedResult ->
+        if ((matchedInput.input as? Input.HasCache)?.cacheEnabled == true) {
+            stateContext.cache?.get(source, matchedInput.id)?.let { cachedResult ->
                 stateContext.log.i(TAG, "Read cached points ${cachedResult.points} for $matchedInput")
-                return ConversionSucceeded(source, matchedInput, cachedResult.points)
+                return DataParsed(source, matchedInput, permission, results + (matchedInput to cachedResult))
             }
         }
         return when (matchedInput.input) {
-            // Online interfaces must be checked before offline interfaces, so that online interfaces take precedence if
-            // the input extends both an online and offline interface
+            // Check whether the input extends an online interface before checking whether it extends an offline
+            // interface, so that we ask for connection permission when an input extends both an online and an offline
+            // interface.
             is BasicOnlineInput, is WebViewInput ->
                 when (permission ?: stateContext.userPreferenceRepository.getValue(ConnectionPermissionPreference)) {
                     Permission.ALWAYS -> PermissionGranted(source, matchedInput, Permission.ALWAYS, results)
@@ -142,7 +144,7 @@ data class InputMatched(
     }
 
     override fun toString() =
-        "InputMatched(source=$source, matchedInput=$matchedInput, permission=$permission, results=$results)"
+        "$TAG(source=$source, matchedInput=$matchedInput, permission=$permission, results=$results)"
 
     private companion object {
         const val TAG = "InputMatched"
@@ -181,12 +183,12 @@ data class PermissionGranted(
         when (matchedInput.input) {
             is BasicInput ->
                 PermissionGrantedBasicInput(
-                    source, MatchedInput(matchedInput.input, matchedInput.match), permission, results
+                    source, MatchedInput(matchedInput.id, matchedInput.input, matchedInput.match), permission, results
                 )
 
             is WebViewInput ->
                 PermissionGrantedWebViewInput(
-                    source, MatchedInput(matchedInput.input, matchedInput.match), permission, results
+                    source, MatchedInput(matchedInput.id, matchedInput.input, matchedInput.match), permission, results
                 )
 
             is NoopInput ->
@@ -402,39 +404,61 @@ data class DataParsed(
     val permission: Permission?,
     val results: Results,
 ) : ConversionState, ConversionState.HasSource, ConversionState.HasMatchedInput {
-    override suspend fun transition(stateContext: ConversionStateContext): ConversionState =
-        results.values.reversed().merge().run {
+    override suspend fun transition(stateContext: ConversionStateContext): ConversionState {
+        if ((matchedInput.input as? Input.HasCache)?.cacheEnabled == true) {
+            val lastResult = results.values.lastOrNull()
+            if (lastResult != null) {
+                val lastPoint = lastResult.points.lastOrNull()
+                if (lastPoint != null && (lastPoint.hasCoordinates() || lastPoint.hasName())) {
+                    stateContext.cache?.set(source, matchedInput.id, lastResult)
+                }
+            }
+        }
+        return results.values.reversed().merge().run {
             if (points.lastOrNull()?.hasCoordinates() == true) {
                 stateContext.log.i(
                     TAG, "Read coordinates $points from $matchedInput"
                 )
-                if (matchedInput.input.cacheEnabled) {
-                    stateContext.cache?.store(source, this)
-                }
                 ConversionSucceeded(source, matchedInput, points)
-            } else if (next != null) {
-                if (next in results) {
-                    stateContext.log.w(
-                        TAG,
-                        "Failed to read point with coordinates from $matchedInput and next matched input creates a loop"
-                    )
-                    ConversionFailed(
-                        source,
-                        stateContext.resources.getString(R.string.conversion_failed_reason_no_points),
-                    )
-                } else {
-                    stateContext.log.i(
-                        TAG, "Failed to read point with coordinates from $matchedInput, going to next matched input"
-                    )
-                    InputMatched(source, next, permission, results)
+            } else if (nextInputId != null && nextMatch != null) {
+                when (val nextInput = stateContext.inputRepository[nextInputId]) {
+                    null -> {
+                        stateContext.log.w(
+                            TAG,
+                            "Failed to read point with coordinates from $matchedInput and next input id is unknown"
+                        )
+                        ConversionFailed(
+                            source,
+                            stateContext.resources.getString(R.string.conversion_failed_reason_no_points),
+                        )
+                    }
+                    else -> {
+                        when (val nextMatchedInput = MatchedInput(nextInputId, nextInput, nextMatch)) {
+                            in results -> {
+                                stateContext.log.w(
+                                    TAG,
+                                    "Failed to read point with coordinates from $matchedInput and next input creates a loop"
+                                )
+                                ConversionFailed(
+                                    source,
+                                    stateContext.resources.getString(R.string.conversion_failed_reason_no_points),
+                                )
+                            }
+
+                            else -> {
+                                stateContext.log.i(
+                                    TAG,
+                                    "Failed to read point with coordinates from $matchedInput, going to next matched input"
+                                )
+                                InputMatched(source, nextMatchedInput, permission, results)
+                            }
+                        }
+                    }
                 }
             } else if (points.lastOrNull()?.hasName() == true) {
                 stateContext.log.i(
                     TAG, "Read point with name $points from $matchedInput"
                 )
-                if (matchedInput.input.cacheEnabled) {
-                    stateContext.cache?.store(source, this)
-                }
                 ConversionSucceeded(source, matchedInput, points)
             } else if (permission == Permission.NEVER) {
                 stateContext.log.i(
@@ -454,6 +478,7 @@ data class DataParsed(
                 )
             }
         }
+    }
 
     override fun toString() =
         "$TAG(source=$source, matchedInput=$matchedInput, permission=$permission, results=$results)"

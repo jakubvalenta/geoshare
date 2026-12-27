@@ -61,5 +61,7 @@ class MagicEarthUriInput @Inject constructor(
             "https://magicearth.com/?show_on_map&lat={lat}&lon={lon}&name={name}&z={z}",
         )
 
-    override fun toString() = "MagicEarthUriInput"
+    companion object {
+        const val ID = "MagicEarthUriInput"
+    }
 }

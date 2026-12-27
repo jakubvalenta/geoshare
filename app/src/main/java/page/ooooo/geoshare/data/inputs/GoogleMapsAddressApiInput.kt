@@ -23,7 +23,6 @@ import javax.inject.Singleton
 
 @Singleton
 class GoogleMapsAddressApiInput @Inject constructor(
-    private val googleMapsHtmlInput: dagger.Lazy<GoogleMapsHtmlInput>,
     private val serverHttpClientFactory: ServerHttpClientFactory,
     private val serverRepository: ServerRepository,
     private val uriQuote: UriQuote,
@@ -42,7 +41,8 @@ class GoogleMapsAddressApiInput @Inject constructor(
             // Get API configuration
             val server = serverRepository.getSelectedGoogleMapsAddress() ?: run {
                 // Go to HTML parsing, if server is not configured
-                next = MatchedInput(googleMapsHtmlInput.get(), match)
+                nextInputId = GoogleMapsHtmlInput.ID
+                nextMatch = match
                 return@parseResultAsync
             }
 
@@ -88,9 +88,7 @@ class GoogleMapsAddressApiInput @Inject constructor(
             points = points.dropLast(1).plus(point).toImmutableList()
         }
 
-    override fun toString() = TAG
-
-    private companion object {
-        const val TAG = "GoogleMapsAddressApiInput"
+    companion object {
+        const val ID = "GoogleMapsAddressApiInput"
     }
 }

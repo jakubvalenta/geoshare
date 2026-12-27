@@ -120,5 +120,7 @@ class WazeApiInput @Inject constructor(
             }
         }
 
-    override fun toString() = "WazeApiInput"
+    companion object {
+        const val ID = "WazeApiInput"
+    }
 }

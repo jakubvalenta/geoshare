@@ -11,7 +11,6 @@ import javax.inject.Singleton
 
 @Singleton
 class MapyComShortLinkInput @Inject constructor(
-    private val mapyComUriInput: dagger.Lazy<MapyComUriInput>,
     private val engine: HttpClientEngine,
     private val log: Log,
     private val uriQuote: UriQuote,
@@ -24,9 +23,12 @@ class MapyComShortLinkInput @Inject constructor(
     override suspend fun parse(match: String, resources: Resources, fetchTools: FetchTools) =
         fetchTools.getLastHopUrl(match, engine, log, uriQuote).run {
             parseResult {
-                next = MatchedInput(mapyComUriInput.get(), this@run.toString())
+                nextInputId = MapyComUriInput.ID
+                nextMatch = this@run.toString()
             }
         }
 
-    override fun toString() = "MapyComShortLinkInput"
+    companion object {
+        const val ID = "MapyComShortLinkInput"
+    }
 }

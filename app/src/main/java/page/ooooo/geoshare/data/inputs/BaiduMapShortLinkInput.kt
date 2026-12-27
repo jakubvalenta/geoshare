@@ -12,7 +12,6 @@ import javax.inject.Singleton
 
 @Singleton
 class BaiduMapShortLinkInput @Inject constructor(
-    private val baiduMapUriInput: dagger.Lazy<BaiduMapUriInput>,
     private val engine: HttpClientEngine,
     private val log: Log,
     private val uriQuote: UriQuote,
@@ -26,11 +25,14 @@ class BaiduMapShortLinkInput @Inject constructor(
     override val pattern = Regex("""((?:https?://)?j\.map\.baidu\.com/\S+)""")
 
     override suspend fun parse(match: String, resources: Resources, fetchTools: FetchTools) =
-        fetchTools.headLocationHeader(match, engine, log, uriQuote).run {
+        fetchTools.headLocationHeader(match, engine, log, uriQuote).let { uri ->
             parseResult {
-                next = MatchedInput(baiduMapUriInput.get(), this@run.toString())
+                nextInputId = BaiduMapUriInput.ID
+                nextMatch = uri.toString()
             }
         }
 
-    override fun toString() = "BaiduMapShortLinkInput"
+    companion object {
+        const val ID = "BaiduMapShortLinkInput"
+    }
 }

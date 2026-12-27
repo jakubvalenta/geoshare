@@ -56,5 +56,7 @@ class PlusCodeUriInput @Inject constructor(
             "https://plus.codes/${uriQuote.encode(it)}/"
         }
 
-    override fun toString() = "PlusCodeUriInput"
+    companion object {
+        const val ID = "PlusCodeUriInput"
+    }
 }

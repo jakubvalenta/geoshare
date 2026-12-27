@@ -15,7 +15,6 @@ import org.junit.Test
 import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.mock
 import page.ooooo.geoshare.data.di.FakeGeoShareGoogleMapsAddressServer
-import page.ooooo.geoshare.data.di.FakeInputRepository
 import page.ooooo.geoshare.data.di.FakeKeyStoreTools
 import page.ooooo.geoshare.data.di.FakeServerRepository
 import page.ooooo.geoshare.data.di.FakeUserPreferenceRepository
@@ -91,7 +90,6 @@ class GoogleMapsAddressApiInputTest : InputTest {
     private val input = GoogleMapsAddressApiInput(
         serverRepository = serverRepository,
         serverHttpClientFactory = ServerHttpClientFactory(engine, keyStoreTools, log, userPreferenceRepository),
-        googleMapsHtmlInput = { FakeInputRepository.googleMapsHtmlInput },
         uriQuote = uriQuote,
     )
 
@@ -103,13 +101,13 @@ class GoogleMapsAddressApiInputTest : InputTest {
         val input = GoogleMapsAddressApiInput(
             serverRepository = serverRepository,
             serverHttpClientFactory = ServerHttpClientFactory(engine, keyStoreTools, log, userPreferenceRepository),
-            googleMapsHtmlInput = { FakeInputRepository.googleMapsHtmlInput },
             uriQuote = uriQuote,
         )
         assertEquals(
             ParseResult.Success(
                 persistentListOf(GCJ02MainlandChinaPoint(name = query, source = Source.URI)),
-                next = MatchedInput(FakeInputRepository.googleMapsHtmlInput, "https://maps.google.com/?q=$query"),
+                nextInputId = GoogleMapsHtmlInput.ID,
+                nextMatch = "https://maps.google.com/?q=$query",
             ),
             input.parse("https://maps.google.com/?q=$query"),
         )
@@ -244,7 +242,6 @@ class GoogleMapsAddressApiInputTest : InputTest {
         val input = GoogleMapsAddressApiInput(
             serverRepository = serverRepository,
             serverHttpClientFactory = ServerHttpClientFactory(engine, keyStoreTools, log, userPreferenceRepository),
-            googleMapsHtmlInput = { FakeInputRepository.googleMapsHtmlInput },
             uriQuote = uriQuote,
         )
         assertEquals(

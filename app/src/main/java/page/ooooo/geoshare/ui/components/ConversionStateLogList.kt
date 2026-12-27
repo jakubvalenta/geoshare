@@ -48,7 +48,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import page.ooooo.geoshare.R
-import page.ooooo.geoshare.data.di.FakeInputRepository
+import page.ooooo.geoshare.data.di.fakeInputRepository
+import page.ooooo.geoshare.data.inputs.GoogleMapsAddressApiInput
+import page.ooooo.geoshare.data.inputs.GoogleMapsShortLinkInput
+import page.ooooo.geoshare.data.inputs.GoogleMapsUriInput
 import page.ooooo.geoshare.data.inputs.MatchedInput
 import page.ooooo.geoshare.data.network.ConnectTimeoutNetworkException
 import page.ooooo.geoshare.data.preferences.Permission
@@ -205,7 +208,11 @@ fun fakeStateLog(source: String, timeSource: TestTimeSource): ExtendedStateLog<C
         id = 1,
         state = PermissionGrantedBasicInput(
             source,
-            matchedInput = MatchedInput(FakeInputRepository.googleMapsShortLinkInput, source),
+            matchedInput = MatchedInput(
+                GoogleMapsShortLinkInput.ID,
+                fakeInputRepository.googleMapsShortLinkInput,
+                source,
+            ),
             permission = Permission.ALWAYS,
             results = emptyMap(),
         ),
@@ -217,7 +224,7 @@ fun fakeStateLog(source: String, timeSource: TestTimeSource): ExtendedStateLog<C
         id = 2,
         state = PermissionGrantedBasicInput(
             source,
-            matchedInput = MatchedInput(FakeInputRepository.googleMapsUriInput, source),
+            matchedInput = MatchedInput(GoogleMapsUriInput.ID, fakeInputRepository.googleMapsUriInput, source),
             permission = Permission.ALWAYS,
             results = emptyMap(),
         ),
@@ -229,7 +236,11 @@ fun fakeStateLog(source: String, timeSource: TestTimeSource): ExtendedStateLog<C
         id = 3,
         state = PermissionGrantedBasicInput(
             source,
-            matchedInput = MatchedInput(FakeInputRepository.googleMapsAddressApiInput, source),
+            matchedInput = MatchedInput(
+                GoogleMapsAddressApiInput.ID,
+                fakeInputRepository.googleMapsAddressApiInput,
+                source,
+            ),
             permission = Permission.ALWAYS,
             results = emptyMap(),
         ),
@@ -241,7 +252,11 @@ fun fakeStateLog(source: String, timeSource: TestTimeSource): ExtendedStateLog<C
         id = 4,
         state = PermissionGrantedBasicInput(
             source,
-            matchedInput = MatchedInput(FakeInputRepository.googleMapsAddressApiInput, source),
+            matchedInput = MatchedInput(
+                GoogleMapsAddressApiInput.ID,
+                fakeInputRepository.googleMapsAddressApiInput,
+                source,
+            ),
             permission = Permission.ALWAYS,
             results = emptyMap(),
             lastAttempt = Attempt(1, ConnectTimeoutNetworkException(Exception())),

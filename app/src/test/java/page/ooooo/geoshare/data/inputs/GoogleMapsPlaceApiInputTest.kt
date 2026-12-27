@@ -15,7 +15,6 @@ import org.junit.Test
 import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.mock
 import page.ooooo.geoshare.data.di.FakeGeoShareGoogleMapsAddressServer
-import page.ooooo.geoshare.data.di.FakeInputRepository
 import page.ooooo.geoshare.data.di.FakeKeyStoreTools
 import page.ooooo.geoshare.data.di.FakeServerRepository
 import page.ooooo.geoshare.data.di.FakeUserPreferenceRepository
@@ -83,7 +82,6 @@ class GoogleMapsPlaceApiInputTest : InputTest {
     private val input = GoogleMapsPlaceApiInput(
         serverRepository = serverRepository,
         serverHttpClientFactory = ServerHttpClientFactory(engine, keyStoreTools, log, userPreferenceRepository),
-        googleMapsHtmlInput = { FakeInputRepository.googleMapsHtmlInput },
         uriQuote = uriQuote,
     )
 
@@ -95,16 +93,13 @@ class GoogleMapsPlaceApiInputTest : InputTest {
         val input = GoogleMapsPlaceApiInput(
             serverRepository = serverRepository,
             serverHttpClientFactory = ServerHttpClientFactory(engine, keyStoreTools, log, userPreferenceRepository),
-            googleMapsHtmlInput = { FakeInputRepository.googleMapsHtmlInput },
             uriQuote = uriQuote,
         )
         assertEquals(
             ParseResult.Success(
                 persistentListOf(GCJ02MainlandChinaPoint(placeId = placeId, source = Source.URI)),
-                next = MatchedInput(
-                    FakeInputRepository.googleMapsHtmlInput,
-                    "https://www.google.com/maps/search/?query_place_id=$placeId"
-                ),
+                nextInputId = GoogleMapsHtmlInput.ID,
+                nextMatch = "https://www.google.com/maps/search/?query_place_id=$placeId",
             ),
             input.parse("https://www.google.com/maps/search/?query_place_id=$placeId"),
         )
@@ -143,7 +138,6 @@ class GoogleMapsPlaceApiInputTest : InputTest {
         val input = GoogleMapsPlaceApiInput(
             serverRepository = serverRepository,
             serverHttpClientFactory = ServerHttpClientFactory(engine, keyStoreTools, log, userPreferenceRepository),
-            googleMapsHtmlInput = { FakeInputRepository.googleMapsHtmlInput },
             uriQuote = uriQuote,
         )
         assertEquals(

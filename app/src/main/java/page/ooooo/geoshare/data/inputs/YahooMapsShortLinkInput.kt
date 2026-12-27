@@ -12,7 +12,6 @@ import javax.inject.Singleton
 
 @Singleton
 class YahooMapsShortLinkInput @Inject constructor(
-    private val yahooMapsUriInput: dagger.Lazy<YahooMapsUriInput>,
     private val engine: HttpClientEngine,
     private val log: Log,
     private val uriQuote: UriQuote,
@@ -26,11 +25,14 @@ class YahooMapsShortLinkInput @Inject constructor(
     override val pattern = Regex("""((?:https?://)?yahoo\.jp/\S+)""")
 
     override suspend fun parse(match: String, resources: Resources, fetchTools: FetchTools) =
-        fetchTools.headLocationHeader(match, engine, log, uriQuote).run {
+        fetchTools.headLocationHeader(match, engine, log, uriQuote).let { uri ->
             parseResult {
-                next = MatchedInput(yahooMapsUriInput.get(), this@run.toString())
+                nextInputId = YahooMapsUriInput.ID
+                nextMatch = uri.toString()
             }
         }
 
-    override fun toString() = "YahooMapsShortLinkInput"
+    companion object {
+        const val ID = "YahooMapsShortLinkInput"
+    }
 }

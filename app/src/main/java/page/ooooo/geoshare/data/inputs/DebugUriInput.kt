@@ -15,8 +15,9 @@ object DebugUriInput : BasicOfflineInput, Input.HasPattern {
 
     override fun parse(match: String, resources: Resources) =
         parseResult {
-            next = MatchedInput(DebugWebViewInput, match)
+            nextInputId = DebugWebViewInput.ID
+            nextMatch = match
         }
 
-    override fun toString() = "DebugUriInput"
+    const val ID = "DebugUriInput"
 }

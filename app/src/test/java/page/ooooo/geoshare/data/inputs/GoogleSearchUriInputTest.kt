@@ -7,7 +7,7 @@ import org.junit.Test
 import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.mock
 import page.ooooo.geoshare.R
-import page.ooooo.geoshare.data.di.FakeInputRepository
+import page.ooooo.geoshare.data.di.fakeInputRepository
 
 class GoogleSearchUriInputTest : InputTest {
     override val resources: Resources = mock {
@@ -15,7 +15,7 @@ class GoogleSearchUriInputTest : InputTest {
             getString(R.string.conversion_failed_unsupported_source_google_search)
         } doReturn "Google Search links are not supported"
     }
-    private val input = FakeInputRepository.googleSearchUriInput
+    private val input = fakeInputRepository.googleSearchUriInput
 
     @Test
     fun match_valid() {

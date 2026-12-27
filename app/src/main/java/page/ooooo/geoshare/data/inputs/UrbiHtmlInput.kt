@@ -13,7 +13,6 @@ import javax.inject.Singleton
 
 @Singleton
 class UrbiHtmlInput @Inject constructor(
-    private val urbiUriInput: dagger.Lazy<UrbiUriInput>,
     private val engine: HttpClientEngine,
     private val log: Log,
     private val uriQuote: UriQuote,
@@ -29,12 +28,15 @@ class UrbiHtmlInput @Inject constructor(
                 while (true) {
                     val line = data.readLine() ?: break
                     pattern.find(line)?.groupOrNull()?.let { attr ->
-                        next = MatchedInput(urbiUriInput.get(), attr.decodeBasicHtmlEntities())
+                        nextInputId = UrbiUriInput.ID
+                        nextMatch = attr.decodeBasicHtmlEntities()
                         return@parseResultAsync
                     }
                 }
             }
         }
 
-    override fun toString() = "UrbiHtmlInput"
+    companion object {
+        const val ID = "UrbiHtmlInput"
+    }
 }

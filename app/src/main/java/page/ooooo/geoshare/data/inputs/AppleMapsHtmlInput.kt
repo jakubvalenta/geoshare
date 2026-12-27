@@ -53,5 +53,7 @@ class AppleMapsHtmlInput @Inject constructor(
             }
         }
 
-    override fun toString() = "AppleMapsHtmlInput"
+    companion object {
+        const val ID = "AppleMapsHtmlInput"
+    }
 }

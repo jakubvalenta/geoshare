@@ -30,6 +30,4 @@ class GoogleMapsHtmlInputImpl @Inject constructor(
                 warningMessage = resources.getString(R.string.conversion_failed_unsupported_source)
             }
         }
-
-    override fun toString() = "GoogleMapsHtmlInput"
 }

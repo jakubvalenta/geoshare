@@ -18,7 +18,6 @@ import javax.inject.Singleton
 
 @Singleton
 class OpenStreetMapUriInput @Inject constructor(
-    private val openStreetMapApiInput: dagger.Lazy<OpenStreetMapApiInput>,
     private val uriQuote: UriQuote,
 ) : BasicOfflineInput, Input.HasPattern, Input.HasRandomSource {
     override fun getName(resources: Resources) = group.getName(resources)
@@ -91,11 +90,9 @@ class OpenStreetMapUriInput @Inject constructor(
                         // Node
                         // https://www.openstreetmap.org/node/{id}
                         pathParts.getOrNull(2)?.toLongOrNull()?.let { osmId ->
-                            next = MatchedInput(
-                                openStreetMapApiInput.get(),
-                                OpenStreetMapApiInput.formatUrlString(
-                                    OpenStreetMapApiInput.Companion.ElementType.NODE, osmId
-                                ),
+                            nextInputId = OpenStreetMapApiInput.ID
+                            nextMatch = OpenStreetMapApiInput.formatUrlString(
+                                OpenStreetMapApiInput.Companion.ElementType.NODE, osmId
                             )
                             return@parseResult
                         }
@@ -104,11 +101,9 @@ class OpenStreetMapUriInput @Inject constructor(
                         // Relation
                         // https://www.openstreetmap.org/relation/{id}
                         pathParts.getOrNull(2)?.toLongOrNull()?.let { osmId ->
-                            next = MatchedInput(
-                                openStreetMapApiInput.get(),
-                                OpenStreetMapApiInput.formatUrlString(
-                                    OpenStreetMapApiInput.Companion.ElementType.RELATION, osmId
-                                ),
+                            nextInputId = OpenStreetMapApiInput.ID
+                            nextMatch = OpenStreetMapApiInput.formatUrlString(
+                                OpenStreetMapApiInput.Companion.ElementType.RELATION, osmId
                             )
                             return@parseResult
                         }
@@ -117,11 +112,9 @@ class OpenStreetMapUriInput @Inject constructor(
                         // Way
                         // https://www.openstreetmap.org/way/{id}
                         pathParts.getOrNull(2)?.toLongOrNull()?.let { osmId ->
-                            next = MatchedInput(
-                                openStreetMapApiInput.get(),
-                                OpenStreetMapApiInput.formatUrlString(
-                                    OpenStreetMapApiInput.Companion.ElementType.WAY, osmId
-                                ),
+                            nextInputId = OpenStreetMapApiInput.ID
+                            nextMatch = OpenStreetMapApiInput.formatUrlString(
+                                OpenStreetMapApiInput.Companion.ElementType.WAY, osmId
                             )
                             return@parseResult
                         }
@@ -132,9 +125,9 @@ class OpenStreetMapUriInput @Inject constructor(
     override fun genRandomSource(point: Point) =
         UriFormatter.formatUriString(point, "https://www.openstreetmap.org/#map={z}/{lat}/{lon}")
 
-    override fun toString() = "OpenStreetMapUriInput"
+    companion object {
+        const val ID = "OpenStreetMapUriInput"
 
-    private companion object {
-        const val HASH = """[A-Za-z0-9_~]+-+"""
+        private const val HASH = """[A-Za-z0-9_~]+-+"""
     }
 }

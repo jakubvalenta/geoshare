@@ -3,7 +3,6 @@ package page.ooooo.geoshare.data.inputs
 import kotlinx.collections.immutable.persistentListOf
 import org.junit.Assert.assertEquals
 import org.junit.Test
-import page.ooooo.geoshare.data.di.FakeInputRepository
 import page.ooooo.geoshare.data.geo.Source
 import page.ooooo.geoshare.data.geo.WGS84Point
 
@@ -14,35 +13,40 @@ class ParseResultTest {
             WGS84Point(3.0, 4.0, source = Source.URI),
             WGS84Point(1.0, 2.0, z = 3.14, name = "coordinatesAndZoomAndName", source = Source.URI),
         ),
-        next = MatchedInput(FakeInputRepository.googleMapsHtmlInput, "coordinatesAndZoomAndNameMatch")
+        nextInputId = GoogleMapsHtmlInput.ID,
+        nextMatch =  "coordinatesAndZoomAndNameMatch",
     )
     private val coordinatesResult = ParseResult.Success(
         persistentListOf(
             WGS84Point(3.0, 4.0, source = Source.URI),
             WGS84Point(1.0, 2.0, source = Source.URI),
         ),
-        next = MatchedInput(FakeInputRepository.googleMapsHtmlInput, "coordinatesMatch")
+        nextInputId = GoogleMapsHtmlInput.ID,
+        nextMatch =  "coordinatesMatch",
     )
     private val zoomResult = ParseResult.Success(
         persistentListOf(
             WGS84Point(7.0, 8.0, source = Source.URI),
             WGS84Point(z = 3.14, source = Source.URI),
         ),
-        next = MatchedInput(FakeInputRepository.googleMapsHtmlInput, "zoomMatch")
+        nextInputId = GoogleMapsHtmlInput.ID,
+        nextMatch =  "zoomMatch",
     )
     private val nameResult = ParseResult.Success(
         persistentListOf(
             WGS84Point(5.0, 6.0, source = Source.URI),
             WGS84Point(name = "nameResult", source = Source.URI),
         ),
-        next = MatchedInput(FakeInputRepository.googleMapsHtmlInput, "nameMatch")
+        nextInputId = GoogleMapsHtmlInput.ID,
+        nextMatch =  "nameMatch",
     )
     private val zoomAndNameResult = ParseResult.Success(
         persistentListOf(
             WGS84Point(9.0, 10.0, source = Source.URI),
             WGS84Point(name = "zoomAndNameResult", z = 3.14, source = Source.URI),
         ),
-        next = MatchedInput(FakeInputRepository.googleMapsHtmlInput, "zoomAndNameMatch")
+        nextInputId = GoogleMapsHtmlInput.ID,
+        nextMatch =  "zoomAndNameMatch",
     )
 
     @Test
@@ -85,7 +89,8 @@ class ParseResultTest {
                     WGS84Point(3.0, 4.0, source = Source.URI),
                     WGS84Point(1.0, 2.0, z = 3.14, source = Source.URI),
                 ),
-                next = coordinatesResult.next,
+                nextInputId = coordinatesResult.nextInputId,
+                nextMatch = coordinatesResult.nextMatch,
             ),
             listOf(coordinatesResult, zoomResult).merge(),
         )
@@ -99,7 +104,8 @@ class ParseResultTest {
                     WGS84Point(3.0, 4.0, source = Source.URI),
                     WGS84Point(1.0, 2.0, name = "nameResult", source = Source.URI),
                 ),
-                next = coordinatesResult.next,
+                nextInputId = coordinatesResult.nextInputId,
+                nextMatch = coordinatesResult.nextMatch,
             ),
             listOf(coordinatesResult, nameResult).merge(),
         )
@@ -113,7 +119,8 @@ class ParseResultTest {
                     WGS84Point(3.0, 4.0, source = Source.URI),
                     WGS84Point(1.0, 2.0, z = 3.14, name = "zoomAndNameResult", source = Source.URI),
                 ),
-                next = coordinatesResult.next,
+                nextInputId = coordinatesResult.nextInputId,
+                nextMatch = coordinatesResult.nextMatch,
             ),
             listOf(coordinatesResult, emptyResult, zoomAndNameResult).merge(),
         )

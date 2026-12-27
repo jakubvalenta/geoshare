@@ -7,13 +7,13 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 import org.mockito.kotlin.mock
-import page.ooooo.geoshare.data.di.FakeInputRepository
+import page.ooooo.geoshare.data.di.fakeInputRepository
 import page.ooooo.geoshare.data.geo.Source
 import page.ooooo.geoshare.data.geo.WGS84Point
 
 class YahooMapsUriInputTest : InputTest {
     override val resources: Resources = mock()
-    private val input = FakeInputRepository.yahooMapsUriInput
+    private val input = fakeInputRepository.yahooMapsUriInput
 
     @Test
     fun match_fullUrl() {
@@ -105,10 +105,8 @@ class YahooMapsUriInputTest : InputTest {
     fun parse_place() = runTest {
         assertEquals(
             ParseResult.Success(
-                next = MatchedInput(
-                    FakeInputRepository.yahooMapsWebViewInput,
-                    "https://map.yahoo.co.jp/place?gid=xnjNltgGwY6&lat=35.04000&lon=135.72805&zoom=17&maptype=basic"
-                )
+                nextInputId = YahooMapsWebViewInput.ID,
+                nextMatch = "https://map.yahoo.co.jp/place?gid=xnjNltgGwY6&lat=35.04000&lon=135.72805&zoom=17&maptype=basic",
             ),
             input.parse("https://map.yahoo.co.jp/place?gid=xnjNltgGwY6&lat=35.04000&lon=135.72805&zoom=17&maptype=basic"),
         )

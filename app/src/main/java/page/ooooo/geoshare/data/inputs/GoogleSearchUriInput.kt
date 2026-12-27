@@ -18,5 +18,5 @@ object GoogleSearchUriInput : BasicOfflineInput, Input.HasPattern {
             warningMessage = resources.getString(R.string.conversion_failed_unsupported_source_google_search)
         }
 
-    override fun toString() = "GoogleSearchUriInput"
+    const val ID = "GoogleSearchUriInput"
 }

@@ -19,7 +19,6 @@ import javax.inject.Singleton
 
 @Singleton
 class AppleMapsUriInput @Inject constructor(
-    private val appleMapsHtmlInput: dagger.Lazy<AppleMapsHtmlInput>,
     private val uriQuote: UriQuote,
 ) : BasicOfflineInput, Input.HasPattern, Input.HasRandomSource {
     override fun getName(resources: Resources) = group.getName(resources)
@@ -128,7 +127,8 @@ class AppleMapsUriInput @Inject constructor(
                     // https://maps.apple.com/place?place-id={id}
                     !queryParams["place-id"]?.firstOrNull().isNullOrEmpty()
                 ) {
-                    next = MatchedInput(appleMapsHtmlInput.get(), match)
+                    nextInputId = AppleMapsHtmlInput.ID
+                    nextMatch = match
                 }
 
                 if (name != null) {
@@ -146,5 +146,7 @@ class AppleMapsUriInput @Inject constructor(
             ).random(),
         )
 
-    override fun toString() = "AppleMapsUriInput"
+    companion object {
+        const val ID = "AppleMapsUriInput"
+    }
 }

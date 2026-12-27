@@ -3,14 +3,15 @@ package page.ooooo.geoshare.ui
 import android.util.Log
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.snapshotFlow
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
-import kotlinx.coroutines.flow.collectLatest
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -48,20 +49,24 @@ fun MainNavigation(
     mainViewModel: MainViewModel = hiltViewModel(),
     onFinish: () -> Unit = {},
 ) {
+    val lifecycleOwner = LocalLifecycleOwner.current
     val navController = rememberNavController()
-    val source = mainViewModel.source
 
     /**
-     * Go to main screen if we're on another screen and a new map link has been shared with the app.
+     * Go to main screen when we're on another screen and a map link is shared with the app,
      */
-    LaunchedEffect(source) {
-        snapshotFlow { source.text.toString() }
-            .collectLatest {
+    LaunchedEffect(mainViewModel, lifecycleOwner) {
+        // Collect the flow inside the LaunchedEffect instead of collecting it using collectAsStateWithLifecycle() and
+        // passing the source value as the LaunchedEffect key. This way we get each emission, even when the same map
+        // link is shared with the app repeatedly and thus the source value doesn't change between emissions.
+        lifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            mainViewModel.receivedSource.collect {
                 if (navController.currentBackStackEntry?.destination?.hasRoute<MainRoute>() == false) {
                     Log.d(TAG, "Navigating to main screen")
                     navController.navigate(MainRoute)
                 }
             }
+        }
     }
 
     NavHost(navController = navController, startDestination = MainRoute) {

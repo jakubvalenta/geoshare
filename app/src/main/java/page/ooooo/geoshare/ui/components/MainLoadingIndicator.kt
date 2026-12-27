@@ -23,7 +23,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import page.ooooo.geoshare.R
-import page.ooooo.geoshare.data.di.FakeInputRepository
+import page.ooooo.geoshare.data.di.fakeInputRepository
+import page.ooooo.geoshare.data.inputs.GoogleMapsAddressApiInput
 import page.ooooo.geoshare.data.inputs.MatchedInput
 import page.ooooo.geoshare.data.network.ConnectTimeoutNetworkException
 import page.ooooo.geoshare.data.preferences.Permission
@@ -94,7 +95,11 @@ private fun DefaultPreview() {
         val source = "https://maps.app.goo.gl/TmbeHMiLEfTBws9EA"
         val state = PermissionGrantedBasicInput(
             source,
-            matchedInput = MatchedInput(FakeInputRepository.googleMapsAddressApiInput, source),
+            matchedInput = MatchedInput(
+                GoogleMapsAddressApiInput.ID,
+                fakeInputRepository.googleMapsAddressApiInput,
+                source,
+            ),
             permission = Permission.ALWAYS,
             results = emptyMap(),
             lastAttempt = Attempt(3, ConnectTimeoutNetworkException(Exception())),
@@ -117,7 +122,11 @@ private fun DarkPreview() {
         val source = "https://maps.app.goo.gl/TmbeHMiLEfTBws9EA"
         val state = PermissionGrantedBasicInput(
             source,
-            matchedInput = MatchedInput(FakeInputRepository.googleMapsAddressApiInput, source),
+            matchedInput = MatchedInput(
+                GoogleMapsAddressApiInput.ID,
+                fakeInputRepository.googleMapsAddressApiInput,
+                source,
+            ),
             permission = Permission.ALWAYS,
             results = emptyMap(),
             lastAttempt = Attempt(3, ConnectTimeoutNetworkException(Exception())),

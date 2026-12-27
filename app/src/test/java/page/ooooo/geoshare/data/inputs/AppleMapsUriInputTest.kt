@@ -7,7 +7,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 import org.mockito.kotlin.mock
-import page.ooooo.geoshare.data.di.FakeInputRepository
+import page.ooooo.geoshare.data.di.fakeInputRepository
 import page.ooooo.geoshare.data.geo.Source
 import page.ooooo.geoshare.data.geo.WGS84Point
 
@@ -16,7 +16,7 @@ import page.ooooo.geoshare.data.geo.WGS84Point
  */
 class AppleMapsUriInputTest : InputTest {
     override val resources: Resources = mock()
-    private val input = FakeInputRepository.appleMapsUriInput
+    private val input = fakeInputRepository.appleMapsUriInput
 
     @Test
     fun match_fullUrl() {
@@ -125,10 +125,8 @@ class AppleMapsUriInputTest : InputTest {
         assertEquals(
             ParseResult.Success(
                 persistentListOf(),
-                next = MatchedInput(
-                    FakeInputRepository.appleMapsHtmlInput,
-                    "https://maps.apple.com/place?auid=17017496253231963769&lsp=7618"
-                )
+                nextInputId = AppleMapsHtmlInput.ID,
+                nextMatch = "https://maps.apple.com/place?auid=17017496253231963769&lsp=7618",
             ),
             input.parse("https://maps.apple.com/place?auid=17017496253231963769&lsp=7618"),
         )
@@ -139,10 +137,8 @@ class AppleMapsUriInputTest : InputTest {
         assertEquals(
             ParseResult.Success(
                 persistentListOf(),
-                next = MatchedInput(
-                    FakeInputRepository.appleMapsHtmlInput,
-                    "https://maps.apple.com/place?place-id=I3B04EDEB21D5F86&_provider=9902"
-                )
+                nextInputId = AppleMapsHtmlInput.ID,
+                nextMatch = "https://maps.apple.com/place?place-id=I3B04EDEB21D5F86&_provider=9902",
             ),
             input.parse("https://maps.apple.com/place?place-id=I3B04EDEB21D5F86&_provider=9902"),
         )
@@ -153,10 +149,8 @@ class AppleMapsUriInputTest : InputTest {
         assertEquals(
             ParseResult.Success(
                 persistentListOf(WGS84Point(name = "Central Park", source = Source.URI)),
-                next = MatchedInput(
-                    FakeInputRepository.appleMapsHtmlInput,
-                    "https://maps.apple.com/place?place-id=I3B04EDEB21D5F86&_provider=9902&q=Central+Park"
-                )
+                nextInputId = AppleMapsHtmlInput.ID,
+                nextMatch = "https://maps.apple.com/place?place-id=I3B04EDEB21D5F86&_provider=9902&q=Central+Park",
             ),
             input.parse("https://maps.apple.com/place?place-id=I3B04EDEB21D5F86&_provider=9902&q=Central+Park"),
         )
@@ -440,10 +434,8 @@ class AppleMapsUriInputTest : InputTest {
     fun parse_shortLink() = runTest {
         assertEquals(
             ParseResult.Success(
-                next = MatchedInput(
-                    FakeInputRepository.appleMapsHtmlInput,
-                    "https://maps.apple/p/7E-Brjrk_THN14"
-                )
+                nextInputId = AppleMapsHtmlInput.ID,
+                nextMatch = "https://maps.apple/p/7E-Brjrk_THN14",
             ),
             input.parse("https://maps.apple/p/7E-Brjrk_THN14"),
         )

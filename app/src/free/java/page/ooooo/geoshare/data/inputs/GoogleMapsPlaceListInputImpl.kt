@@ -5,6 +5,7 @@ import android.webkit.WebSettings
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import page.ooooo.geoshare.R
 import page.ooooo.geoshare.data.geo.GCJ02MainlandChinaPoint
 import page.ooooo.geoshare.data.geo.Source
 import page.ooooo.geoshare.data.log.Log
@@ -19,6 +20,7 @@ class GoogleMapsPlaceListInputImpl @Inject constructor(
     private data class ClientPoint(val lat: Double?, val lon: Double?)
 
     override val group = GoogleMapsInputGroup
+    override fun getName(resources: Resources) = resources.getString(R.string.input_google_maps_place_list_name)
 
     override val allowedUrlPattern = GoogleMapsWebViewInput.allowedUrlPattern
 
@@ -104,9 +106,9 @@ class GoogleMapsPlaceListInputImpl @Inject constructor(
     override fun shouldInterceptRequest(requestUrlString: String) =
         GoogleMapsWebViewInput.shouldInterceptRequest(requestUrlString)
 
-    override fun toString() = TAG
+    companion object {
+        const val ID = "GoogleMapsPlaceListInput"
 
-    private companion object {
-        const val TAG = "GoogleMapsPlaceListInput"
+        private const val TAG = ID
     }
 }

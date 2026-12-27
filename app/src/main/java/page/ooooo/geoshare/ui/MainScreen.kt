@@ -68,7 +68,7 @@ import page.ooooo.geoshare.data.billing.BillingProduct
 import page.ooooo.geoshare.data.billing.BillingStatus
 import page.ooooo.geoshare.data.billing.CustomLinkFeature
 import page.ooooo.geoshare.data.billing.Feature
-import page.ooooo.geoshare.data.di.FakeInputRepository
+import page.ooooo.geoshare.data.di.fakeInputRepository
 import page.ooooo.geoshare.data.di.defaultFakeLinks
 import page.ooooo.geoshare.data.di.fakeActivities
 import page.ooooo.geoshare.data.di.getFakeAppDetails
@@ -79,6 +79,8 @@ import page.ooooo.geoshare.data.geo.NaivePoint
 import page.ooooo.geoshare.data.geo.Point
 import page.ooooo.geoshare.data.geo.Points
 import page.ooooo.geoshare.data.geo.WGS84Point
+import page.ooooo.geoshare.data.inputs.DebugWebViewInput
+import page.ooooo.geoshare.data.inputs.GoogleMapsShortLinkInput
 import page.ooooo.geoshare.data.inputs.MatchedInput
 import page.ooooo.geoshare.data.log.DefaultLog
 import page.ooooo.geoshare.data.message.Message
@@ -372,20 +374,18 @@ private fun MainScreen(
                                     } else {
                                         this
                                     }
-                                }
-                            ) {
+                                }) {
                                 ConversionStateLogList(
                                     expanded = logExpanded,
                                     stateLog = stateLog,
                                     onShareSource = onShareSource,
                                 )
                                 when (conversionState) {
-                                    is ConversionState.HasError ->
-                                        ResultError(
-                                            conversionState = conversionState,
-                                            onNavigateToInputsScreen = onNavigateToInputsScreen,
-                                            onRetry = onRetry,
-                                        )
+                                    is ConversionState.HasError -> ResultError(
+                                        conversionState = conversionState,
+                                        onNavigateToInputsScreen = onNavigateToInputsScreen,
+                                        onRetry = onRetry,
+                                    )
 
                                     is ConversionState.HasResult -> {
                                         conversionState.points.lastOrNull()?.let { point ->
@@ -438,14 +438,15 @@ private fun MainScreen(
                                         }
                                     }
 
-                                    is ConversionState.HasDescription ->
-                                        conversionState.getLoadingIndicatorTitle(resources)?.let { title ->
-                                            MainLoadingIndicator(
-                                                conversionState = conversionState,
-                                                title = title,
-                                                onCancel = onCancelConversion,
-                                            )
-                                        }
+                                    is ConversionState.HasDescription -> conversionState.getLoadingIndicatorTitle(
+                                        resources
+                                    )?.let { title ->
+                                        MainLoadingIndicator(
+                                            conversionState = conversionState,
+                                            title = title,
+                                            onCancel = onCancelConversion,
+                                        )
+                                    }
                                 }
 
                                 if (conversionState is PermissionGrantedWebViewInput) {
@@ -600,8 +601,7 @@ private fun MainScreen(
         )
     }
 
-    @OptIn(ExperimentalMaterial3Api::class)
-    ResultSheet(
+    @OptIn(ExperimentalMaterial3Api::class) ResultSheet(
         appDetails = appDetails,
         state = resultSheetState,
         onExecute = onExecute,
@@ -609,34 +609,33 @@ private fun MainScreen(
     )
 
     when (conversionState) {
-        is PermissionRequested ->
-            PermissionDialog(
-                title = stringResource(
-                    R.string.conversion_permission,
-                    conversionState.matchedInput.input.group.getName(resources),
-                ),
-                confirmText = stringResource(R.string.conversion_permission_common_grant),
-                dismissText = stringResource(R.string.conversion_permission_common_deny),
-                onConfirmation = onGrantConversion,
-                onDismissRequest = onDenyConversion,
-                modifier = Modifier
-                    .semantics { testTagsAsResourceId = true }
-                    .testTag("geoShareConnectionPermissionDialog"),
-            ) {
-                val appName = stringResource(R.string.app_name)
-                Text(
-                    annotatedStringResource(
-                        R.string.conversion_permission_common_text,
-                        textLinkStyles = defaultLinkStyles(),
-                        FormatArg.Text(
-                            conversionState.matchedInput.match.truncateMiddle(),
-                            style = SpanStyle(fontFamily = FontFamily.Monospace),
-                        ),
-                        FormatArg.Text(appName),
+        is PermissionRequested -> PermissionDialog(
+            title = stringResource(
+                R.string.conversion_permission,
+                conversionState.matchedInput.input.group.getName(resources),
+            ),
+            confirmText = stringResource(R.string.conversion_permission_common_grant),
+            dismissText = stringResource(R.string.conversion_permission_common_deny),
+            onConfirmation = onGrantConversion,
+            onDismissRequest = onDenyConversion,
+            modifier = Modifier
+                .semantics { testTagsAsResourceId = true }
+                .testTag("geoShareConnectionPermissionDialog"),
+        ) {
+            val appName = stringResource(R.string.app_name)
+            Text(
+                annotatedStringResource(
+                    R.string.conversion_permission_common_text,
+                    textLinkStyles = defaultLinkStyles(),
+                    FormatArg.Text(
+                        conversionState.matchedInput.match.truncateMiddle(),
+                        style = SpanStyle(fontFamily = FontFamily.Monospace),
                     ),
-                    style = TextStyle(lineBreak = LineBreak.Paragraph),
-                )
-            }
+                    FormatArg.Text(appName),
+                ),
+                style = TextStyle(lineBreak = LineBreak.Paragraph),
+            )
+        }
     }
 }
 
@@ -701,8 +700,7 @@ private fun MainAction(
                                 addCategory(Intent.CATEGORY_OPENABLE)
                                 type = actionState.action.mimeType
                                 putExtra(Intent.EXTRA_TITLE, actionState.action.getFilename(resources))
-                            }
-                        )
+                            })
                     } catch (_: ActivityNotFoundException) {
                         onCancelFileUriRequest()
                     }
@@ -1049,13 +1047,19 @@ private fun SucceededPreview() {
         MainScreen(
             conversionState = ConversionSucceeded(
                 source = source,
-                matchedInput = MatchedInput(FakeInputRepository.googleMapsShortLinkInput, source),
+                matchedInput = MatchedInput(
+                    GoogleMapsShortLinkInput.ID,
+                    fakeInputRepository.googleMapsShortLinkInput,
+                    source,
+                ),
                 points = persistentListOf(
                     WGS84Point(NaivePoint.genRandomPoint()),
                     WGS84Point(
                         NaivePoint.example,
-                        name = @Suppress("GrazieInspectionRunner", "SpellCheckingInspection")
-                        "RAI - Romantic & Intimate, Calea Victoriei 202 București, Bucuresti 010098",
+                        name = @Suppress(
+                            "GrazieInspectionRunner",
+                            "SpellCheckingInspection"
+                        ) "RAI - Romantic & Intimate, Calea Victoriei 202 București, Bucuresti 010098",
                     ),
                 ),
             ),
@@ -1146,13 +1150,19 @@ private fun DarkSucceededPreview() {
         MainScreen(
             conversionState = ConversionSucceeded(
                 source = source,
-                matchedInput = MatchedInput(FakeInputRepository.googleMapsShortLinkInput, source),
+                matchedInput = MatchedInput(
+                    GoogleMapsShortLinkInput.ID,
+                    fakeInputRepository.googleMapsShortLinkInput,
+                    source,
+                ),
                 points = persistentListOf(
                     WGS84Point(NaivePoint.genRandomPoint()),
                     WGS84Point(
                         NaivePoint.example,
-                        name = @Suppress("GrazieInspectionRunner", "SpellCheckingInspection")
-                        "RAI - Romantic & Intimate, Calea Victoriei 202 București, Bucuresti 010098",
+                        name = @Suppress(
+                            "GrazieInspectionRunner",
+                            "SpellCheckingInspection"
+                        ) "RAI - Romantic & Intimate, Calea Victoriei 202 București, Bucuresti 010098",
                     ),
                 ),
             ),
@@ -1243,7 +1253,11 @@ private fun SmallSucceededPreview() {
         MainScreen(
             conversionState = ConversionSucceeded(
                 source = source,
-                matchedInput = MatchedInput(FakeInputRepository.googleMapsShortLinkInput, source),
+                matchedInput = MatchedInput(
+                    GoogleMapsShortLinkInput.ID,
+                    fakeInputRepository.googleMapsShortLinkInput,
+                    source,
+                ),
                 points = persistentListOf(
                     WGS84Point(NaivePoint.genRandomPoint()),
                     WGS84Point(
@@ -1339,13 +1353,19 @@ private fun TabletSucceededPreview() {
         MainScreen(
             conversionState = ConversionSucceeded(
                 source = source,
-                matchedInput = MatchedInput(FakeInputRepository.googleMapsShortLinkInput, source),
+                matchedInput = MatchedInput(
+                    GoogleMapsShortLinkInput.ID,
+                    fakeInputRepository.googleMapsShortLinkInput,
+                    source,
+                ),
                 points = persistentListOf(
                     WGS84Point(NaivePoint.genRandomPoint()),
                     WGS84Point(
                         NaivePoint.example,
-                        name = @Suppress("GrazieInspectionRunner", "SpellCheckingInspection")
-                        "RAI - Romantic & Intimate, Calea Victoriei 202 București, Bucuresti 010098",
+                        name = @Suppress(
+                            "GrazieInspectionRunner",
+                            "SpellCheckingInspection"
+                        ) "RAI - Romantic & Intimate, Calea Victoriei 202 București, Bucuresti 010098",
                     ),
                 ),
             ),
@@ -1802,7 +1822,9 @@ private fun LoadingIndicatorPreview() {
             conversionState = PermissionGrantedBasicInput(
                 source = source,
                 matchedInput = MatchedInput(
-                    FakeInputRepository.googleMapsShortLinkInput, "https://maps.app.goo.gl/TmbeHMiLEfTBws9EA"
+                    GoogleMapsShortLinkInput.ID,
+                    fakeInputRepository.googleMapsShortLinkInput,
+                    "https://maps.app.goo.gl/TmbeHMiLEfTBws9EA",
                 ),
                 permission = Permission.ALWAYS,
                 results = emptyMap(),
@@ -1881,7 +1903,9 @@ private fun DarkLoadingIndicatorPreview() {
             conversionState = PermissionGrantedBasicInput(
                 source = source,
                 matchedInput = MatchedInput(
-                    FakeInputRepository.googleMapsShortLinkInput, "https://maps.app.goo.gl/TmbeHMiLEfTBws9EA"
+                    GoogleMapsShortLinkInput.ID,
+                    fakeInputRepository.googleMapsShortLinkInput,
+                    "https://maps.app.goo.gl/TmbeHMiLEfTBws9EA",
                 ),
                 permission = Permission.ALWAYS,
                 results = emptyMap(),
@@ -1959,7 +1983,11 @@ private fun TabletLoadingIndicatorPreview() {
         MainScreen(
             conversionState = PermissionGrantedBasicInput(
                 source = source,
-                matchedInput = MatchedInput(FakeInputRepository.googleMapsShortLinkInput, source),
+                matchedInput = MatchedInput(
+                    GoogleMapsShortLinkInput.ID,
+                    fakeInputRepository.googleMapsShortLinkInput,
+                    source,
+                ),
                 permission = Permission.ALWAYS,
                 results = emptyMap(),
                 lastAttempt = Attempt(2, ConnectTimeoutNetworkException(Exception())),
@@ -2036,7 +2064,11 @@ private fun WebViewPreview() {
         MainScreen(
             conversionState = PermissionGrantedWebViewInput(
                 source = source,
-                matchedInput = MatchedInput(FakeInputRepository.debugWebViewInput, "https://www.example.com/"),
+                matchedInput = MatchedInput(
+                    DebugWebViewInput.ID,
+                    fakeInputRepository.debugWebViewInput,
+                    "https://www.example.com/",
+                ),
                 permission = Permission.ALWAYS,
                 results = emptyMap(),
             ),
@@ -2112,7 +2144,11 @@ private fun DarkWebViewPreview() {
         MainScreen(
             conversionState = PermissionGrantedWebViewInput(
                 source = source,
-                matchedInput = MatchedInput(FakeInputRepository.debugWebViewInput, source),
+                matchedInput = MatchedInput(
+                    DebugWebViewInput.ID,
+                    fakeInputRepository.debugWebViewInput,
+                    "https://www.example.com/",
+                ),
                 permission = Permission.ALWAYS,
                 results = emptyMap(),
             ),
@@ -2188,7 +2224,11 @@ private fun TabletWebViewPreview() {
         MainScreen(
             conversionState = PermissionGrantedWebViewInput(
                 source = source,
-                matchedInput = MatchedInput(FakeInputRepository.debugWebViewInput, source),
+                matchedInput = MatchedInput(
+                    DebugWebViewInput.ID,
+                    fakeInputRepository.debugWebViewInput,
+                    "https://www.example.com/",
+                ),
                 permission = Permission.ALWAYS,
                 results = emptyMap(),
             ),
@@ -2264,7 +2304,11 @@ private fun EmptyPreview() {
         MainScreen(
             conversionState = ConversionSucceeded(
                 source = source,
-                matchedInput = MatchedInput(FakeInputRepository.googleMapsShortLinkInput, source),
+                matchedInput = MatchedInput(
+                    GoogleMapsShortLinkInput.ID,
+                    fakeInputRepository.googleMapsShortLinkInput,
+                    source,
+                ),
                 points = persistentListOf(),
             ),
             appDetails = MutableStateFlow(emptyMap()),

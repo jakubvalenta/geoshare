@@ -20,8 +20,6 @@ import javax.inject.Singleton
 
 @Singleton
 class GoogleMapsHtmlInputImpl @Inject constructor(
-    private val googleMapsUriInput: dagger.Lazy<GoogleMapsUriInput>,
-    private val googleMapsWebViewInput: dagger.Lazy<GoogleMapsWebViewInput>,
     private val log: Log,
     private val engine: HttpClientEngine,
     private val uriQuote: UriQuote,
@@ -107,11 +105,13 @@ class GoogleMapsHtmlInputImpl @Inject constructor(
                     } else if (redirectUriString != null) {
                         val baseUri = Uri.parse(match, uriQuote)
                         val redirectUri = Uri.parse(redirectUriString, uriQuote).toAbsoluteUri(baseUri)
-                        next = MatchedInput(googleMapsUriInput.get(), redirectUri.toString())
+                        nextInputId = GoogleMapsUriInput.ID
+                        nextMatch = redirectUri.toString()
                     } else {
                         // Go to web parsing
                         val httpsMatch = match.replace("""^http://""".toRegex(), "https://")
-                        next = MatchedInput(googleMapsWebViewInput.get(), httpsMatch)
+                        nextInputId = GoogleMapsWebViewInput.ID
+                        nextMatch = httpsMatch
                     }
                 }
 
@@ -119,9 +119,9 @@ class GoogleMapsHtmlInputImpl @Inject constructor(
             }
         }
 
-    override fun toString() = TAG
+    companion object {
+        const val ID = "GoogleMapsHtmlInput"
 
-    private companion object {
-        const val TAG = "GoogleMapsHtmlInput"
+        private const val TAG = ID
     }
 }

@@ -11,6 +11,7 @@ import page.ooooo.geoshare.data.di.FakeUserPreferenceRepository
 import page.ooooo.geoshare.data.geo.GCJ02MainlandChinaPoint
 import page.ooooo.geoshare.data.geo.Source
 import page.ooooo.geoshare.data.geo.WGS84Point
+import page.ooooo.geoshare.data.inputs.DebugUriInput
 import page.ooooo.geoshare.data.inputs.ParseResult
 import page.ooooo.geoshare.data.log.FakeLog
 import page.ooooo.geoshare.data.preferences.CacheExpiration
@@ -48,7 +49,7 @@ class DefaultConversionCacheTest {
     }
 
     @Test
-    fun match_returnsStoredResult() = runTest {
+    fun get_returnsStoredResult() = runTest {
         val cacheDao = FakeCacheDao()
         val cache = DefaultConversionCache(
             cacheDao = cacheDao,
@@ -56,23 +57,23 @@ class DefaultConversionCacheTest {
             log = FakeLog,
             userPreferenceRepository = FakeUserPreferenceRepository(),
         )
-        cache.store(source, result)
-        assertEquals(result, cache.match(source))
+        cache.set(source, DebugUriInput.ID, result)
+        assertEquals(result, cache.get(source, DebugUriInput.ID))
     }
 
     @Test
-    fun match_whenResultIsMissing_returnsNull() = runTest {
+    fun get_whenResultIsMissing_returnsNull() = runTest {
         val cache = DefaultConversionCache(
             cacheDao = FakeCacheDao(),
             clock = FakeClock(),
             log = FakeLog,
             userPreferenceRepository = FakeUserPreferenceRepository(),
         )
-        assertNull(cache.match(source))
+        assertNull(cache.get(source, DebugUriInput.ID))
     }
 
     @Test
-    fun match_whenResultIsExpired_returnsNull() = runTest {
+    fun get_whenResultIsExpired_returnsNull() = runTest {
         val clock = FakeClock()
         val cache = DefaultConversionCache(
             cacheDao = FakeCacheDao(),
@@ -80,13 +81,13 @@ class DefaultConversionCacheTest {
             log = FakeLog,
             userPreferenceRepository = FakeUserPreferenceRepository(),
         )
-        cache.store(source, result)
+        cache.set(source, DebugUriInput.ID, result)
         clock.now = clock.now.plus(userPreferenceRepositoryExpiration())
-        assertNull(cache.match(source))
+        assertNull(cache.get(source, DebugUriInput.ID))
     }
 
     @Test
-    fun match_whenValueIsCorrupt_returnsNull() = runTest {
+    fun get_whenValueIsCorrupt_returnsNull() = runTest {
         val cacheDao = FakeCacheDao()
         val cache = DefaultConversionCache(
             cacheDao = cacheDao,
@@ -94,13 +95,13 @@ class DefaultConversionCacheTest {
             log = FakeLog,
             userPreferenceRepository = FakeUserPreferenceRepository(),
         )
-        cache.store(source, result)
+        cache.set(source, DebugUriInput.ID, result)
         cacheDao.caches[0] = cacheDao.caches[0].copy(value = "spam")
-        assertNull(cache.match(source))
+        assertNull(cache.get(source, DebugUriInput.ID))
     }
 
     @Test
-    fun match_whenValueHasUnknownProperties_returnsStoredResult() = runTest {
+    fun get_whenValueHasUnknownProperties_returnsStoredResult() = runTest {
         val cacheDao = FakeCacheDao()
         val cache = DefaultConversionCache(
             cacheDao = cacheDao,
@@ -108,13 +109,15 @@ class DefaultConversionCacheTest {
             log = FakeLog,
             userPreferenceRepository = FakeUserPreferenceRepository(),
         )
-        cache.store(source, result)
-        cacheDao.caches[0] = cacheDao.caches[0].copy(value = cacheDao.caches[0].value.removeSuffix("}") + ""","spam":"spam"}""")
-        assertEquals(result, cache.match(source))
+        cache.set(source, DebugUriInput.ID, result)
+        cacheDao.caches[0] = cacheDao.caches[0].copy(
+            value = cacheDao.caches[0].value.removeSuffix("}") + ""","spam":"spam"}""",
+        )
+        assertEquals(result, cache.get(source, DebugUriInput.ID))
     }
 
     @Test
-    fun match_whenPreferenceIsOff_returnsNull() = runTest {
+    fun get_whenPreferenceIsOff_returnsNull() = runTest {
         val cacheDao = FakeCacheDao()
         val cache = DefaultConversionCache(
             cacheDao = cacheDao,
@@ -124,12 +127,12 @@ class DefaultConversionCacheTest {
                 UserPreferenceValues(cacheExpiration = CacheExpiration.OFF)
             ),
         )
-        cache.store(source, result)
-        assertNull(cache.match(source))
+        cache.set(source, DebugUriInput.ID, result)
+        assertNull(cache.get(source, DebugUriInput.ID))
     }
 
     @Test
-    fun store_whenPreferenceIsOff_doesNotStoreResult() = runTest {
+    fun set_whenPreferenceIsOff_doesNotStoreResult() = runTest {
         val cacheDao = FakeCacheDao()
         val cache = DefaultConversionCache(
             cacheDao = cacheDao,
@@ -139,12 +142,12 @@ class DefaultConversionCacheTest {
                 UserPreferenceValues(cacheExpiration = CacheExpiration.OFF)
             ),
         )
-        cache.store(source, result)
+        cache.set(source, DebugUriInput.ID, result)
         assertEquals(emptyList<Cache>(), cacheDao.caches)
     }
 
     @Test
-    fun store_setsExpirationFromPreference() = runTest {
+    fun set_setsExpirationFromPreference() = runTest {
         val cacheDao = FakeCacheDao()
         val cache = DefaultConversionCache(
             cacheDao = cacheDao,
@@ -154,8 +157,8 @@ class DefaultConversionCacheTest {
                 UserPreferenceValues(cacheExpiration = CacheExpiration.TWENTY_FOUR_HOURS)
             ),
         )
-        cache.store(source, result)
-        assertEquals(listOf(source), cacheDao.caches.map { it.key })
+        cache.set(source, DebugUriInput.ID, result)
+        assertEquals(listOf("DebugUriInput:$source"), cacheDao.caches.map { it.key })
         assertEquals(86_400_000, cacheDao.caches[0].expiresAt)
     }
 

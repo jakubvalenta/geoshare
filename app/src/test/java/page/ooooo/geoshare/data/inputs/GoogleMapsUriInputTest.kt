@@ -7,13 +7,13 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 import org.mockito.kotlin.mock
-import page.ooooo.geoshare.data.di.FakeInputRepository
+import page.ooooo.geoshare.data.di.fakeInputRepository
 import page.ooooo.geoshare.data.geo.GCJ02MainlandChinaPoint
 import page.ooooo.geoshare.data.geo.Source
 
 class GoogleMapsUriInputTest : InputTest {
     override val resources: Resources = mock()
-    private val input = FakeInputRepository.googleMapsUriInput
+    private val input = fakeInputRepository.googleMapsUriInput
 
     @Test
     fun match_fullUrl() {
@@ -343,10 +343,8 @@ class GoogleMapsUriInputTest : InputTest {
                         source = Source.URI,
                     )
                 ),
-                next = MatchedInput(
-                    FakeInputRepository.googleMapsAddressApiInput,
-                    "https://www.google.com/maps/place/Pozna%C5%84+Old+Town,+61-001+Pozna%C5%84,+Poland/data=12345?utm_source=mstt_1&entry=gps&coh=12345&g_ep=abcd"
-                )
+                nextInputId = GoogleMapsAddressApiInput.ID,
+                nextMatch = "https://www.google.com/maps/place/Pozna%C5%84+Old+Town,+61-001+Pozna%C5%84,+Poland/data=12345?utm_source=mstt_1&entry=gps&coh=12345&g_ep=abcd",
             ),
             input.parse("https://www.google.com/maps/place/Pozna%C5%84+Old+Town,+61-001+Pozna%C5%84,+Poland/data=12345?utm_source=mstt_1&entry=gps&coh=12345&g_ep=abcd"),
         )
@@ -359,10 +357,8 @@ class GoogleMapsUriInputTest : InputTest {
                         source = Source.URI,
                     )
                 ),
-                next = MatchedInput(
-                    FakeInputRepository.googleMapsAddressApiInput,
-                    "https://www.google.com/maps/place/Wikimedia+Foundation,+Inc.,+1+Sansome+St+%231895,+San+Francisco,+CA+94104,+Vereinigte+Staaten/data=!4m2!3m1!1s0x8085807d3bb6272b:0xfeadb8d7203f8179!17m2!4m1!1e3!18m1!1e1"
-                )
+                nextInputId = GoogleMapsAddressApiInput.ID,
+                nextMatch = "https://www.google.com/maps/place/Wikimedia+Foundation,+Inc.,+1+Sansome+St+%231895,+San+Francisco,+CA+94104,+Vereinigte+Staaten/data=!4m2!3m1!1s0x8085807d3bb6272b:0xfeadb8d7203f8179!17m2!4m1!1e3!18m1!1e1",
             ),
             input.parse("https://www.google.com/maps/place/Wikimedia+Foundation,+Inc.,+1+Sansome+St+%231895,+San+Francisco,+CA+94104,+Vereinigte+Staaten/data=!4m2!3m1!1s0x8085807d3bb6272b:0xfeadb8d7203f8179!17m2!4m1!1e3!18m1!1e1"),
         )
@@ -380,10 +376,8 @@ class GoogleMapsUriInputTest : InputTest {
     fun parse_placeListWithId() = runTest {
         assertEquals(
             ParseResult.Success(
-                next = MatchedInput(
-                    FakeInputRepository.googleMapsPlaceListInput,
-                    "https://www.google.com/maps/placelists/list/XXX?g_ep=ghijkl%3D&g_st=isi"
-                )
+                nextInputId = GoogleMapsPlaceListInput.ID,
+                nextMatch = "https://www.google.com/maps/placelists/list/XXX?g_ep=ghijkl%3D&g_st=isi",
             ),
             input.parse("https://www.google.com/maps/placelists/list/XXX?g_ep=ghijkl%3D&g_st=isi"),
         )
@@ -393,10 +387,8 @@ class GoogleMapsUriInputTest : InputTest {
     fun parse_placeListWithData() = runTest {
         assertEquals(
             ParseResult.Success(
-                next = MatchedInput(
-                    FakeInputRepository.googleMapsPlaceListInput,
-                    "https://www.google.com/maps/@/data=!3m1!4b1!4m3!11m2!2sXXX!3e3?skid=foo&g_ep=bar&entry=tts"
-                )
+                nextInputId = GoogleMapsPlaceListInput.ID,
+                nextMatch = "https://www.google.com/maps/@/data=!3m1!4b1!4m3!11m2!2sXXX!3e3?skid=foo&g_ep=bar&entry=tts",
             ),
             input.parse("https://www.google.com/maps/@/data=!3m1!4b1!4m3!11m2!2sXXX!3e3?skid=foo&g_ep=bar&entry=tts"),
         )
@@ -417,10 +409,8 @@ class GoogleMapsUriInputTest : InputTest {
         assertEquals(
             ParseResult.Success(
                 persistentListOf(GCJ02MainlandChinaPoint(name = "restaurants near me", source = Source.URI)),
-                next = MatchedInput(
-                    FakeInputRepository.googleMapsAddressApiInput,
-                    "https://www.google.com/maps/search/restaurants+near+me"
-                )
+                nextInputId = GoogleMapsAddressApiInput.ID,
+                nextMatch = "https://www.google.com/maps/search/restaurants+near+me",
             ),
             input.parse("https://www.google.com/maps/search/restaurants+near+me"),
         )
@@ -446,10 +436,8 @@ class GoogleMapsUriInputTest : InputTest {
                         source = Source.URI,
                     )
                 ),
-                next = MatchedInput(
-                    FakeInputRepository.googleMapsAddressApiInput,
-                    "https://www.google.com/maps/search/?api=1&query=centurylink%2Bfield"
-                )
+                nextInputId = GoogleMapsAddressApiInput.ID,
+                nextMatch = "https://www.google.com/maps/search/?api=1&query=centurylink%2Bfield",
             ),
             input.parse("https://www.google.com/maps/search/?api=1&query=centurylink%2Bfield"),
         )
@@ -466,10 +454,8 @@ class GoogleMapsUriInputTest : InputTest {
                         source = Source.URI,
                     )
                 ),
-                next = MatchedInput(
-                    FakeInputRepository.googleMapsPlaceApiInput,
-                    "https://www.google.com/maps/search/?query_place_id=ChIJKxjxuaNqkFQR3CK6O1HNNqY&query=Lumen%20Field&api=1",
-                )
+                nextInputId = GoogleMapsPlaceApiInput.ID,
+                nextMatch = "https://www.google.com/maps/search/?query_place_id=ChIJKxjxuaNqkFQR3CK6O1HNNqY&query=Lumen%20Field&api=1",
             ),
             input.parse("https://www.google.com/maps/search/?query_place_id=ChIJKxjxuaNqkFQR3CK6O1HNNqY&query=Lumen%20Field&api=1"),
         )
@@ -485,10 +471,8 @@ class GoogleMapsUriInputTest : InputTest {
                         source = Source.URI,
                     )
                 ),
-                next = MatchedInput(
-                    FakeInputRepository.googleMapsPlaceApiInput,
-                    "https://www.google.com/maps/search/?query_place_id=ChIJKxjxuaNqkFQR3CK6O1HNNqY&api=1",
-                )
+                nextInputId = GoogleMapsPlaceApiInput.ID,
+                nextMatch = "https://www.google.com/maps/search/?query_place_id=ChIJKxjxuaNqkFQR3CK6O1HNNqY&api=1",
             ),
             input.parse("https://www.google.com/maps/search/?query_place_id=ChIJKxjxuaNqkFQR3CK6O1HNNqY&api=1"),
         )
@@ -537,20 +521,16 @@ class GoogleMapsUriInputTest : InputTest {
         assertEquals(
             ParseResult.Success(
                 persistentListOf(GCJ02MainlandChinaPoint(name = "Cherbourg,France", source = Source.URI)),
-                next = MatchedInput(
-                    FakeInputRepository.googleMapsAddressApiInput,
-                    "https://www.google.com/?destination=Cherbourg,France&q=Paris,France"
-                )
+                nextInputId = GoogleMapsAddressApiInput.ID,
+                nextMatch = "https://www.google.com/?destination=Cherbourg,France&q=Paris,France",
             ),
             input.parse("https://www.google.com/?destination=Cherbourg,France&q=Paris,France"),
         )
         assertEquals(
             ParseResult.Success(
                 persistentListOf(GCJ02MainlandChinaPoint(name = "Cherbourg,France", source = Source.URI)),
-                next = MatchedInput(
-                    FakeInputRepository.googleMapsAddressApiInput,
-                    "https://www.google.com/?destination=Cherbourg,France&query=Paris,France"
-                )
+                nextInputId = GoogleMapsAddressApiInput.ID,
+                nextMatch = "https://www.google.com/?destination=Cherbourg,France&query=Paris,France",
             ),
             input.parse("https://www.google.com/?destination=Cherbourg,France&query=Paris,France"),
         )
@@ -609,10 +589,8 @@ class GoogleMapsUriInputTest : InputTest {
                     GCJ02MainlandChinaPoint(name = "New York, NY", source = Source.URI),
                     GCJ02MainlandChinaPoint(name = "Los Angeles, CA", source = Source.URI),
                 ),
-                next = MatchedInput(
-                    FakeInputRepository.googleMapsAddressApiInput,
-                    "https://www.google.com/maps/dir/New+York,+NY/Los+Angeles,+CA"
-                )
+                nextInputId = GoogleMapsAddressApiInput.ID,
+                nextMatch = "https://www.google.com/maps/dir/New+York,+NY/Los+Angeles,+CA",
             ),
             input.parse("https://www.google.com/maps/dir/New+York,+NY/Los+Angeles,+CA"),
         )
@@ -626,10 +604,8 @@ class GoogleMapsUriInputTest : InputTest {
                     GCJ02MainlandChinaPoint(name = "Berlin", source = Source.URI),
                     GCJ02MainlandChinaPoint(name = "Potsdam", source = Source.URI),
                 ),
-                next = MatchedInput(
-                    FakeInputRepository.googleMapsAddressApiInput,
-                    "https://www.google.com/maps/dir/Berlin/Potsdam/data=spam"
-                )
+                nextInputId = GoogleMapsAddressApiInput.ID,
+                nextMatch = "https://www.google.com/maps/dir/Berlin/Potsdam/data=spam",
             ),
             input.parse("https://www.google.com/maps/dir/Berlin/Potsdam/data=spam"),
         )
@@ -644,10 +620,8 @@ class GoogleMapsUriInputTest : InputTest {
                     GCJ02MainlandChinaPoint(name = "Philadelphia, PA", source = Source.URI),
                     GCJ02MainlandChinaPoint(name = "Washington, DC", source = Source.URI),
                 ),
-                next = MatchedInput(
-                    FakeInputRepository.googleMapsAddressApiInput,
-                    "https://www.google.com/maps/dir/New+York,+NY/Philadelphia,+PA/Washington,+DC"
-                )
+                nextInputId = GoogleMapsAddressApiInput.ID,
+                nextMatch = "https://www.google.com/maps/dir/New+York,+NY/Philadelphia,+PA/Washington,+DC",
             ),
             input.parse("https://www.google.com/maps/dir/New+York,+NY/Philadelphia,+PA/Washington,+DC"),
         )
@@ -879,10 +853,8 @@ class GoogleMapsUriInputTest : InputTest {
                         source = Source.URI,
                     )
                 ),
-                next = MatchedInput(
-                    FakeInputRepository.googleMapsAddressApiInput,
-                    "https://maps.google.com/maps?f=d&daddr=2088 Albion Rd+@43.7481,-79.6332"
-                )
+                nextInputId = GoogleMapsAddressApiInput.ID,
+                nextMatch = "https://maps.google.com/maps?f=d&daddr=2088 Albion Rd+@43.7481,-79.6332",
             ),
             input.parse("https://maps.google.com/maps?f=d&daddr=2088 Albion Rd+@43.7481,-79.6332"),
         )
@@ -946,10 +918,8 @@ class GoogleMapsUriInputTest : InputTest {
                         source = Source.URI,
                     )
                 ),
-                next = MatchedInput(
-                    FakeInputRepository.googleMapsAddressApiInput,
-                    "https://www.google.com/maps/place/HVHW%2B96"
-                ),
+                nextInputId = GoogleMapsAddressApiInput.ID,
+                nextMatch = "https://www.google.com/maps/place/HVHW%2B96",
             ),
             input.parse("https://www.google.com/maps/place/HVHW%2B96"),
         )
@@ -980,10 +950,8 @@ class GoogleMapsUriInputTest : InputTest {
                         source = Source.URI,
                     )
                 ),
-                next = MatchedInput(
-                    FakeInputRepository.googleMapsAddressApiInput,
-                    "https://www.google.com/maps/place/HVHW%2B96%20Angoustrine-Villeneuve-des-Escaldes,%20France"
-                ),
+                nextInputId = GoogleMapsAddressApiInput.ID,
+                nextMatch = "https://www.google.com/maps/place/HVHW%2B96%20Angoustrine-Villeneuve-des-Escaldes,%20France",
             ),
             input.parse("https://www.google.com/maps/place/HVHW%2B96%20Angoustrine-Villeneuve-des-Escaldes,%20France"),
         )
@@ -1075,10 +1043,8 @@ class GoogleMapsUriInputTest : InputTest {
                     GCJ02MainlandChinaPoint(name = "Caen,France", source = Source.URI),
                     GCJ02MainlandChinaPoint(name = "Cherbourg,France", source = Source.URI),
                 ),
-                next = MatchedInput(
-                    FakeInputRepository.googleMapsAddressApiInput,
-                    "https://www.google.com/maps/dir/?api=1&origin=Paris,France&destination=Cherbourg,France&travelmode=driving&waypoints=Versailles,France%7CChartres,France%7CLe%2BMans,France%7CCaen,France"
-                )
+                nextInputId = GoogleMapsAddressApiInput.ID,
+                nextMatch = "https://www.google.com/maps/dir/?api=1&origin=Paris,France&destination=Cherbourg,France&travelmode=driving&waypoints=Versailles,France%7CChartres,France%7CLe%2BMans,France%7CCaen,France",
             ),
             input.parse("https://www.google.com/maps/dir/?api=1&origin=Paris,France&destination=Cherbourg,France&travelmode=driving&waypoints=Versailles,France%7CChartres,France%7CLe%2BMans,France%7CCaen,France"),
         )
@@ -1113,10 +1079,8 @@ class GoogleMapsUriInputTest : InputTest {
         assertEquals(
             ParseResult.Success(
                 persistentListOf(GCJ02MainlandChinaPoint(name = "Central Park", source = Source.URI)),
-                next = MatchedInput(
-                    FakeInputRepository.googleMapsAddressApiInput,
-                    "https://www.google.com/maps?foo=bar&q=Central Park&spam"
-                )
+                nextInputId = GoogleMapsAddressApiInput.ID,
+                nextMatch = "https://www.google.com/maps?foo=bar&q=Central Park&spam",
             ),
             input.parse("https://www.google.com/maps?foo=bar&q=Central Park&spam"),
         )
@@ -1133,10 +1097,8 @@ class GoogleMapsUriInputTest : InputTest {
                         source = Source.URI,
                     )
                 ),
-                next = MatchedInput(
-                    FakeInputRepository.googleMapsAddressApiInput,
-                    "https://maps.google.com?q=Caf%C3%A9+Heinemann,+Bismarckstra%C3%9Fe+91,+41061+M%C3%B6nchengladbach&ftid=0x47b8ac99b0a68bdd:0x8024629be3e9996&entry=gps&lucs=,94224825,94227247,94227248,47071704,47069508,94218641,94233073,94203019,47084304,94208458,94208447"
-                )
+                nextInputId = GoogleMapsAddressApiInput.ID,
+                nextMatch = "https://maps.google.com?q=Caf%C3%A9+Heinemann,+Bismarckstra%C3%9Fe+91,+41061+M%C3%B6nchengladbach&ftid=0x47b8ac99b0a68bdd:0x8024629be3e9996&entry=gps&lucs=,94224825,94227247,94227248,47071704,47069508,94218641,94233073,94203019,47084304,94208458,94208447",
             ),
             input.parse("https://maps.google.com?q=Caf%C3%A9+Heinemann,+Bismarckstra%C3%9Fe+91,+41061+M%C3%B6nchengladbach&ftid=0x47b8ac99b0a68bdd:0x8024629be3e9996&entry=gps&lucs=,94224825,94227247,94227248,47071704,47069508,94218641,94233073,94203019,47084304,94208458,94208447"),
         )
@@ -1154,10 +1116,8 @@ class GoogleMapsUriInputTest : InputTest {
     fun parse_cidOnly() = runTest {
         assertEquals(
             ParseResult.Success(
-                next = MatchedInput(
-                    FakeInputRepository.googleMapsHtmlInput,
-                    "https://maps.google.com/maps?cid=6827948439861580867",
-                )
+                nextInputId = GoogleMapsHtmlInput.ID,
+                nextMatch = "https://maps.google.com/maps?cid=6827948439861580867",
             ),
             input.parse("https://maps.google.com/maps?cid=6827948439861580867"),
         )
@@ -1168,10 +1128,8 @@ class GoogleMapsUriInputTest : InputTest {
     fun parse_ftidOnly() = runTest {
         assertEquals(
             ParseResult.Success(
-                next = MatchedInput(
-                    FakeInputRepository.googleMapsHtmlInput,
-                    "https://maps.google.com/maps?client=firefox-b-m&um=1&ie=UTF-8&fb=1&gl=eg&sa=X&ftid=0x1458411f8f55adbb:0xbc693e01227e010d",
-                )
+                nextInputId = GoogleMapsHtmlInput.ID,
+                nextMatch = "https://maps.google.com/maps?client=firefox-b-m&um=1&ie=UTF-8&fb=1&gl=eg&sa=X&ftid=0x1458411f8f55adbb:0xbc693e01227e010d",
             ),
             input.parse("https://maps.google.com/maps?client=firefox-b-m&um=1&ie=UTF-8&fb=1&gl=eg&sa=X&ftid=0x1458411f8f55adbb:0xbc693e01227e010d"),
         )
@@ -1189,19 +1147,15 @@ class GoogleMapsUriInputTest : InputTest {
     fun parse_myMaps() = runTest {
         assertEquals(
             ParseResult.Success(
-                next = MatchedInput(
-                    FakeInputRepository.googleMapsPlaceListInput,
-                    "https://www.google.com/maps/d/edit?mid=XXX"
-                )
+                nextInputId = GoogleMapsPlaceListInput.ID,
+                nextMatch = "https://www.google.com/maps/d/edit?mid=XXX",
             ),
             input.parse("https://www.google.com/maps/d/edit?mid=XXX"),
         )
         assertEquals(
             ParseResult.Success(
-                next = MatchedInput(
-                    FakeInputRepository.googleMapsPlaceListInput,
-                    "https://www.google.com/maps/d/viewer?mid=XXX"
-                )
+                nextInputId = GoogleMapsPlaceListInput.ID,
+                nextMatch = "https://www.google.com/maps/d/viewer?mid=XXX",
             ),
             input.parse("https://www.google.com/maps/d/viewer?mid=XXX"),
         )

@@ -6,11 +6,11 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 import org.mockito.kotlin.mock
-import page.ooooo.geoshare.data.di.FakeInputRepository
+import page.ooooo.geoshare.data.di.fakeInputRepository
 
 class YandexMapsShortLinkInputTest : InputTest {
     override val resources: Resources = mock()
-    private val input = FakeInputRepository.yandexMapsShortLinkInput
+    private val input = fakeInputRepository.yandexMapsShortLinkInput
 
     @Test
     fun match_correct() {
@@ -34,10 +34,8 @@ class YandexMapsShortLinkInputTest : InputTest {
     fun parse_returnsNextStep() = runTest {
         assertEquals(
             ParseResult.Success(
-                next = MatchedInput(
-                    FakeInputRepository.yandexMapsUriInput,
-                    "https://yandex.com/maps/org/94933420809/?display-text=Cafes&ll=8.668963,50.111192"
-                )
+                nextInputId = YandexMapsUriInput.ID,
+                nextMatch = "https://yandex.com/maps/org/94933420809/?display-text=Cafes&ll=8.668963,50.111192",
             ),
             input.parse("https://yandex.com/maps/org/94933420809/?display-text=Cafes&ll=8.668963%2C50.111192"),
         )

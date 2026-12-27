@@ -9,7 +9,7 @@ import org.junit.Test
 import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.mock
 import page.ooooo.geoshare.R
-import page.ooooo.geoshare.data.di.FakeInputRepository
+import page.ooooo.geoshare.data.di.fakeInputRepository
 import page.ooooo.geoshare.data.geo.Source
 import page.ooooo.geoshare.data.geo.WGS84Point
 
@@ -18,8 +18,7 @@ class KagiMapsUriInputTest : InputTest {
         on { getString(R.string.input_kagi_maps_warning_account) } doReturn
             "Links with place ids are not supported, because they require a Kagi account."
     }
-    private val input = FakeInputRepository.kagiMapsUriInput
-    private val openStreetMapApiInput = FakeInputRepository.openStreetMapApiInput
+    private val input = fakeInputRepository.kagiMapsUriInput
 
     @Test
     fun match_fullUrl() {
@@ -109,7 +108,8 @@ class KagiMapsUriInputTest : InputTest {
                 persistentListOf(
                     WGS84Point(z = 19.0, name = "Victoria Peak", source = Source.URI)
                 ),
-                next = MatchedInput(openStreetMapApiInput, "https://www.openstreetmap.org/api/0.6/node/26412171.json"),
+                nextInputId = OpenStreetMapApiInput.ID,
+                nextMatch = "https://www.openstreetmap.org/api/0.6/node/26412171.json",
             ),
             input.parse("https://kagi.com/maps/info?z=19&ll=22.27603906188044,114.14545744657516&id=n26412171&q=Victoria%20Peak#17.5/22.276039/114.145457"),
         )
@@ -134,10 +134,8 @@ class KagiMapsUriInputTest : InputTest {
                         source = Source.URI,
                     )
                 ),
-                next = MatchedInput(
-                    openStreetMapApiInput,
-                    "https://www.openstreetmap.org/api/0.6/relation/440105/full.json"
-                ),
+                nextInputId = OpenStreetMapApiInput.ID,
+                nextMatch = "https://www.openstreetmap.org/api/0.6/relation/440105/full.json",
             ),
             input.parse("https://kagi.com/maps/info?q=%C5%A0pindler%C5%AFv%20Ml%C3%BDn&id=r440105#12.34/50.72525/15.59019"),
         )
@@ -158,10 +156,8 @@ class KagiMapsUriInputTest : InputTest {
                 persistentListOf(
                     WGS84Point(z = 19.0, name = "Victoria Peak Station HK Telecom Radio Station", source = Source.URI)
                 ),
-                next = MatchedInput(
-                    openStreetMapApiInput,
-                    "https://www.openstreetmap.org/api/0.6/way/448058512/full.json"
-                ),
+                nextInputId = OpenStreetMapApiInput.ID,
+                nextMatch = "https://www.openstreetmap.org/api/0.6/way/448058512/full.json",
             ),
             input.parse("https://kagi.com/maps/info?z=19&ll=22.275900068060622,114.14579272270203&id=w448058512&q=Victoria%20Peak%20Station%20HK%20Telecom%20Radio%20Station#17.5/22.275905/114.14503"),
         )
@@ -182,10 +178,8 @@ class KagiMapsUriInputTest : InputTest {
                 persistentListOf(
                     WGS84Point(z = 19.0, name = "Victoria Peak Station HK Telecom Radio Station", source = Source.URI)
                 ),
-                next = MatchedInput(
-                    openStreetMapApiInput,
-                    "https://www.openstreetmap.org/api/0.6/way/448058512/full.json"
-                ),
+                nextInputId = OpenStreetMapApiInput.ID,
+                nextMatch = "https://www.openstreetmap.org/api/0.6/way/448058512/full.json",
             ),
             input.parse("https://kagi.com/maps/info?z=19&id=w448058512&q=Victoria%20Peak%20Station%20HK%20Telecom%20Radio%20Station"),
         )

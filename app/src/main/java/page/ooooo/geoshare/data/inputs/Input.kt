@@ -11,15 +11,22 @@ import page.ooooo.geoshare.data.network.FetchTools
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
+typealias InputId = String
+
 sealed interface Input {
     fun getName(resources: Resources): String
+
     val group: InputGroup
+
     val changelog: ImmutableList<InputChangelogItem> get() = persistentListOf()
 
-    /**
-     * False when the terms of service of the service that the input connects to don't allow caching the results.
-     */
-    val cacheEnabled: Boolean get() = true
+    interface HasCache {
+        /**
+         * False when the terms of service of the service that the input connects to don't allow caching the results.
+         */
+        @Suppress("SameReturnValue")
+        val cacheEnabled: Boolean get() = true
+    }
 
     interface HasPattern {
         val pattern: Regex
@@ -46,7 +53,7 @@ interface BasicOfflineInput : BasicInput {
  * Input that expects the caller to call [parse] with a match. The implementation of [parse] can make network
  * connections.
  */
-interface BasicOnlineInput : BasicInput {
+interface BasicOnlineInput : BasicInput, Input.HasCache {
     suspend fun parse(match: String, resources: Resources, fetchTools: FetchTools = DefaultFetchTools): ParseResult
 }
 
@@ -54,7 +61,7 @@ interface BasicOnlineInput : BasicInput {
  * Input that expects the caller to render a WebView with a match as the page URL, execute [unsafeClientJavaScript]
  * to read data from the page, and then call [parse] with this data.
  */
-interface WebViewInput : Input {
+interface WebViewInput : Input, Input.HasCache {
     val allowedUrlPattern: Regex
 
     /**

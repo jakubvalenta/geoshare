@@ -6,11 +6,11 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 import org.mockito.kotlin.mock
-import page.ooooo.geoshare.data.di.FakeInputRepository
+import page.ooooo.geoshare.data.di.fakeInputRepository
 
 class MapyComShortLinkInputTest : InputTest {
     override val resources: Resources = mock()
-    private val input = FakeInputRepository.mapyComShortLinkInput
+    private val input = fakeInputRepository.mapyComShortLinkInput
 
     @Test
     fun match_correct() {
@@ -35,10 +35,8 @@ class MapyComShortLinkInputTest : InputTest {
     fun parse_returnsNextStep() = runTest {
         assertEquals(
             ParseResult.Success(
-                next = MatchedInput(
-                    FakeInputRepository.mapyComUriInput,
-                    "https://mapy.com/en/turisticka?source=base&id=1723771&x=14.4549515&y=50.0831498&z=17"
-                )
+                nextInputId = MapyComUriInput.ID,
+                nextMatch = "https://mapy.com/en/turisticka?source=base&id=1723771&x=14.4549515&y=50.0831498&z=17",
             ),
             input.parse("https://mapy.com/en/turisticka?source=base&id=1723771&x=14.4549515&y=50.0831498&z=17"),
         )

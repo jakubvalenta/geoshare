@@ -78,9 +78,9 @@ class GeoUriInput @Inject constructor(
     override fun genRandomSource(point: Point) =
         UriFormatter.formatUriString(point, "geo:{lat},{lon}?z={z}&q={lat},{lon}({name})")
 
-    override fun toString() = "GeoUriInput"
+    companion object {
+        const val ID = "GeoUriInput"
 
-    private companion object {
-        const val NAME_REGEX = """\((.+)\)"""
+        private const val NAME_REGEX = """\((.+)\)"""
     }
 }

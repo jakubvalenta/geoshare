@@ -14,9 +14,13 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.channels.BufferOverflow
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -179,6 +183,17 @@ class MainViewModel @Inject constructor(
     private val _sourceComesFromIntent = savedStateHandle.getMutableStateFlow("sourceComesFromIntent", false)
     val sourceComesFromIntent: StateFlow<Boolean> = _sourceComesFromIntent.asStateFlow()
 
+    private val _sourceFlow: MutableSharedFlow<String> = MutableSharedFlow(
+        replay = 1,
+        onBufferOverflow = BufferOverflow.DROP_OLDEST, // Make sure slow subscribers of the flow get the latest value
+    )
+
+    /**
+     * Flow that emits everytime a new conversion starts. Even when the source is the same as the previously converted
+     * one.
+     */
+    val receivedSource: SharedFlow<String> = _sourceFlow.asSharedFlow()
+
     fun setSource(newSource: String) {
         source.setTextAndPlaceCursorAtEnd(newSource)
     }
@@ -225,8 +240,10 @@ class MainViewModel @Inject constructor(
     }
 
     fun start(sourceComesFromIntent: Boolean) {
+        val newSource = source.text.toString()
         _sourceComesFromIntent.value = sourceComesFromIntent
-        transitionConversion(clearLog = true) { SourceReceived(source.text.toString()) }
+        _sourceFlow.tryEmit(newSource)
+        transitionConversion(clearLog = true) { SourceReceived(newSource) }
     }
 
     fun grant(doNotAsk: Boolean) {

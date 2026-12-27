@@ -35,9 +35,9 @@ class OpenStreetMapApiInput @Inject constructor(
             }
         }
 
-    override fun toString() = "OpenStreetMapApiInput"
-
     companion object {
+        const val ID = "OpenStreetMapApiInput"
+
         enum class ElementType(val value: String) {
             NODE("node"),
             RELATION("relation"),

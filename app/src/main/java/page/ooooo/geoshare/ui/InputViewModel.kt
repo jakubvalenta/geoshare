@@ -37,8 +37,7 @@ class InputViewModel @Inject constructor(
     private val allChangelogsByGroupFlow: Flow<Map<InputGroup, ImmutableList<InputChangelogItem>>> =
         flow {
             emit(
-                inputRepository.all
-                    .groupBy { input -> input.group }
+                inputRepository.grouped
                     .mapValues { (_, inputs) -> inputs.flatMap { input -> input.changelog }.toImmutableList() }
             )
         }
@@ -89,13 +88,11 @@ class InputViewModel @Inject constructor(
             )
 
     fun setChangelogShown() {
-        val newestInputAddedInVersionCode = inputRepository.all
-            .maxOfOrNull { input -> input.changelog.maxOfOrNull { it.addedInVersionCode } ?: BuildConfig.VERSION_CODE }
-            ?: BuildConfig.VERSION_CODE
+        val newestInputVersionCode = inputRepository.getNewestVersionCode() ?: BuildConfig.VERSION_CODE
         viewModelScope.launch {
             userPreferenceRepository.setValue(
                 ChangelogShownForVersionCodePreference,
-                newestInputAddedInVersionCode,
+                newestInputVersionCode,
             )
         }
     }

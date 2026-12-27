@@ -6,13 +6,13 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.mockito.kotlin.mock
-import page.ooooo.geoshare.data.di.FakeInputRepository
+import page.ooooo.geoshare.data.di.fakeInputRepository
 import page.ooooo.geoshare.data.geo.BD09MCPoint
 import page.ooooo.geoshare.data.geo.Source
 
 class BaiduMapWebViewInputTest : InputTest {
     override val resources: Resources = mock()
-    private val input = FakeInputRepository.baiduMapWebViewInput
+    private val input = fakeInputRepository.baiduMapWebViewInput
 
     @Test
     fun parse_whenDataIsValidJsonObject_returnsPoint() = runTest {

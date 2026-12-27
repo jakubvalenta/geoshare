@@ -139,6 +139,9 @@ class MainBehaviorTest {
     @Test
     fun whenLinkIsShared_allowsOpeningUriSource() = uiAutomator {
         assumeAppInstalled(PackageNames.GOOGLE_MAPS)
+        runBlocking {
+            assumeDomainResolvable("maps.google.com")
+        }
 
         // Share a Google Maps place link with the app
         shareUri("https://www.google.com/maps/place/Park+am+Gleisdreieck/@52.4911357,13.3764779,15z/data=!4m6!3m5!1s0x47a850301366c17b:0x5c368c54cfd1eb6!8m2!3d52.4945256!4d13.3765945!16s")
@@ -176,6 +179,9 @@ class MainBehaviorTest {
     @Test
     fun whenLinkIsShared_allowsOpeningUriSourceAndDoesNotCancelPendingConversion() = uiAutomator {
         assumeAppInstalled(PackageNames.GOOGLE_MAPS)
+        runBlocking {
+            assumeDomainResolvable("maps.google.com")
+        }
 
         // Share a Google Maps place link with the app
         shareUri("https://www.google.com/maps/place/Hermannstr.+10,+Berlin/")
@@ -265,6 +271,9 @@ class MainBehaviorTest {
     @Test
     fun whenLinkIsShared_allowsOpeningGoogleMapsSearchLink() = uiAutomator {
         assumeAppInstalled(PackageNames.GOOGLE_MAPS)
+        runBlocking {
+            assumeDomainResolvable("maps.google.com")
+        }
 
         // Launch app
         launchApplication()
@@ -414,12 +423,11 @@ class MainBehaviorTest {
         onElement { viewIdResourceName == "geoShareMainMenuButton" }.click()
         onElement { viewIdResourceName == "geoShareMainMenuAbout" }.click()
 
-        // Share another URI with the app
-        val secondPoint = WGS84Point(NaivePoint.genRandomPoint().copy(source = Source.URI))
-        shareUri(secondPoint)
+        // Share the URI with the app again
+        shareUri(firstPoint)
 
         // Shows result
-        assertConversionSucceeds(secondPoint)
+        assertConversionSucceeds(firstPoint)
     }
 
     @Test

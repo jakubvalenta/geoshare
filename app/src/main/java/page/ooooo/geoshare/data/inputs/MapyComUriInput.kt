@@ -80,9 +80,9 @@ class MapyComUriInput @Inject constructor(
     override fun genRandomSource(point: Point) =
         UriFormatter.formatUriString(point, "https://mapy.com/en/zakladni?x={lon}&y={lat}&z={z}")
 
-    override fun toString() = "MapsComUriInput"
+    companion object {
+        const val ID = "MapyComUriInput"
 
-    private companion object {
-        const val COORDS = """(\d{1,2}(?:\.\d{1,16})?)[NS], (\d{1,3}(?:\.\d{1,16})?)[WE]"""
+        private const val COORDS = """(\d{1,2}(?:\.\d{1,16})?)[NS], (\d{1,3}(?:\.\d{1,16})?)[WE]"""
     }
 }

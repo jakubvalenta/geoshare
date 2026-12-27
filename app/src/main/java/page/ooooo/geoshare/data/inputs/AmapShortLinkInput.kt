@@ -12,7 +12,6 @@ import javax.inject.Singleton
 
 @Singleton
 class AmapShortLinkInput @Inject constructor(
-    private val amapUriInput: dagger.Lazy<AmapUriInput>,
     private val engine: HttpClientEngine,
     private val log: Log,
     private val uriQuote: UriQuote,
@@ -26,11 +25,14 @@ class AmapShortLinkInput @Inject constructor(
     override val pattern = Regex("""((?:https?://)?surl\.amap\.com/\S+)""")
 
     override suspend fun parse(match: String, resources: Resources, fetchTools: FetchTools) =
-        fetchTools.headLocationHeader(match, engine, log, uriQuote).run {
+        fetchTools.headLocationHeader(match, engine, log, uriQuote).let { uri ->
             parseResult {
-                next = MatchedInput(amapUriInput.get(), this@run.toString())
+                nextInputId = AmapUriInput.ID
+                nextMatch = uri.toString()
             }
         }
 
-    override fun toString() = "AmapShortLinkInput"
+    companion object {
+        const val ID = "AmapShortLinkInput"
+    }
 }

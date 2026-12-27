@@ -23,8 +23,6 @@ import javax.inject.Singleton
  */
 @Singleton
 class WazeUriInput @Inject constructor(
-    private val wazeApiInput: dagger.Lazy<WazeApiInput>,
-    private val wazeHtmlInput: dagger.Lazy<WazeHtmlInput>,
     private val uriQuote: UriQuote,
 ) : BasicOfflineInput, Input.HasPattern, Input.HasRandomSource {
     override fun getName(resources: Resources) = group.getName(resources)
@@ -71,14 +69,16 @@ class WazeUriInput @Inject constructor(
                     // Route with token in the param 'sd'
                     // https://www.waze.com/ul?a=share_drive&sd={token}
                     queryParams["sd"]?.firstOrNull()?.let { token ->
-                        next = MatchedInput(wazeApiInput.get(), token)
+                        nextInputId = WazeApiInput.ID
+                        nextMatch = token
                         return@parseResult
                     }
                 } else if (pathParts.getOrNull(2) == "meeting") {
                     // Route with token in the param 'token'
                     // https://www.waze.com/live-map/meeting?token={token}
                     queryParams["token"]?.firstOrNull()?.let { token ->
-                        next = MatchedInput(wazeApiInput.get(), token)
+                        nextInputId = WazeApiInput.ID
+                        nextMatch = token
                         return@parseResult
                     }
                 }
@@ -117,33 +117,30 @@ class WazeUriInput @Inject constructor(
                     // https://www.waze.com/ul?venue_id=2884104.28644432.6709020
                     // with this one:
                     // https://www.waze.com/live-map/directions?to=place.w.2884104.28644432.6709020
-                    next = MatchedInput(
-                        wazeHtmlInput.get(),
-                        Uri(
-                            scheme = "https",
-                            host = "www.waze.com",
-                            path = "/live-map/directions",
-                            queryParams = listOf("to" to "place.w.$venueId").toQueryParams(),
-                            uriQuote = uriQuote,
-                        ).toString(),
-                    )
+                    nextInputId = WazeHtmlInput.ID
+                    nextMatch = Uri(
+                        scheme = "https",
+                        host = "www.waze.com",
+                        path = "/live-map/directions",
+                        queryParams = listOf("to" to "place.w.$venueId").toQueryParams(),
+                        uriQuote = uriQuote,
+                    ).toString()
                 } ?: queryParams["place"]?.firstOrNull()?.takeIf { it.isNotEmpty() }?.let { placeId ->
                     // To skip some redirects when downloading HTML, replace this URL:
                     // https://www.waze.com/live-map/directions?place=w.2884104.28644432.6709020
                     // with this one:
                     // https://www.waze.com/live-map/directions?to=place.w.2884104.28644432.6709020
-                    next = MatchedInput(
-                        wazeHtmlInput.get(),
-                        Uri(
-                            scheme = "https",
-                            host = "www.waze.com",
-                            path = "/live-map/directions",
-                            queryParams = listOf("to" to "place.$placeId").toQueryParams(),
-                            uriQuote = uriQuote,
-                        ).toString(),
-                    )
+                    nextInputId = WazeHtmlInput.ID
+                    nextMatch = Uri(
+                        scheme = "https",
+                        host = "www.waze.com",
+                        path = "/live-map/directions",
+                        queryParams = listOf("to" to "place.$placeId").toQueryParams(),
+                        uriQuote = uriQuote,
+                    ).toString()
                 } ?: queryParams["to"]?.firstOrNull()?.takeIf { it.startsWith("place.") }?.let {
-                    next = MatchedInput(wazeHtmlInput.get(), match)
+                    nextInputId = WazeHtmlInput.ID
+                    nextMatch = match
                 }
             }
         }
@@ -151,10 +148,10 @@ class WazeUriInput @Inject constructor(
     override fun genRandomSource(point: Point) =
         UriFormatter.formatUriString(point, "https://waze.com/ul?ll={lat}%2C{lon}&z={z}")
 
-    override fun toString() = "WazeUriInput"
+    companion object {
+        const val ID = "WazeUriInput"
 
-    private companion object {
-        const val HASH =
+        private const val HASH =
             @Suppress("GrazieInspectionRunner", "SpellCheckingInspection") """[0-9bcdefghjkmnpqrstuvwxyz]+"""
     }
 }

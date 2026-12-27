@@ -15,7 +15,6 @@ import javax.inject.Singleton
 
 @Singleton
 class GoogleMapsShortLinkInput @Inject constructor(
-    private val googleMapsUriInput: dagger.Lazy<GoogleMapsUriInput>,
     private val engine: HttpClientEngine,
     private val log: Log,
     private val uriQuote: UriQuote,
@@ -38,24 +37,26 @@ class GoogleMapsShortLinkInput @Inject constructor(
             log,
             uriQuote,
             cookies = COOKIES,
-        ).run {
+        ).let { uri ->
             parseResult {
                 // Google Maps Go
                 // https://maps.app.goo.gl/?link={url}
-                queryParams["link"]?.firstOrNull()?.takeIf { it.isNotEmpty() }?.let {
-                    next = MatchedInput(googleMapsUriInput.get(), it)
+                uri.queryParams["link"]?.firstOrNull()?.takeIf { it.isNotEmpty() }?.let {
+                    nextInputId = GoogleMapsUriInput.ID
+                    nextMatch = it
                     return@parseResult
                 }
 
-                next = MatchedInput(googleMapsUriInput.get(), this@run.toString())
+                nextInputId = GoogleMapsUriInput.ID
+                nextMatch = uri.toString()
             }
         }
 
     override fun genRandomSource(point: Point) = "https://maps.app.goo.gl/Q6ZugPBVWvuiVb8e8"
 
-    override fun toString() = "GoogleMapsShortLinkInput"
-
     companion object {
+        const val ID = "GoogleMapsShortLinkInput"
+
         // Bypass consent page https://stackoverflow.com/a/78115353
         val COOKIES = ConstantCookiesStorage(
             Cookie(

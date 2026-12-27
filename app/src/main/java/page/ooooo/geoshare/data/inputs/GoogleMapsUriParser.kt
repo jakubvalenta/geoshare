@@ -275,9 +275,11 @@ object GoogleMapsUriParser {
         // Directions
         // /{pathPart0}/{pathPart1}/.../data=...!4m{n}...!4m{n}!{chunk0}!{chunk1}...
         val chunks = splitDataIntoChunks(data)
+            .asSequence()
             .dropWhile { !it.startsWith("4m") }.drop(1)
             .dropWhile { !it.startsWith("4m") }.drop(1)
             .takeWhile { it.startsWith("1m") }
+            .toList()
 
         if (chunks.isEmpty()) {
             // Place or search
@@ -285,7 +287,7 @@ object GoogleMapsUriParser {
             // /{pathPart0}/data=...!1d{lon}!2d{lat}...
             val points = dataLatLonPattern.findAll(data).mapNotNull { it.toLatLonPoint(Source.URI) }.toList()
                 .ifEmpty { dataLonLatPattern.findAll(data).mapNotNull { it.toLonLatPoint(Source.URI) }.toList() }
-            // If counts differ, some points come from a previous search and we don't know which ones are in the path
+            // If counts differ, some points come from a previous search, and we don't know which ones are in the path
             return points.mapIndexed { i, point -> DataPart(point, i.takeIf { points.size == pathPartCount }) }
         }
 

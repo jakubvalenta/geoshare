@@ -20,9 +20,12 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import page.ooooo.geoshare.data.di.FakeInputRepository
+import page.ooooo.geoshare.data.di.fakeInputRepository
 import page.ooooo.geoshare.data.extensions.trimUrl
+import page.ooooo.geoshare.data.inputs.CoordinateInput
+import page.ooooo.geoshare.data.inputs.GoogleMapsAddressApiInput
 import page.ooooo.geoshare.data.inputs.MatchedInput
+import page.ooooo.geoshare.data.inputs.OpenStreetMapUriInput
 import page.ooooo.geoshare.data.preferences.Permission
 import page.ooooo.geoshare.data.state.ConversionState
 import page.ooooo.geoshare.data.state.ConversionSucceeded
@@ -164,7 +167,11 @@ private fun DefaultPreview() {
             MainSourceBar(
                 conversionState = PermissionGrantedBasicInput(
                     source = source,
-                    matchedInput = MatchedInput(FakeInputRepository.googleMapsAddressApiInput, source),
+                    matchedInput = MatchedInput(
+                        GoogleMapsAddressApiInput.ID,
+                        fakeInputRepository.googleMapsAddressApiInput,
+                        source,
+                    ),
                     permission = Permission.ALWAYS,
                     results = emptyMap(),
                 ),
@@ -188,7 +195,11 @@ private fun DarkPreview() {
             MainSourceBar(
                 conversionState = PermissionGrantedBasicInput(
                     source = source,
-                    matchedInput = MatchedInput(FakeInputRepository.googleMapsAddressApiInput, source),
+                    matchedInput = MatchedInput(
+                        GoogleMapsAddressApiInput.ID,
+                        fakeInputRepository.googleMapsAddressApiInput,
+                        source,
+                    ),
                     permission = Permission.ALWAYS,
                     results = emptyMap(),
                 ),
@@ -212,7 +223,11 @@ private fun ShortTimePreview() {
             MainSourceBar(
                 conversionState = ConversionSucceeded(
                     source = source,
-                    matchedInput = MatchedInput(FakeInputRepository.openStreetMapUriInput, source),
+                    matchedInput = MatchedInput(
+                        OpenStreetMapUriInput.ID,
+                        fakeInputRepository.openStreetMapUriInput,
+                        source,
+                    ),
                     points = persistentListOf(),
                 ),
                 logExpanded = false,
@@ -235,7 +250,11 @@ private fun DarkShortTimePreview() {
             MainSourceBar(
                 conversionState = ConversionSucceeded(
                     source = source,
-                    matchedInput = MatchedInput(FakeInputRepository.openStreetMapUriInput, source),
+                    matchedInput = MatchedInput(
+                        OpenStreetMapUriInput.ID,
+                        fakeInputRepository.openStreetMapUriInput,
+                        source,
+                    ),
                     points = persistentListOf(),
                 ),
                 logExpanded = false,
@@ -258,7 +277,11 @@ private fun ExpandedShortTimePreview() {
             MainSourceBar(
                 conversionState = PermissionGrantedBasicInput(
                     source = source,
-                    matchedInput = MatchedInput(FakeInputRepository.googleMapsAddressApiInput, source),
+                    matchedInput = MatchedInput(
+                        GoogleMapsAddressApiInput.ID,
+                        fakeInputRepository.googleMapsAddressApiInput,
+                        source,
+                    ),
                     permission = Permission.ALWAYS,
                     results = emptyMap(),
                 ),
@@ -282,7 +305,11 @@ private fun DarkExpandedShortTimePreview() {
             MainSourceBar(
                 conversionState = PermissionGrantedBasicInput(
                     source = source,
-                    matchedInput = MatchedInput(FakeInputRepository.googleMapsAddressApiInput, source),
+                    matchedInput = MatchedInput(
+                        GoogleMapsAddressApiInput.ID,
+                        fakeInputRepository.googleMapsAddressApiInput,
+                        source,
+                    ),
                     permission = Permission.ALWAYS,
                     results = emptyMap(),
                 ),
@@ -310,7 +337,7 @@ private fun TextAndEmptyLogPreview() {
             MainSourceBar(
                 conversionState = PermissionGrantedBasicInput(
                     source = source,
-                    matchedInput = MatchedInput(FakeInputRepository.coordinateInput, source),
+                    matchedInput = MatchedInput(CoordinateInput.ID, fakeInputRepository.coordinateInput, source),
                     permission = Permission.ALWAYS,
                     results = emptyMap(),
                 ),
@@ -338,7 +365,7 @@ private fun DarkSubmittedTextAndEmptyLogPreview() {
             MainSourceBar(
                 conversionState = PermissionGrantedBasicInput(
                     source = source,
-                    matchedInput = MatchedInput(FakeInputRepository.coordinateInput, source),
+                    matchedInput = MatchedInput(CoordinateInput.ID, fakeInputRepository.coordinateInput, source),
                     permission = Permission.ALWAYS,
                     results = emptyMap(),
                 ),

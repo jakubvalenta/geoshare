@@ -6,18 +6,24 @@ import page.ooooo.geoshare.data.geo.Points
 import page.ooooo.geoshare.data.geo.WGS84Point
 
 sealed interface ParseResult {
-    data class Success(val points: Points = persistentListOf(), val next: MatchedInput<*>? = null) : ParseResult
+    data class Success(
+        val points: Points = persistentListOf(),
+        val nextInputId: String? = null,
+        val nextMatch: String? = null,
+    ) : ParseResult
+
     data class Warning(val message: String) : ParseResult
 }
 
 class ParseResultScope {
     var points: Points = persistentListOf()
-    var next: MatchedInput<*>? = null
+    var nextInputId: String? = null
+    var nextMatch: String? = null
     var warningMessage: String? = null
 
     internal fun build() =
         warningMessage?.let { warningMessage -> ParseResult.Warning(warningMessage) }
-            ?: ParseResult.Success(points, next)
+            ?: ParseResult.Success(points, nextInputId, nextMatch)
 }
 
 fun parseResult(block: ParseResultScope.() -> Unit): ParseResult =

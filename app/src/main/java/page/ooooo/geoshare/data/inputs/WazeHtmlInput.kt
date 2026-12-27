@@ -38,5 +38,7 @@ class WazeHtmlInput @Inject constructor(
             }
         }
 
-    override fun toString() = "WazeHtmlInput"
+    companion object {
+        const val ID = "WazeHtmlInput"
+    }
 }

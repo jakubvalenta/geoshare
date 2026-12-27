@@ -17,7 +17,6 @@ import javax.inject.Singleton
 
 @Singleton
 class YandexMapsUriInput @Inject constructor(
-    private val yandexMapsHtmlInput: dagger.Lazy<YandexMapsHtmlInput>,
     private val uriQuote: UriQuote,
 ) : BasicOfflineInput, Input.HasPattern, Input.HasRandomSource {
     override fun getName(resources: Resources) = group.getName(resources)
@@ -106,14 +105,16 @@ class YandexMapsUriInput @Inject constructor(
                                     source = Source.URI,
                                 ),
                             )
-                            next = MatchedInput(yandexMapsHtmlInput.get(), match)
+                            nextInputId = YandexMapsHtmlInput.ID
+                            nextMatch = match
                             return@parseResult
                         }
 
                         "org" -> {
                             // POI Org -- these links seem to return 404 now; we still keep the code in case they start working again
                             // https://yandex.com/maps/org/{id}?...
-                            next = MatchedInput(yandexMapsHtmlInput.get(), match)
+                            nextInputId = YandexMapsHtmlInput.ID
+                            nextMatch = match
                             return@parseResult
                         }
                     }
@@ -131,5 +132,7 @@ class YandexMapsUriInput @Inject constructor(
     override fun genRandomSource(point: Point) =
         UriFormatter.formatUriString(point, "https://yandex.com/maps?ll={lon}%2C{lat}&z={z}")
 
-    override fun toString() = "YandexMapUriInput"
+    companion object {
+        const val ID = "YandexMapsUriInput"
+    }
 }

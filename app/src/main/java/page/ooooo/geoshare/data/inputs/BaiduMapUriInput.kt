@@ -18,7 +18,6 @@ import javax.inject.Singleton
 
 @Singleton
 class BaiduMapUriInput @Inject constructor(
-    private val baiduMapWebViewInput: dagger.Lazy<BaiduMapWebViewInput>,
     private val uriQuote: UriQuote,
 ) : BasicOfflineInput, Input.HasPattern {
     override fun getName(resources: Resources) = group.getName(resources)
@@ -47,7 +46,8 @@ class BaiduMapUriInput @Inject constructor(
                             queryParams["s"]?.firstOrNull()?.contains("uid=") == true
                         )
                 ) {
-                    next = MatchedInput(baiduMapWebViewInput.get(), match)
+                    nextInputId = BaiduMapWebViewInput.ID
+                    nextMatch = match
                     return@parseResult
                 }
 
@@ -98,7 +98,8 @@ class BaiduMapUriInput @Inject constructor(
                             ?: run {
                                 // Mobile place detail without coords
                                 // "https://map.baidu.com/mobile/webapp/place/detail/qt=inf&uid={uid}/act=read_share&vt=map&da_from=weixin&openna=1"
-                                next = MatchedInput(baiduMapWebViewInput.get(), match)
+                                nextInputId = BaiduMapWebViewInput.ID
+                                nextMatch = match
                             }
                         return@parseResult
                     }
@@ -121,12 +122,12 @@ class BaiduMapUriInput @Inject constructor(
             }
         }
 
-    override fun toString() = "BaiduMapUriInput"
+    companion object {
+        const val ID = "BaiduMapUriInput"
 
-    private companion object {
-        const val X = """(\d+(?:\.\d+)?)"""
-        const val Y = """(\d+(?:\.\d+)?)"""
-        const val CENTER = """@$X,$Y,${Z}z.*"""
-        const val WAYPOINT = """1\$\$\$\$$X,$Y\$\$([^$]+)"""
+        private const val X = """(\d+(?:\.\d+)?)"""
+        private const val Y = """(\d+(?:\.\d+)?)"""
+        private const val CENTER = """@$X,$Y,${Z}z.*"""
+        private const val WAYPOINT = """1\$\$\$\$$X,$Y\$\$([^$]+)"""
     }
 }

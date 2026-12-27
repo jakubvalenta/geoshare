@@ -114,5 +114,7 @@ class YandexMapsHtmlInput @Inject constructor(
             }
         }
 
-    override fun toString() = "YandexMapsHtmlInput"
+    companion object {
+        const val ID = "YandexMapsHtmlInput"
+    }
 }

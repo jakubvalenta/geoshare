@@ -339,7 +339,7 @@ fun UiAutomatorTestScope.waitAndAssertGoogleMapsContainsElement(block: Accessibi
         onElement { packageName == PackageNames.GOOGLE_MAPS && this.block() }
     } catch (_: ElementNotFoundException) {
         // If there is a location permission dialog, confirm it
-        if (isSystemPermissionShown(500)) {
+        if (isSystemPermissionShown(1_000)) {
             grantSystemPermission()
         }
 

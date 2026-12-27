@@ -67,6 +67,10 @@
     <string name="help_welcome_action">Or copy this example:</string>
     <string name="help_welcome_text">Do you have a map link ready? Enter it in the form and press %1$s.</string>
     <string name="help_welcome_title">Welcome</string>
+    <plurals name="hours">
+        <item quantity="one">%1$d hour</item>
+        <item quantity="other">%1$d hours</item>
+    </plurals>
     <string name="input_amap_short_link_name" translatable="false">Amap (short link)</string>
     <string name="input_apple_maps_html_name" translatable="false">Apple Maps (HTML)</string>
     <string name="input_baidu_map_short_link_name" translatable="false">Baidu Map (short link)</string>
@@ -97,6 +101,7 @@
     <string name="nav_menu_content_description">Menu</string>
     <string name="nav_back_content_description">Back to main screen</string>
     <string name="intro_how_to_share_google_maps_screenshot_place">Dropped pin</string>
+    <string name="off">Off</string>
     <string name="open_with">Open with</string>
     <string name="conversion_succeeded_apps_links_configure">Configure web maps</string>
     <string name="intro_open_by_default_google_maps_caption">First, go to Settings ➞ Apps ➞ Maps ➞ %1$s and turn off the opening of links in this app.</string>
@@ -236,9 +241,7 @@
     <string name="user_preferences_automation_delay_sec_description">Set how long the app waits before launching an automated action (e.g. before automatically opening a map app).</string>
     <string name="user_preferences_billing_cached_purchase" translatable="false">Cached purchase</string>
     <string name="user_preferences_cached_server_token" translatable="false">Cached server token</string>
-    <string name="user_preferences_cache_option_1_hour">1 hour</string>
-    <string name="user_preferences_cache_option_24_hours">24 hours</string>
-    <string name="user_preferences_cache_option_off">Off</string>
+    <string name="user_preferences_cache_description">To speed up repeated processing of the same map link, the app can remember the resulting coordinates for limited time. During this time, the app returns the remembered coordinates instead of connecting to the map service again and getting fresh ones.</string>
     <string name="user_preferences_cache_title">Cache</string>
     <string name="user_preferences_connection_description">To support short links and links that don’t contain geographic coordinates in the URL, %1$s can connect to the map service (Google Maps, Apple Maps, etc.).</string>
     <string name="user_preferences_connection_option_always">Allow</string>

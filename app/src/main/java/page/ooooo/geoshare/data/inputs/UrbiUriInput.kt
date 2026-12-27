@@ -23,7 +23,6 @@ import javax.inject.Singleton
  */
 @Singleton
 class UrbiUriInput @Inject constructor(
-    private val urbiHtmlInput: dagger.Lazy<UrbiHtmlInput>,
     private val uriQuote: UriQuote,
 ) : BasicOfflineInput, Input.HasPattern, Input.HasRandomSource {
     override fun getName(resources: Resources) = group.getName(resources)
@@ -91,12 +90,15 @@ class UrbiUriInput @Inject constructor(
                         return@parseResult
                     }
 
-                next = MatchedInput(urbiHtmlInput.get(), match)
+                nextInputId = UrbiHtmlInput.ID
+                nextMatch = match
             }
         }
 
     override fun genRandomSource(point: Point) =
         UriFormatter.formatUriString(point, "https://maps.urbi.ae/dubai/geo/{lon}%2C{lat}?m={lon}%2C{lat}%2F{z}")
 
-    override fun toString() = "UrbiUriInput"
+    companion object {
+        const val ID = "UrbiUriInput"
+    }
 }

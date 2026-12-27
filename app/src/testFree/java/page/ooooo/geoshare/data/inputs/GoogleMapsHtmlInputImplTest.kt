@@ -7,7 +7,6 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.mockito.kotlin.mock
-import page.ooooo.geoshare.data.di.FakeInputRepository
 import page.ooooo.geoshare.data.geo.GCJ02MainlandChinaPoint
 import page.ooooo.geoshare.data.geo.Source
 import page.ooooo.geoshare.data.log.FakeLog
@@ -16,12 +15,7 @@ import page.ooooo.geoshare.data.uri.FakeUriQuote
 
 class GoogleMapsHtmlInputImplTest : InputTest {
     override val resources: Resources = mock()
-    private val googleMapsWebViewInput = GoogleMapsWebViewInput(
-        googleMapsUriInput = { FakeInputRepository.googleMapsUriInput },
-    )
     private val input = GoogleMapsHtmlInputImpl(
-        googleMapsUriInput = { FakeInputRepository.googleMapsUriInput },
-        googleMapsWebViewInput = { googleMapsWebViewInput },
         log = FakeLog,
         engine = MockEngine { throw NotImplementedError() },
         uriQuote = FakeUriQuote,
@@ -75,10 +69,8 @@ class GoogleMapsHtmlInputImplTest : InputTest {
     fun parse_whenHtmlContainsGenericMetaTagAndAppInitState_returnsNextStep() = runTest {
         assertEquals(
             ParseResult.Success(
-                next = MatchedInput(
-                    googleMapsWebViewInput,
-                    "https://www.google.com/maps/place/Berlin,+Germany/"
-                )
+                nextInputId = GoogleMapsWebViewInput.ID,
+                nextMatch = "https://www.google.com/maps/place/Berlin,+Germany/",
             ),
             input.parse(
                 "https://www.google.com/maps/place/Berlin,+Germany/",
@@ -124,10 +116,8 @@ window.APP_INITIALIZATION_STATE=[[[2476371.7645101217, 4.9274546, 52.6901019],[0
     fun parse_directionsAddressWithHttpProtocol_goesToWebViewInputAndChangesProtocolToHttps() = runTest {
         assertEquals(
             ParseResult.Success(
-                next = MatchedInput(
-                    googleMapsWebViewInput,
-                    "https://maps.google.com/maps?daddr=284%20Paine%27s%20Creek%20Rd,%20Brewster,%20MA%2002631,%20USA",
-                )
+                nextInputId = GoogleMapsWebViewInput.ID,
+                nextMatch = "https://maps.google.com/maps?daddr=284%20Paine%27s%20Creek%20Rd,%20Brewster,%20MA%2002631,%20USA",
             ),
             input.parse(
                 "http://maps.google.com/maps?daddr=284%20Paine%27s%20Creek%20Rd,%20Brewster,%20MA%2002631,%20USA",
@@ -245,10 +235,8 @@ var _pageData ='["mf.map","XXX","YYY",null,[13.422070500000018,52.497884,13.4351
     fun parse_htmlDoesNotMatch_returnsNextStep() = runTest {
         assertEquals(
             ParseResult.Success(
-                next = MatchedInput(
-                    googleMapsWebViewInput,
-                    "https://www.google.com/maps/place/Berlin,+Germany/"
-                )
+                nextInputId = GoogleMapsWebViewInput.ID,
+                nextMatch = "https://www.google.com/maps/place/Berlin,+Germany/",
             ),
             input.parse(
                 "https://www.google.com/maps/place/Berlin,+Germany/",
@@ -261,10 +249,8 @@ var _pageData ='["mf.map","XXX","YYY",null,[13.422070500000018,52.497884,13.4351
     fun parse_googleSearchHtmlDoesNotContainUrl_returnsNextStep() = runTest {
         assertEquals(
             ParseResult.Success(
-                next = MatchedInput(
-                    googleMapsWebViewInput,
-                    "https://www.google.com/maps/place/Berlin,+Germany/"
-                )
+                nextInputId = GoogleMapsWebViewInput.ID,
+                nextMatch = "https://www.google.com/maps/place/Berlin,+Germany/",
             ),
             input.parse(
                 "https://www.google.com/maps/place/Berlin,+Germany/",
@@ -280,10 +266,8 @@ var _pageData ='["mf.map","XXX","YYY",null,[13.422070500000018,52.497884,13.4351
     fun parse_googleSearchHtmlContainsRelativeUrl_returnsNextStepWithAbsoluteUrl() = runTest {
         assertEquals(
             ParseResult.Success(
-                next = MatchedInput(
-                    FakeInputRepository.googleMapsUriInput,
-                    "https://www.google.com/maps/place//data=!4m2!3m1!1s0xc3f7d4e21a00705%3A0xa9ea51361ed84bda?sa=X&ved=2ahUKEwiY7vv80aeKAxU41QIHHSgBOlsQ4kB6BAgHEAA&hl=de&gl=de"
-                )
+                nextInputId = GoogleMapsUriInput.ID,
+                nextMatch = "https://www.google.com/maps/place//data=!4m2!3m1!1s0xc3f7d4e21a00705%3A0xa9ea51361ed84bda?sa=X&ved=2ahUKEwiY7vv80aeKAxU41QIHHSgBOlsQ4kB6BAgHEAA&hl=de&gl=de",
             ),
             @Suppress("HtmlUnknownTarget")
             input.parse(
@@ -309,7 +293,8 @@ var _pageData ='["mf.map","XXX","YYY",null,[13.422070500000018,52.497884,13.4351
     fun parse_googleSearchHtmlContainsAbsoluteUrl_returnsNextStep() = runTest {
         assertEquals(
             ParseResult.Success(
-                next = MatchedInput(FakeInputRepository.googleMapsUriInput, "https://www.example.com/foo")
+                nextInputId = GoogleMapsUriInput.ID,
+                nextMatch = "https://www.example.com/foo",
             ),
             input.parse(
                 "fake match",
@@ -325,7 +310,8 @@ var _pageData ='["mf.map","XXX","YYY",null,[13.422070500000018,52.497884,13.4351
     fun parse_googleSearchHtmlContainsInvalidUrl_returnsNextStep() = runTest {
         assertEquals(
             ParseResult.Success(
-                next = MatchedInput(FakeInputRepository.googleMapsUriInput, "fake+match/spam")
+                nextInputId = GoogleMapsUriInput.ID,
+                nextMatch = "fake+match/spam",
             ),
             input.parse(
                 "fake match",

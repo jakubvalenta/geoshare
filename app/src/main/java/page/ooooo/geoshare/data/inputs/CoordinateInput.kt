@@ -123,7 +123,7 @@ object CoordinateInput : BasicOfflineInput, Input.HasPattern, Input.HasRandomSou
     override fun genRandomSource(point: Point) =
         UriFormatter.formatUriString(point, "N {lat}, E {lon}")
 
-    override fun toString() = "CoordinateInput"
+    const val ID = "CoordinateInput"
 
     private const val CHARS = """[\p{Zs},°'′"″NSWE]"""
     private const val SPACE = """\p{Zs}*"""

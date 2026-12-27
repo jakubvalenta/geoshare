@@ -46,5 +46,7 @@ class MapQuestHtmlInput @Inject constructor(
             }
         }
 
-    override fun toString() = "MapQuestHtmlInput"
+    companion object {
+        const val ID = "MapQuestHtmlInput"
+    }
 }

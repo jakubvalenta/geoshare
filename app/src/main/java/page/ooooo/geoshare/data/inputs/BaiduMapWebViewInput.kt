@@ -110,9 +110,9 @@ class BaiduMapWebViewInput @Inject constructor(
             || requestUrlString.contains("/alog.min.js")
             || requestUrlString.contains("map.baidu.com/newmap_test/static/common/images/transparent.gif")
 
-    override fun toString() = TAG
+    companion object {
+        const val ID = "BaiduMapWebViewInput"
 
-    private companion object {
-        const val TAG = "BaiduMapWebViewInput"
+        private const val TAG = ID
     }
 }

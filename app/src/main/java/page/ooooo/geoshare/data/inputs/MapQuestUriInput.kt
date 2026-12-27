@@ -11,7 +11,6 @@ import javax.inject.Singleton
 
 @Singleton
 class MapQuestUriInput @Inject constructor(
-    private val mapQuestHtmlInput: dagger.Lazy<MapQuestHtmlInput>,
     private val uriQuote: UriQuote,
 ) : BasicOfflineInput, Input.HasPattern {
     override fun getName(resources: Resources) = group.getName(resources)
@@ -39,9 +38,12 @@ class MapQuestUriInput @Inject constructor(
                 // https://www.mapquest.com/{country}/{name}-{id}
                 // https://www.mapquest.com/{country}/{region}/{name}-{id}
                 // https://mapq.st/{id}
-                next = MatchedInput(mapQuestHtmlInput.get(), match)
+                nextInputId = MapQuestHtmlInput.ID
+                nextMatch = match
             }
         }
 
-    override fun toString() = "MapQuestUriInput"
+    companion object {
+        const val ID = "MapQuestUriInput"
+    }
 }

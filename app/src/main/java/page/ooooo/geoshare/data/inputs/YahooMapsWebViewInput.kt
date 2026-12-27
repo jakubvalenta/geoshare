@@ -97,9 +97,9 @@ class YahooMapsWebViewInput @Inject constructor(
             || requestUrlString.contains("dsb.yahoo.co.jp/")
             || requestUrlString.contains("mapapp-pctr.c.yimg.jp/")
 
-    override fun toString() = TAG
+    companion object {
+        const val ID = "YahooMapsWebViewInput"
 
-    private companion object {
-        const val TAG = "YahooMapsWebViewInput"
+        private const val TAG = ID
     }
 }

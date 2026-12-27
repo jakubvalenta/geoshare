@@ -75,9 +75,9 @@ class HereWeGoUriInput @Inject constructor(
     override fun genRandomSource(point: Point) =
         UriFormatter.formatUriString(point, "https://wego.here.com/?map={lat}%2C{lon},{z}")
 
-    override fun toString() = "HereWegoUriInput"
+    companion object {
+        const val ID = "HereWeGoUriInput"
 
-    private companion object {
-        const val SIMPLIFIED_BASE64 = """[A-Za-z0-9+/]+=*"""
+        private const val SIMPLIFIED_BASE64 = """[A-Za-z0-9+/]+=*"""
     }
 }

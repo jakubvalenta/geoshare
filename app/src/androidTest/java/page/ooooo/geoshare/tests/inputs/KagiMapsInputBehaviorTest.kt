@@ -26,7 +26,7 @@ class KagiMapsInputBehaviorTest : InputBehaviorTest {
         testUriFails(
             setOf(
                 "Links with place ids are not supported, because they require a Kagi account.",
-                // TODO Add French
+                @Suppress("GrazieInspectionRunner", "SpellCheckingInspection") "Les liens contenant des identifiants de lieu ne sont pas pris en charge, car ils nécessitent un compte Kagi.",
             ),
             "https://kagi.com/maps/info?q=Sn%C4%9B%C5%BEka&id=U8zPGlHJwIDz2VwrxsSEGaA06EqXhN0w2nWmr48ffeM-a51Q_TtSVLKK_JCs6s0P&ll=50.735981,15.739860#16.13/50.735739/15.7395",
         )
@@ -70,6 +70,18 @@ class KagiMapsInputBehaviorTest : InputBehaviorTest {
             assumeDomainResolvable("www.openstreetmap.org") // Kagi Maps input uses OpenStreetMap API
         }
 
+        // OSM way, when permission is denied (test it as the first URI, otherwise the result is cached and permission
+        // is not requested)
+        shareUri("https://kagi.com/maps/info?z=19&ll=22.275900068060622,114.14579272270203&id=w448058512&q=Victoria%20Peak%20Station%20HK%20Telecom%20Radio%20Station#17.5/22.275905/114.14503")
+        denyConnectionPermission()
+        assertConversionSucceeds(
+            WGS84Point(
+                z = 19.0,
+                name = "Victoria Peak Station HK Telecom Radio Station",
+                source = Source.URI,
+            )
+        )
+
         // OSM way
         testUri(
             persistentListOf(
@@ -89,17 +101,6 @@ class KagiMapsInputBehaviorTest : InputBehaviorTest {
             ),
             "https://kagi.com/maps/info?z=19&ll=22.275900068060622,114.14579272270203&id=w448058512&q=Victoria%20Peak%20Station%20HK%20Telecom%20Radio%20Station#17.5/22.275905/114.14503",
             grantConnectionPermission = true,
-        )
-
-        // OSM way, when permission is denied
-        shareUri("https://kagi.com/maps/info?z=19&ll=22.275900068060622,114.14579272270203&id=w448058512&q=Victoria%20Peak%20Station%20HK%20Telecom%20Radio%20Station#17.5/22.275905/114.14503")
-        denyConnectionPermission()
-        assertConversionSucceeds(
-            WGS84Point(
-                z = 19.0,
-                name = "Victoria Peak Station HK Telecom Radio Station",
-                source = Source.URI,
-            )
         )
     }
 }

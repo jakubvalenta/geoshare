@@ -673,6 +673,13 @@ class ScreenshotsManagedDeviceFreeBehaviorTest {
         quickWaitForStableInActiveWindow()
         saveScreenshot("main_strings/preferences_list")
 
+        // Preferences - Cache
+        onElement { viewIdResourceName == "geoShareUserPreferencesGroup_${UserPreferenceGroupId.CACHE}" }
+            .click()
+        quickWaitForStableInActiveWindow()
+        saveScreenshot("main_strings/preferences_cache")
+        goBackToElement { viewIdResourceName == "geoShareUserPreferencesListPane" }
+
         // Preferences - Connection permission
         onElement { viewIdResourceName == "geoShareUserPreferencesGroup_${UserPreferenceGroupId.CONNECTION_PERMISSION}" }
             .click()

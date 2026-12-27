@@ -7,13 +7,13 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 import org.mockito.kotlin.mock
-import page.ooooo.geoshare.data.di.FakeInputRepository
+import page.ooooo.geoshare.data.di.fakeInputRepository
 import page.ooooo.geoshare.data.geo.Source
 import page.ooooo.geoshare.data.geo.WGS84Point
 
 class UrbiUriInputTest : InputTest {
     override val resources: Resources = mock()
-    private val input = FakeInputRepository.urbiUriInput
+    private val input = fakeInputRepository.urbiUriInput
 
     @Test
     fun match_fullUrl() {
@@ -166,10 +166,8 @@ class UrbiUriInputTest : InputTest {
     fun parse_geo() = runTest {
         assertEquals(
             ParseResult.Success(
-                next = MatchedInput(
-                    FakeInputRepository.urbiHtmlInput,
-                    "https://maps.urbi.ae/dubai/geo/13933621232533580"
-                )
+                nextInputId = UrbiHtmlInput.ID,
+                nextMatch = "https://maps.urbi.ae/dubai/geo/13933621232533580",
             ),
             input.parse("https://maps.urbi.ae/dubai/geo/13933621232533580"),
         )
@@ -179,10 +177,8 @@ class UrbiUriInputTest : InputTest {
     fun parse_firm() = runTest {
         assertEquals(
             ParseResult.Success(
-                next = MatchedInput(
-                    FakeInputRepository.urbiHtmlInput,
-                    "https://2gis.uz/tashkent/firm/70000001060803297"
-                )
+                nextInputId = UrbiHtmlInput.ID,
+                nextMatch = "https://2gis.uz/tashkent/firm/70000001060803297",
             ),
             input.parse("https://2gis.uz/tashkent/firm/70000001060803297"),
         )
@@ -208,19 +204,15 @@ class UrbiUriInputTest : InputTest {
     fun parse_shortLink() = runTest {
         assertEquals(
             ParseResult.Success(
-                next = MatchedInput(
-                    FakeInputRepository.urbiHtmlInput,
-                    "https://go.2gis.com/WSTdK"
-                )
+                nextInputId = UrbiHtmlInput.ID,
+                nextMatch = "https://go.2gis.com/WSTdK",
             ),
             input.parse("https://go.2gis.com/WSTdK"),
         )
         assertEquals(
             ParseResult.Success(
-                next = MatchedInput(
-                    FakeInputRepository.urbiHtmlInput,
-                    "https://go.urbi.ae/3JtpM"
-                )
+                nextInputId = UrbiHtmlInput.ID,
+                nextMatch = "https://go.urbi.ae/3JtpM",
             ),
             input.parse("https://go.urbi.ae/3JtpM"),
         )

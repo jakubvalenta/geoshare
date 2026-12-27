@@ -22,12 +22,12 @@ class CacheBehaviorTest {
     @Test
     fun whenCacheIsEnabled_conversionOfSharedUriAgainSucceedsWithoutConnectingToMapService() = uiAutomator {
         runBlocking {
-            assumeDomainResolvable("maps.google.com")
+            assumeDomainResolvable("www.openstreetmap.org")
         }
 
-        // Share a Google Maps short link with the app and allow connecting to the map service
-        val point = WGS84Point(34.5945482, 133.7583428, z = 17.0, name = "Steak no Don", source = Source.URI)
-        val unsafeUriString = "https://maps.app.goo.gl/mBtbC6qXLK2baGTV9"
+        // Share an OpenStreetMap API URI with the app and allow connecting to the map service
+        val point = WGS84Point(45.4771659, 9.2297918, source = Source.API)
+        val unsafeUriString = "https://www.openstreetmap.org/node/6284640534"
         testUri(point, unsafeUriString, grantConnectionPermission = true)
 
         // Never allow connecting to the map service
@@ -47,14 +47,14 @@ class CacheBehaviorTest {
         // Share a different URI: there is no cached result, so the conversion fails
         testUriFails(
             expectedMessage = connectionPermissionDeniedMessage,
-            unsafeUriString = "https://maps.app.goo.gl/FP3EV7tTUKYbmcVp7",
+            unsafeUriString = "https://www.openstreetmap.org/way/596674456",
         )
     }
 
     @Test
     fun whenCacheIsOff_conversionOfSharedUriAgainRequiresConnectingToMapService() = uiAutomator {
         runBlocking {
-            assumeDomainResolvable("maps.google.com")
+            assumeDomainResolvable("www.openstreetmap.org")
         }
 
         // Launch app
@@ -65,9 +65,9 @@ class CacheBehaviorTest {
         goToUserPreferencesDetail(UserPreferenceGroupId.CACHE)
         onElement { viewIdResourceName == "geoShareUserPreferenceCache_${CacheExpiration.TWENTY_FOUR_HOURS}" }.click()
 
-        // Share a Google Maps short link with the app and allow connecting to the map service
-        val point = WGS84Point(34.5945482, 133.7583428, z = 17.0, name = "Steak no Don", source = Source.URI)
-        val unsafeUriString = "https://maps.app.goo.gl/mBtbC6qXLK2baGTV9"
+        // Share an OpenStreetMap API URI with the app and allow connecting to the map service
+        val point = WGS84Point(45.4771659, 9.2297918, source = Source.API)
+        val unsafeUriString = "https://www.openstreetmap.org/node/6284640534"
         testUri(point, unsafeUriString, grantConnectionPermission = true)
 
         // Turn the cache off

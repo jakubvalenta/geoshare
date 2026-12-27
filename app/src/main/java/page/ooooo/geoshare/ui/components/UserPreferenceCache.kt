@@ -10,6 +10,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Devices
 import androidx.compose.ui.tooling.preview.Preview
@@ -20,6 +21,7 @@ import page.ooooo.geoshare.data.preferences.CacheExpiration
 import page.ooooo.geoshare.data.preferences.CacheExpirationPreference
 import page.ooooo.geoshare.data.preferences.UserPreferenceValues
 import page.ooooo.geoshare.ui.theme.AppTheme
+import kotlin.time.DurationUnit
 
 @Composable
 fun UserPreferenceCacheListItem(
@@ -62,6 +64,9 @@ fun UserPreferenceCacheControls(
         titleResId = R.string.user_preferences_cache_title,
         billingAppNameResId = billingAppNameResId,
         wide = wide,
+        description = {
+            stringResource(R.string.user_preferences_cache_description)
+        },
         onBack = onBack,
         onNavigateToBillingScreen = onNavigateToBillingScreen,
     ) {
@@ -85,13 +90,15 @@ fun UserPreferenceCacheControls(
 @Composable
 private fun CacheExpirationPreferenceValue(value: CacheExpiration) {
     Text(
-        stringResource(
-            when (value) {
-                CacheExpiration.ONE_HOUR -> R.string.user_preferences_cache_option_1_hour
-                CacheExpiration.TWENTY_FOUR_HOURS -> R.string.user_preferences_cache_option_24_hours
-                CacheExpiration.OFF -> R.string.user_preferences_cache_option_off
+        when (value) {
+            CacheExpiration.ONE_HOUR,
+            CacheExpiration.TWENTY_FOUR_HOURS,
+                -> value.duration.toInt(DurationUnit.HOURS).let { hours ->
+                pluralStringResource(R.plurals.hours, hours, hours)
             }
-        )
+
+            CacheExpiration.OFF -> stringResource(R.string.off)
+        }
     )
 }
 

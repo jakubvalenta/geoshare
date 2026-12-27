@@ -7,13 +7,13 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 import org.mockito.kotlin.mock
-import page.ooooo.geoshare.data.di.FakeInputRepository
+import page.ooooo.geoshare.data.di.fakeInputRepository
 import page.ooooo.geoshare.data.geo.Source
 import page.ooooo.geoshare.data.geo.WGS84Point
 
 class MapyComUriInputTest : InputTest {
     override val resources: Resources = mock()
-    private val input = FakeInputRepository.mapyComUriInput
+    private val input = fakeInputRepository.mapyComUriInput
 
     @Test
     fun match_fullUrl() {

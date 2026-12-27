@@ -52,5 +52,5 @@ object PlusCodeTextInput : BasicOfflineInput, Input.HasPattern, Input.HasRandomS
     override fun genRandomSource(point: Point) =
         PlusCodeFormatter.formatPlusCode(point)
 
-    override fun toString() = "PlusCodeTextInput"
+    const val ID = "PlusCodeTextInput"
 }

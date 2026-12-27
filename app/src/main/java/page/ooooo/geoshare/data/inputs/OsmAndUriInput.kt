@@ -67,5 +67,7 @@ class OsmAndUriInput @Inject constructor(
     override fun genRandomSource(point: Point) =
         UriFormatter.formatUriString(point, "https://osmand.net/map?pin={lat}%2C{lon}")
 
-    override fun toString() = "OsmAndUriInput"
+    companion object {
+        const val ID = "OsmAndUriInput"
+    }
 }

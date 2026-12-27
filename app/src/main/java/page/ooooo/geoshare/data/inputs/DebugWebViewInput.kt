@@ -25,4 +25,6 @@ object DebugWebViewInput : WebViewInput {
         parseResult {
             points = persistentListOf(WGS84Point(NaivePoint.genRandomPoint()))
         }
+
+    const val ID = "DebugWebViewInput"
 }

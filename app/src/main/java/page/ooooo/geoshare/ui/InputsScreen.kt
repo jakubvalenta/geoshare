@@ -49,7 +49,7 @@ import kotlinx.coroutines.launch
 import page.ooooo.geoshare.R
 import page.ooooo.geoshare.data.android.isDefaultHandlerEnabled
 import page.ooooo.geoshare.data.android.openSettingsOpenByDefault
-import page.ooooo.geoshare.data.di.FakeInputRepository
+import page.ooooo.geoshare.data.di.fakeInputRepository
 import page.ooooo.geoshare.data.extensions.trimUrl
 import page.ooooo.geoshare.data.inputs.GeoUriInputGroup
 import page.ooooo.geoshare.data.inputs.InputChangelogItem
@@ -378,9 +378,9 @@ private fun InputsDetailPane(
 }
 
 private val fakeAllChangelogsByGroup by lazy {
-    FakeInputRepository.all
-        .groupBy { input -> input.group }
-        .mapValues { (_, inputs) -> inputs.flatMap { input -> input.changelog }.toImmutableList() }
+    fakeInputRepository.grouped.mapValues { (_, inputs) ->
+        inputs.flatMap { input -> input.changelog }.toImmutableList()
+    }
 }
 
 // Previews

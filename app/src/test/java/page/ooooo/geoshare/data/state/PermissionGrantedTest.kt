@@ -6,11 +6,14 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.mockito.kotlin.mock
-import page.ooooo.geoshare.data.di.FakeInputRepository
+import page.ooooo.geoshare.data.di.fakeInputRepository
+import page.ooooo.geoshare.data.di.FakeUserPreferenceRepository
 import page.ooooo.geoshare.data.geo.Source
 import page.ooooo.geoshare.data.geo.WGS84Point
 import page.ooooo.geoshare.data.inputs.BasicInput
 import page.ooooo.geoshare.data.inputs.DebugInputGroup
+import page.ooooo.geoshare.data.inputs.DebugUriInput
+import page.ooooo.geoshare.data.inputs.GoogleMapsShortLinkInput
 import page.ooooo.geoshare.data.inputs.MatchedInput
 import page.ooooo.geoshare.data.inputs.NoopInput
 import page.ooooo.geoshare.data.inputs.ParseResult
@@ -22,13 +25,19 @@ class PermissionGrantedTest {
     private val permission = Permission.ALWAYS
     private val oldPoints = persistentListOf(WGS84Point(1.0, 2.0, source = Source.GENERATED))
     private val oldResult = ParseResult.Success(oldPoints)
-    private val results: Results = mapOf(MatchedInput(FakeInputRepository.debugUriInput, source) to oldResult)
-    private val stateContext: ConversionStateContext = mock()
+    private val results: Results = mapOf(
+        MatchedInput(DebugUriInput.ID, fakeInputRepository.debugUriInput, source) to oldResult,
+    )
+    private val stateContext = ConversionStateContext(
+        inputRepository = fakeInputRepository,
+        resources = mock(),
+        userPreferenceRepository = FakeUserPreferenceRepository(),
+    )
 
     @Test
     fun transition_whenInputIsBasicInput_returnsPermissionGrantedBasicInput() = runTest {
-        val input = FakeInputRepository.googleMapsShortLinkInput
-        val matchedInput = MatchedInput<BasicInput>(input, source)
+        val input = fakeInputRepository.googleMapsShortLinkInput
+        val matchedInput = MatchedInput<BasicInput>(GoogleMapsShortLinkInput.ID, input, source)
         val state = PermissionGranted(source, matchedInput, permission, results)
         assertEquals(
             PermissionGrantedBasicInput(source, matchedInput, permission, results),
@@ -50,8 +59,10 @@ class PermissionGrantedTest {
             override fun parse(data: String, match: String, resources: Resources): ParseResult {
                 throw NotImplementedError()
             }
+
+            val ID = "TestInput"
         }
-        val matchedInput = MatchedInput<WebViewInput>(input, source)
+        val matchedInput = MatchedInput<WebViewInput>(input.ID, input, source)
         val state = PermissionGranted(source, matchedInput, permission, results)
         assertEquals(
             PermissionGrantedWebViewInput(
@@ -66,8 +77,10 @@ class PermissionGrantedTest {
         val input = object : NoopInput {
             override fun getName(resources: Resources) = "Test Input"
             override val group = DebugInputGroup
+
+            val ID = "TestInput"
         }
-        val matchedInput = MatchedInput<NoopInput>(input, source)
+        val matchedInput = MatchedInput<NoopInput>(input.ID, input, source)
         val state = PermissionGranted(source, matchedInput, permission, results)
         assertEquals(
             DataParsed(

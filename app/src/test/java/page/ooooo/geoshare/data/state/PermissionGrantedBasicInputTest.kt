@@ -15,13 +15,15 @@ import org.junit.Test
 import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.mock
 import page.ooooo.geoshare.R
-import page.ooooo.geoshare.data.di.FakeInputRepository
+import page.ooooo.geoshare.data.di.fakeInputRepository
+import page.ooooo.geoshare.data.di.FakeUserPreferenceRepository
 import page.ooooo.geoshare.data.geo.Source
 import page.ooooo.geoshare.data.geo.WGS84Point
 import page.ooooo.geoshare.data.inputs.BasicInput
 import page.ooooo.geoshare.data.inputs.BasicOfflineInput
 import page.ooooo.geoshare.data.inputs.BasicOnlineInput
 import page.ooooo.geoshare.data.inputs.DebugInputGroup
+import page.ooooo.geoshare.data.inputs.DebugUriInput
 import page.ooooo.geoshare.data.inputs.MatchedInput
 import page.ooooo.geoshare.data.inputs.ParseResult
 import page.ooooo.geoshare.data.log.FakeLog
@@ -47,14 +49,17 @@ class PermissionGrantedBasicInputTest {
 
         override fun parse(match: String, resources: Resources) =
             result
+
+        val ID = "TestInput"
     }
-    private val matchedInput = MatchedInput<BasicInput>(input, source)
+    private val matchedInput = MatchedInput<BasicInput>(input.ID, input, source)
     private val points = persistentListOf(WGS84Point(1.0, 2.0, source = Source.GENERATED))
-    private val next = MatchedInput(FakeInputRepository.debugUriInput, source)
-    private val result = ParseResult.Success(points, next)
+    private val result = ParseResult.Success(points, nextInputId = DebugUriInput.ID, nextMatch = source)
     private val oldPoints = persistentListOf(WGS84Point(3.0, 4.0, source = Source.GENERATED))
     private val oldResult = ParseResult.Success(oldPoints)
-    private val results: Results = mapOf(MatchedInput(FakeInputRepository.debugUriInput, source) to oldResult)
+    private val results: Results = mapOf(
+        MatchedInput(DebugUriInput.ID, fakeInputRepository.debugUriInput, source) to oldResult,
+    )
     private val permission = Permission.ALWAYS
     private val lastCause = ConnectionClosedNetworkException(EOFException())
     private val maxAttempts = 3
@@ -72,11 +77,13 @@ class PermissionGrantedBasicInputTest {
         } doReturn "Response error 404"
     }
     private val uriQuote = FakeUriQuote
-    private val stateContext: ConversionStateContext = mock {
-        on { this@on.log } doReturn log
-        on { this@on.resources } doReturn resources
-        on { this@on.uriQuote } doReturn uriQuote
-    }
+    private val stateContext = ConversionStateContext(
+        inputRepository = fakeInputRepository,
+        log = log,
+        resources = resources,
+        uriQuote = uriQuote,
+        userPreferenceRepository = FakeUserPreferenceRepository(),
+    )
 
     @Test
     fun transition_whenInputParseSucceedsAndInputIsOfflineResultIsSuccess_returnsDataParsed() = runTest {
@@ -108,8 +115,10 @@ class PermissionGrantedBasicInputTest {
 
             override suspend fun parse(match: String, resources: Resources, fetchTools: FetchTools) =
                 result
+
+            val ID = "TestInput"
         }
-        val matchedInput = MatchedInput<BasicInput>(input, source)
+        val matchedInput = MatchedInput<BasicInput>(input.ID, input, source)
         val state = PermissionGrantedBasicInput(
             source,
             matchedInput,
@@ -141,8 +150,10 @@ class PermissionGrantedBasicInputTest {
                     ParseResult.Warning(
                         resources.getString(R.string.conversion_failed_unsupported_source_place_list)
                     )
+
+                val ID = "TestInput"
             }
-            val matchedInput = MatchedInput<BasicInput>(input, source)
+            val matchedInput = MatchedInput<BasicInput>(input.ID, input, source)
             val state = PermissionGrantedBasicInput(
                 source,
                 matchedInput,
@@ -170,8 +181,10 @@ class PermissionGrantedBasicInputTest {
 
             override suspend fun parse(match: String, resources: Resources, fetchTools: FetchTools) =
                 throw CancellationException()
+
+            val ID = "TestInput"
         }
-        val matchedInput = MatchedInput<BasicInput>(input, source)
+        val matchedInput = MatchedInput<BasicInput>(input.ID, input, source)
         val state = PermissionGrantedBasicInput(
             source,
             matchedInput,
@@ -195,8 +208,10 @@ class PermissionGrantedBasicInputTest {
 
             override fun parse(match: String, resources: Resources) =
                 throw MalformedURLException()
+
+            val ID = "TestInput"
         }
-        val matchedInput = MatchedInput<BasicInput>(input, source)
+        val matchedInput = MatchedInput<BasicInput>(input.ID, input, source)
         val state = PermissionGrantedBasicInput(
             source,
             matchedInput,
@@ -224,8 +239,10 @@ class PermissionGrantedBasicInputTest {
 
             override suspend fun parse(match: String, resources: Resources, fetchTools: FetchTools) =
                 throw cause
+
+            val ID = "TestInput"
         }
-        val matchedInput = MatchedInput<BasicInput>(input, source)
+        val matchedInput = MatchedInput<BasicInput>(input.ID, input, source)
         val state = PermissionGrantedBasicInput(
             source,
             matchedInput,
@@ -260,8 +277,10 @@ class PermissionGrantedBasicInputTest {
 
             override suspend fun parse(match: String, resources: Resources, fetchTools: FetchTools) =
                 throw cause
+
+            val ID = "TestInput"
         }
-        val matchedInput = MatchedInput<BasicInput>(input, source)
+        val matchedInput = MatchedInput<BasicInput>(input.ID, input, source)
         val lastAttempt = Attempt<RecoverableNetworkException>(1, lastCause)
         val state = PermissionGrantedBasicInput(
             source,
@@ -297,8 +316,10 @@ class PermissionGrantedBasicInputTest {
 
                 override fun parse(match: String, resources: Resources) =
                     throw NotImplementedError()
+
+                val ID = "TestInput"
             }
-            val matchedInput = MatchedInput<BasicInput>(input, source)
+            val matchedInput = MatchedInput<BasicInput>(input.ID, input, source)
             val lastAttempt = Attempt<RecoverableNetworkException>(3, lastCause)
             val state = PermissionGrantedBasicInput(
                 source,
@@ -341,8 +362,10 @@ class PermissionGrantedBasicInputTest {
 
             override suspend fun parse(match: String, resources: Resources, fetchTools: FetchTools) =
                 throw cause
+
+            val ID = "TestInput"
         }
-        val matchedInput = MatchedInput<BasicInput>(input, source)
+        val matchedInput = MatchedInput<BasicInput>(input.ID, input, source)
         val lastAttempt = null
         val state = PermissionGrantedBasicInput(
             source,

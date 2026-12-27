@@ -6,14 +6,14 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.mockito.kotlin.mock
-import page.ooooo.geoshare.data.di.FakeInputRepository
+import page.ooooo.geoshare.data.di.fakeInputRepository
 import page.ooooo.geoshare.data.geo.Source
 import page.ooooo.geoshare.data.geo.WGS84Point
 import page.ooooo.geoshare.data.network.FakeFetchTools
 
 class YandexMapsHtmlInputTest : InputTest {
     override val resources: Resources = mock()
-    private val input = FakeInputRepository.yandexMapsHtmlInput
+    private val input = fakeInputRepository.yandexMapsHtmlInput
 
     @Test
     fun parse_containsCoordinatesInDataWithCorrectOrgId_returnsPoint() = runTest {

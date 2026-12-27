@@ -28,7 +28,6 @@ import javax.inject.Singleton
  */
 @Singleton
 class GoogleNavigationUriInput @Inject constructor(
-    private val googleMapsAddressApiInput: dagger.Lazy<GoogleMapsAddressApiInput>,
     private val uriQuote: UriQuote,
 ) : BasicOfflineInput, Input.HasPattern, Input.HasRandomSource {
     override fun getName(resources: Resources) = group.getName(resources)
@@ -63,15 +62,13 @@ class GoogleNavigationUriInput @Inject constructor(
                 Q_PATH_PATTERN.matchEntire(q)?.groupOrNull()?.let {
                     points = persistentListOf(GCJ02MainlandChinaPoint(name = it, source = Source.URI))
                     // Go to API parsing
-                    next = MatchedInput(
-                        googleMapsAddressApiInput.get(),
-                        Uri(
-                            scheme = "https",
-                            host = "maps.google.com",
-                            queryParams = listOf("q" to it).toQueryParams(),
-                            uriQuote = uriQuote,
-                        ).toString()
-                    )
+                    nextInputId = GoogleMapsAddressApiInput.ID
+                    nextMatch = Uri(
+                        scheme = "https",
+                        host = "maps.google.com",
+                        queryParams = listOf("q" to it).toQueryParams(),
+                        uriQuote = uriQuote,
+                    ).toString()
                     return@parseResult
                 }
             }
@@ -80,5 +77,7 @@ class GoogleNavigationUriInput @Inject constructor(
     override fun genRandomSource(point: Point) =
         GoogleMapsUriFormatter.formatNavigationUriString(point, uriQuote)
 
-    override fun toString() = "GoogleNavigationUriInput"
+    companion object {
+        const val ID = "GoogleNavigationUriInput"
+    }
 }

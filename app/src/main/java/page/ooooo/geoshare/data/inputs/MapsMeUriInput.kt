@@ -57,9 +57,9 @@ class MapsMeUriInput @Inject constructor(
             }
         }
 
-    override fun toString() = "MapsMeUriInput"
+    companion object {
+        const val ID = "MapsMeUriInput"
 
-    private companion object {
-        const val HASH = """[A-Za-z0-9\-_]{2,}"""
+        private const val HASH = """[A-Za-z0-9\-_]{2,}"""
     }
 }

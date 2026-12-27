@@ -7,13 +7,13 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 import org.mockito.kotlin.mock
-import page.ooooo.geoshare.data.di.FakeInputRepository
+import page.ooooo.geoshare.data.di.fakeInputRepository
 import page.ooooo.geoshare.data.geo.Source
 import page.ooooo.geoshare.data.geo.WGS84Point
 
 class OpenStreetMapUriInputTest : InputTest {
     override val resources: Resources = mock()
-    private val input = FakeInputRepository.openStreetMapUriInput
+    private val input = fakeInputRepository.openStreetMapUriInput
 
     @Test
     fun match_fullUrl() {
@@ -144,28 +144,22 @@ class OpenStreetMapUriInputTest : InputTest {
     fun parse_element() = runTest {
         assertEquals(
             ParseResult.Success(
-                next = MatchedInput(
-                    FakeInputRepository.openStreetMapApiInput,
-                    "https://www.openstreetmap.org/api/0.6/node/6284640534.json"
-                )
+                nextInputId = OpenStreetMapApiInput.ID,
+                nextMatch = "https://www.openstreetmap.org/api/0.6/node/6284640534.json",
             ),
             input.parse("https://www.openstreetmap.org/node/6284640534"),
         )
         assertEquals(
             ParseResult.Success(
-                next = MatchedInput(
-                    FakeInputRepository.openStreetMapApiInput,
-                    "https://www.openstreetmap.org/api/0.6/relation/910699/full.json"
-                )
+                nextInputId = OpenStreetMapApiInput.ID,
+                nextMatch = "https://www.openstreetmap.org/api/0.6/relation/910699/full.json",
             ),
             input.parse("https://www.openstreetmap.org/relation/910699"),
         )
         assertEquals(
             ParseResult.Success(
-                next = MatchedInput(
-                    FakeInputRepository.openStreetMapApiInput,
-                    "https://www.openstreetmap.org/api/0.6/way/596674456/full.json"
-                )
+                nextInputId = OpenStreetMapApiInput.ID,
+                nextMatch = "https://www.openstreetmap.org/api/0.6/way/596674456/full.json",
             ),
             input.parse("https://www.openstreetmap.org/way/596674456"),
         )

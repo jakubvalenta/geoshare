@@ -21,7 +21,9 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
         CacheCleanupWorker.schedule(this)
+
         enableEdgeToEdge()
         setContent {
             val dynamicColor by userPreferenceViewModel.dynamicColor.collectAsStateWithLifecycle()

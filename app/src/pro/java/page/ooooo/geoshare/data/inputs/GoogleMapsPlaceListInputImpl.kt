@@ -15,6 +15,4 @@ object GoogleMapsPlaceListInputImpl : GoogleMapsPlaceListInput, BasicOfflineInpu
         parseResult {
             warningMessage = resources.getString(R.string.conversion_failed_unsupported_source_place_list)
         }
-
-    override fun toString() = "GoogleMapsPlaceListInput"
 }

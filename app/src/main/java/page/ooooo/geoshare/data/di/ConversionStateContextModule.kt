@@ -38,7 +38,7 @@ object ConversionStateContextModule {
     ): ConversionStateContext =
         ConversionStateContext(
             cache = cache,
-            inputs = inputRepository.all,
+            inputRepository = inputRepository,
             resources = context.resources,
             userPreferenceRepository = userPreferenceRepository,
             log = log,

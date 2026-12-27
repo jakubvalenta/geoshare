@@ -7,8 +7,9 @@ import org.junit.Test
 import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.mock
 import page.ooooo.geoshare.R
-import page.ooooo.geoshare.data.di.FakeInputRepository
+import page.ooooo.geoshare.data.di.fakeInputRepository
 import page.ooooo.geoshare.data.inputs.BasicInput
+import page.ooooo.geoshare.data.inputs.DebugUriInput
 import page.ooooo.geoshare.data.inputs.MatchedInput
 import page.ooooo.geoshare.data.network.ConnectTimeoutNetworkException
 import page.ooooo.geoshare.data.state.Attempt
@@ -36,7 +37,7 @@ class MainViewModelTest {
     fun toExtendedLog_whenNextItemHasError_returnsFinishedItemWithSucceededFalse() {
         val firstState = PermissionGrantedBasicInput(
             source = source,
-            matchedInput = MatchedInput(FakeInputRepository.debugUriInput, source),
+            matchedInput = MatchedInput(DebugUriInput.ID, fakeInputRepository.debugUriInput, source),
             permission = null,
             results = emptyMap(),
         )
@@ -68,14 +69,14 @@ class MainViewModelTest {
     fun toExtendedLog_whenNextItemHasLastAttempt_returnsFinishedItemWithSucceededFalse() {
         val firstState = PermissionGrantedBasicInput(
             source = source,
-            matchedInput = MatchedInput(FakeInputRepository.debugUriInput, source),
+            matchedInput = MatchedInput(DebugUriInput.ID, fakeInputRepository.debugUriInput, source),
             permission = null,
             results = emptyMap(),
         )
         val firstStart = timeSource.markNow()
         val secondState = PermissionGrantedBasicInput(
             source = source,
-            matchedInput = MatchedInput(FakeInputRepository.debugUriInput, source),
+            matchedInput = MatchedInput(DebugUriInput.ID, fakeInputRepository.debugUriInput, source),
             permission = null,
             results = emptyMap(),
             lastAttempt = Attempt(1, ConnectTimeoutNetworkException(Exception())),
@@ -108,14 +109,14 @@ class MainViewModelTest {
     fun toExtendedLog_whenNextItemDoesNotHaveErrorOrLastAttempt_returnsFinishedItemWithSucceededTrue() {
         val firstState = PermissionGrantedBasicInput(
             source = source,
-            matchedInput = MatchedInput(FakeInputRepository.debugUriInput, source),
+            matchedInput = MatchedInput(DebugUriInput.ID, fakeInputRepository.debugUriInput, source),
             permission = null,
             results = emptyMap(),
         )
         val firstStart = timeSource.markNow()
         val secondState = PermissionGrantedBasicInput(
             source = source,
-            matchedInput = MatchedInput(FakeInputRepository.debugUriInput, source),
+            matchedInput = MatchedInput(DebugUriInput.ID, fakeInputRepository.debugUriInput, source),
             permission = null,
             results = emptyMap(),
         )
@@ -147,7 +148,7 @@ class MainViewModelTest {
     fun toExtendedLog_whenThereIsNoNextItem_returnsPendingItem() {
         val firstState = PermissionGrantedBasicInput(
             source = source,
-            matchedInput = MatchedInput(FakeInputRepository.debugUriInput, source),
+            matchedInput = MatchedInput(DebugUriInput.ID, fakeInputRepository.debugUriInput, source),
             permission = null,
             results = emptyMap(),
         )
@@ -169,7 +170,7 @@ class MainViewModelTest {
 
     @Test
     fun toExtendedLog_whenThereAreItemsWithoutDescription_returnsOnlyItemsWithDescription() {
-        val matchedInput = MatchedInput<BasicInput>(FakeInputRepository.debugUriInput, source)
+        val matchedInput = MatchedInput<BasicInput>(DebugUriInput.ID, fakeInputRepository.debugUriInput, source)
         val firstState = SourceReceived(
             source = source,
         )

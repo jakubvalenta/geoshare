@@ -6,11 +6,11 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 import org.mockito.kotlin.mock
-import page.ooooo.geoshare.data.di.FakeInputRepository
+import page.ooooo.geoshare.data.di.fakeInputRepository
 
 class YahooMapsShortLinkInputTest : InputTest {
     override val resources: Resources = mock()
-    private val input = FakeInputRepository.yahooMapsShortLinkInput
+    private val input = fakeInputRepository.yahooMapsShortLinkInput
 
     @Test
     fun match_correct() {
@@ -27,10 +27,8 @@ class YahooMapsShortLinkInputTest : InputTest {
     fun parse_returnsNextStep() = runTest {
         assertEquals(
             ParseResult.Success(
-                next = MatchedInput(
-                    FakeInputRepository.yahooMapsUriInput,
-                    "https://map.yahoo.co.jp/place?gid=MBd0PFPhR-Y&lat=35.69548&lon=139.77065&zoom=17&maptype=basic"
-                )
+                nextInputId = YahooMapsUriInput.ID,
+                nextMatch = "https://map.yahoo.co.jp/place?gid=MBd0PFPhR-Y&lat=35.69548&lon=139.77065&zoom=17&maptype=basic",
             ),
             input.parse("https://map.yahoo.co.jp/place?gid=MBd0PFPhR-Y&lat=35.69548&lon=139.77065&zoom=17&maptype=basic"),
         )

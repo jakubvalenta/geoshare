@@ -17,7 +17,6 @@ import javax.inject.Singleton
 
 @Singleton
 class YahooMapsUriInput @Inject constructor(
-    private val yahooMapsWebViewInput: dagger.Lazy<YahooMapsWebViewInput>,
     private val uriQuote: UriQuote,
 ) : BasicOfflineInput, Input.HasPattern, Input.HasRandomSource {
     override fun getName(resources: Resources) = group.getName(resources)
@@ -58,7 +57,8 @@ class YahooMapsUriInput @Inject constructor(
                         } else {
                             // Place (don't use 'lat' and 'lon', because that's map center and user expects the point location)
                             // https://map.yahoo.co.jp/place?gid={id}
-                            next = MatchedInput(yahooMapsWebViewInput.get(), match)
+                            nextInputId = YahooMapsWebViewInput.ID
+                            nextMatch = match
                             return@parseResult
                         }
 
@@ -158,5 +158,7 @@ class YahooMapsUriInput @Inject constructor(
     override fun genRandomSource(point: Point) =
         UriFormatter.formatUriString(point, "https://map.yahoo.co.jp/place?lat={lat}&lon={lon}&zoom={z}")
 
-    override fun toString() = "YahooMapsUriInput"
+    companion object {
+        const val ID = "YahooMapsUriInput"
+    }
 }

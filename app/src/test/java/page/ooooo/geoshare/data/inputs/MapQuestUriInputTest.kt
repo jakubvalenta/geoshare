@@ -7,13 +7,13 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 import org.mockito.kotlin.mock
-import page.ooooo.geoshare.data.di.FakeInputRepository
+import page.ooooo.geoshare.data.di.fakeInputRepository
 import page.ooooo.geoshare.data.geo.GCJ02MainlandChinaPoint
 import page.ooooo.geoshare.data.geo.Source
 
 class MapQuestUriInputTest : InputTest {
     override val resources: Resources = mock()
-    private val input = FakeInputRepository.mapQuestUriInput
+    private val input = fakeInputRepository.mapQuestUriInput
 
     @Test
     fun match_fullUrl() {
@@ -68,10 +68,8 @@ class MapQuestUriInputTest : InputTest {
     fun parse_place() = runTest {
         assertEquals(
             ParseResult.Success(
-                next = MatchedInput(
-                    FakeInputRepository.mapQuestHtmlInput,
-                    "https://www.mapquest.com/cn/manxin-mansion-tiananmen-forbidden-city-beijing-807001097",
-                )
+                nextInputId = MapQuestHtmlInput.ID,
+                nextMatch = "https://www.mapquest.com/cn/manxin-mansion-tiananmen-forbidden-city-beijing-807001097",
             ),
             input.parse("https://www.mapquest.com/cn/manxin-mansion-tiananmen-forbidden-city-beijing-807001097")
         )
@@ -81,10 +79,8 @@ class MapQuestUriInputTest : InputTest {
     fun parse_shortLink() = runTest {
         assertEquals(
             ParseResult.Success(
-                next = MatchedInput(
-                    FakeInputRepository.mapQuestHtmlInput,
-                    "https://mapq.st/4s3jg1r",
-                )
+                nextInputId = MapQuestHtmlInput.ID,
+                nextMatch = "https://mapq.st/4s3jg1r",
             ),
             input.parse("https://mapq.st/4s3jg1r")
         )

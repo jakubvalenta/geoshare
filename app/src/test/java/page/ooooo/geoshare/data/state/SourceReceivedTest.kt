@@ -7,18 +7,22 @@ import org.junit.Test
 import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.mock
 import page.ooooo.geoshare.R
-import page.ooooo.geoshare.data.di.FakeInputRepository
+import page.ooooo.geoshare.data.di.fakeInputRepository
+import page.ooooo.geoshare.data.di.FakeUserPreferenceRepository
+import page.ooooo.geoshare.data.inputs.GeoUriInput
 import page.ooooo.geoshare.data.inputs.MatchedInput
+import page.ooooo.geoshare.data.inputs.OsmAndUriInput
 
 class SourceReceivedTest {
     private val resources: Resources = mock {
         on { getString(R.string.conversion_failed_missing_url) } doReturn "Missing URL"
         on { getString(R.string.conversion_failed_unsupported_service) } doReturn "Unsupported map service"
     }
-    private val stateContext: ConversionStateContext = mock {
-        on { inputs } doReturn listOf(FakeInputRepository.geoUriInput, FakeInputRepository.osmAndUriInput)
-        on { this@on.resources } doReturn resources
-    }
+    private val stateContext = ConversionStateContext(
+        inputRepository = fakeInputRepository,
+        resources = resources,
+        userPreferenceRepository = FakeUserPreferenceRepository(),
+    )
 
     @Test
     fun transition_whenSourceIsEmpty_returnsConversionFailed() = runTest {
@@ -36,7 +40,7 @@ class SourceReceivedTest {
         val state = SourceReceived(source)
         assertEquals(
             InputMatched(
-                source, MatchedInput(FakeInputRepository.geoUriInput, source), permission = null
+                source, MatchedInput(GeoUriInput.ID, fakeInputRepository.geoUriInput, source), permission = null
             ),
             state.transition(stateContext),
         )
@@ -49,7 +53,7 @@ class SourceReceivedTest {
         val state = SourceReceived(source)
         assertEquals(
             InputMatched(
-                source, MatchedInput(FakeInputRepository.osmAndUriInput, match), permission = null
+                source, MatchedInput(OsmAndUriInput.ID, fakeInputRepository.osmAndUriInput, match), permission = null
             ),
             state.transition(stateContext),
         )
@@ -61,7 +65,7 @@ class SourceReceivedTest {
         val state = SourceReceived(source)
         assertEquals(
             InputMatched(
-                source, MatchedInput(FakeInputRepository.osmAndUriInput, source), permission = null
+                source, MatchedInput(OsmAndUriInput.ID, fakeInputRepository.osmAndUriInput, source), permission = null
             ),
             state.transition(stateContext),
         )
@@ -69,7 +73,7 @@ class SourceReceivedTest {
 
     @Test
     fun transition_whenSourceDoesNotMatchAnyInput_returnsConversionFailed() = runTest {
-        val source = "https://maps.example.com/foo"
+        val source = "https://example.org/"
         val state = SourceReceived(source)
         assertEquals(
             ConversionFailed(

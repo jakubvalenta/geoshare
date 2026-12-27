@@ -5,11 +5,11 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.mockito.kotlin.mock
-import page.ooooo.geoshare.data.di.FakeInputRepository
+import page.ooooo.geoshare.data.di.fakeInputRepository
 
 class BaiduMapShortLinkInputTest : InputTest {
     override val resources: Resources = mock()
-    private val input = FakeInputRepository.baiduMapShortLinkInput
+    private val input = fakeInputRepository.baiduMapShortLinkInput
 
     @Test
     fun match_shortLink() {
@@ -31,10 +31,8 @@ class BaiduMapShortLinkInputTest : InputTest {
     fun parse_returnsNextStep() = runTest {
         assertEquals(
             ParseResult.Success(
-                next = MatchedInput(
-                    FakeInputRepository.baiduMapUriInput,
-                    "https://map.baidu.com/poi/%E5%9C%B0%E5%9B%BE%E4%B8%8A%E7%9A%84%E7%82%B9/@13392211,3619117,17z"
-                )
+                nextInputId = BaiduMapUriInput.ID,
+                nextMatch = "https://map.baidu.com/poi/%E5%9C%B0%E5%9B%BE%E4%B8%8A%E7%9A%84%E7%82%B9/@13392211,3619117,17z",
             ),
             input.parse("https://map.baidu.com/poi/%E5%9C%B0%E5%9B%BE%E4%B8%8A%E7%9A%84%E7%82%B9/@13392211,3619117,17z"),
         )

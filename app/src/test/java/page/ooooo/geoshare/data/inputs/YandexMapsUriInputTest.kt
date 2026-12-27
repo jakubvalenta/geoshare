@@ -7,13 +7,13 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 import org.mockito.kotlin.mock
-import page.ooooo.geoshare.data.di.FakeInputRepository
+import page.ooooo.geoshare.data.di.fakeInputRepository
 import page.ooooo.geoshare.data.geo.Source
 import page.ooooo.geoshare.data.geo.WGS84Point
 
 class YandexMapsUriInputTest : InputTest {
     override val resources: Resources = mock()
-    private val input = FakeInputRepository.yandexMapsUriInput
+    private val input = fakeInputRepository.yandexMapsUriInput
 
     @Test
     fun match_fullUrl() {
@@ -171,10 +171,8 @@ https://yandex.com/maps/org/zapretny_gorod/5867973238"""
                         source = Source.URI,
                     )
                 ),
-                next = MatchedInput(
-                    FakeInputRepository.yandexMapsHtmlInput,
-                    "https://yandex.ru/maps/213/moscow/geo/keramicheskiy_proyezd/8062907/"
-                )
+                nextInputId = YandexMapsHtmlInput.ID,
+                nextMatch = "https://yandex.ru/maps/213/moscow/geo/keramicheskiy_proyezd/8062907/",
             ),
             input.parse("https://yandex.ru/maps/213/moscow/geo/keramicheskiy_proyezd/8062907/"),
         )
@@ -184,28 +182,22 @@ https://yandex.com/maps/org/zapretny_gorod/5867973238"""
     fun parse_poiOrg() = runTest {
         assertEquals(
             ParseResult.Success(
-                next = MatchedInput(
-                    FakeInputRepository.yandexMapsHtmlInput,
-                    "https://yandex.com/maps/org/94933420809"
-                )
+                nextInputId = YandexMapsHtmlInput.ID,
+                nextMatch = "https://yandex.com/maps/org/94933420809",
             ),
             input.parse("https://yandex.com/maps/org/94933420809"),
         )
         assertEquals(
             ParseResult.Success(
-                next = MatchedInput(
-                    FakeInputRepository.yandexMapsHtmlInput,
-                    "https://yandex.com/maps/org/94933420809/"
-                )
+                nextInputId = YandexMapsHtmlInput.ID,
+                nextMatch = "https://yandex.com/maps/org/94933420809/",
             ),
             input.parse("https://yandex.com/maps/org/94933420809/"),
         )
         assertEquals(
             ParseResult.Success(
-                next = MatchedInput(
-                    FakeInputRepository.yandexMapsHtmlInput,
-                    "https://yandex.com/maps/org/94933420809?spam"
-                )
+                nextInputId = YandexMapsHtmlInput.ID,
+                nextMatch = "https://yandex.com/maps/org/94933420809?spam",
             ),
             input.parse("https://yandex.com/maps/org/94933420809?spam"),
         )
@@ -215,19 +207,15 @@ https://yandex.com/maps/org/zapretny_gorod/5867973238"""
     fun parse_poiOrgWithMapCenter() = runTest {
         assertEquals(
             ParseResult.Success(
-                next = MatchedInput(
-                    FakeInputRepository.yandexMapsHtmlInput,
-                    "https://yandex.com/maps/org/94933420809/?display-text=Cafes&ll=8.668963%2C50.111192&mode=search&sctx=ZAAAAAgBEAAaKAoSCTHO34RCVCFAETJyFva0DUlAEhIJRii2gqYldj8R51JcVfZdYT8iBgABAgMEBSgKOABAZEgBYkZyZWFycj1zY2hlbWVfTG9jYWwvR2VvdXBwZXIvQWR2ZXJ0cy9SZWFycmFuZ2VCeUF1Y3Rpb24vQ2FjaGUvRW5hYmxlZD0xagJkZZ0BzczMPaABAKgBAL0ByteiIsIBkAGZj5fsswa4y%2FDcfpayrLSaAYmW5NPhAure6aC4Abn7yYWlA%2F3d2IRjiqSy14AG5PuvhaAE%2BoyK7rEC5Pu%2F75oF7L%2FyxdIDnOOpmucBt6iSh6UCyK%2FLuGyX48CmjwWFwNHQXv7d0vblBLXx6pSFA5y6x%2BXwBYy0i4Jx4oP6l8QG%2FevBrP0FnZn7uHOCpuWC9AaCAgjQmtCw0YTQtYoCNjE4NDEwNjM5MCQzNTE5MzExNDkzNyQxODQxMDYzOTQkMTg0MTA2MzkyJDIyMzA1MDc4MDc4NJICAJoCDGRlc2t0b3AtbWFwcw%3D%3D&sll=8.674635%2C50.129382&sspn=0.076143%2C0.041160&text=%D0%9A%D0%B0%D1%84%D0%B5&z=14.19"
-                )
+                nextInputId = YandexMapsHtmlInput.ID,
+                nextMatch = "https://yandex.com/maps/org/94933420809/?display-text=Cafes&ll=8.668963%2C50.111192&mode=search&sctx=ZAAAAAgBEAAaKAoSCTHO34RCVCFAETJyFva0DUlAEhIJRii2gqYldj8R51JcVfZdYT8iBgABAgMEBSgKOABAZEgBYkZyZWFycj1zY2hlbWVfTG9jYWwvR2VvdXBwZXIvQWR2ZXJ0cy9SZWFycmFuZ2VCeUF1Y3Rpb24vQ2FjaGUvRW5hYmxlZD0xagJkZZ0BzczMPaABAKgBAL0ByteiIsIBkAGZj5fsswa4y%2FDcfpayrLSaAYmW5NPhAure6aC4Abn7yYWlA%2F3d2IRjiqSy14AG5PuvhaAE%2BoyK7rEC5Pu%2F75oF7L%2FyxdIDnOOpmucBt6iSh6UCyK%2FLuGyX48CmjwWFwNHQXv7d0vblBLXx6pSFA5y6x%2BXwBYy0i4Jx4oP6l8QG%2FevBrP0FnZn7uHOCpuWC9AaCAgjQmtCw0YTQtYoCNjE4NDEwNjM5MCQzNTE5MzExNDkzNyQxODQxMDYzOTQkMTg0MTA2MzkyJDIyMzA1MDc4MDc4NJICAJoCDGRlc2t0b3AtbWFwcw%3D%3D&sll=8.674635%2C50.129382&sspn=0.076143%2C0.041160&text=%D0%9A%D0%B0%D1%84%D0%B5&z=14.19",
             ),
             input.parse("https://yandex.com/maps/org/94933420809/?display-text=Cafes&ll=8.668963%2C50.111192&mode=search&sctx=ZAAAAAgBEAAaKAoSCTHO34RCVCFAETJyFva0DUlAEhIJRii2gqYldj8R51JcVfZdYT8iBgABAgMEBSgKOABAZEgBYkZyZWFycj1zY2hlbWVfTG9jYWwvR2VvdXBwZXIvQWR2ZXJ0cy9SZWFycmFuZ2VCeUF1Y3Rpb24vQ2FjaGUvRW5hYmxlZD0xagJkZZ0BzczMPaABAKgBAL0ByteiIsIBkAGZj5fsswa4y%2FDcfpayrLSaAYmW5NPhAure6aC4Abn7yYWlA%2F3d2IRjiqSy14AG5PuvhaAE%2BoyK7rEC5Pu%2F75oF7L%2FyxdIDnOOpmucBt6iSh6UCyK%2FLuGyX48CmjwWFwNHQXv7d0vblBLXx6pSFA5y6x%2BXwBYy0i4Jx4oP6l8QG%2FevBrP0FnZn7uHOCpuWC9AaCAgjQmtCw0YTQtYoCNjE4NDEwNjM5MCQzNTE5MzExNDkzNyQxODQxMDYzOTQkMTg0MTA2MzkyJDIyMzA1MDc4MDc4NJICAJoCDGRlc2t0b3AtbWFwcw%3D%3D&sll=8.674635%2C50.129382&sspn=0.076143%2C0.041160&text=%D0%9A%D0%B0%D1%84%D0%B5&z=14.19"),
         )
         assertEquals(
             ParseResult.Success(
-                next = MatchedInput(
-                    FakeInputRepository.yandexMapsHtmlInput,
-                    "https://yandex.com/maps/org/zapretny_gorod/5867973238/?ll=116.096354%2C40.045755&z=13"
-                )
+                nextInputId = YandexMapsHtmlInput.ID,
+                nextMatch = "https://yandex.com/maps/org/zapretny_gorod/5867973238/?ll=116.096354%2C40.045755&z=13",
             ),
             input.parse("https://yandex.com/maps/org/zapretny_gorod/5867973238/?ll=116.096354%2C40.045755&z=13"),
         )

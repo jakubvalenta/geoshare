@@ -11,7 +11,6 @@ import javax.inject.Singleton
 
 @Singleton
 class YandexMapsShortLinkInput @Inject constructor(
-    private val yandexMapsUriInput: dagger.Lazy<YandexMapsUriInput>,
     private val engine: HttpClientEngine,
     private val log: Log,
     private val uriQuote: UriQuote,
@@ -24,9 +23,12 @@ class YandexMapsShortLinkInput @Inject constructor(
     override suspend fun parse(match: String, resources: Resources, fetchTools: FetchTools) =
         fetchTools.headLocationHeader(match, engine, log, uriQuote).run {
             parseResult {
-                next = MatchedInput(yandexMapsUriInput.get(), this@run.toString())
+                nextInputId = YandexMapsUriInput.ID
+                nextMatch = this@run.toString()
             }
         }
 
-    override fun toString() = "YandexMapsShortLinkInput"
+    companion object {
+        const val ID = "YandexMapsShortLinkInput"
+    }
 }

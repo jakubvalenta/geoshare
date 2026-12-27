@@ -1,5 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools">
+    <plurals name="hours">
+        <item quantity="one">%1$d hodina</item>
+        <item quantity="few">%1$d hodiny</item>
+        <item quantity="many">%1$d hodin</item>
+        <item quantity="other">%1$d hodin</item>
+    </plurals>
     <string name="nav_menu_content_description">Menu</string>
     <string name="intro_open_by_default_google_maps_caption">Nejdřív jděte do Nastavení ➞ Aplikace ➞ Mapy ➞ %1$s a vypněte otevírání odkazů v této aplikaci.</string>
     <string name="intro_open_by_default_google_maps_content_description">Snímek obrazovky nastavení Otevírání ve výchozím nastavení pro aplikaci Google Mapy</string>
@@ -12,6 +18,7 @@
     <string name="main_input_uri_label">Sem vložte odkaz na mapu</string>
     <string name="main_input_uri_clear_content_description">Vymazat</string>
     <string name="main_create_geo_uri">Zobrazit souřadnice</string>
+    <string name="off">Vypnuto</string>
     <string name="conversion_error_report">Nahlásit problém</string>
     <string name="conversion_error_retry">Zkusit znovu</string>
     <string name="conversion_permission">Spojit se se službou %1$s?</string>
@@ -28,9 +35,6 @@
     <string name="user_preferences_connection_title">Spojení s mapovou službou</string>
     <string name="user_preferences_automation_title">Automatizace</string>
     <string name="user_preferences_connection_description">Pro podporu krátkých odkazů a odkazů, které neobsahují zeměpisné souřadnice v URL, se %1$s může spojit s danou mapovou službou (Google Mapy, Apple Mapy atd.).</string>
-    <string name="user_preferences_cache_option_1_hour">1 hodina</string>
-    <string name="user_preferences_cache_option_24_hours">24 hodin</string>
-    <string name="user_preferences_cache_option_off">Vypnuto</string>
     <string name="user_preferences_cache_title">Mezipaměť</string>
     <string name="yes">Ano</string>
     <string name="user_preferences_connection_option_ask">Zeptat se před spojením</string>

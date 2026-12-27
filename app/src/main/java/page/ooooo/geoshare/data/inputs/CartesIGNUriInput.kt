@@ -43,5 +43,7 @@ class CartesIGNUriInput @Inject constructor(
     override fun genRandomSource(point: Point) =
         UriFormatter.formatUriString(point, "https://cartes-ign.ign.fr?lng={lon}&lat={lat}&z={z}")
 
-    override fun toString() = "CartesIGNUriInput"
+    companion object {
+        const val ID = "CartesIGNUriInput"
+    }
 }

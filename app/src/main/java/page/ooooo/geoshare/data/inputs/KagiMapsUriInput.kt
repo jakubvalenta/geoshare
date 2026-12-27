@@ -20,7 +20,6 @@ import javax.inject.Singleton
 
 @Singleton
 class KagiMapsUriInput @Inject constructor(
-    private val openStreetMapApiInput: dagger.Lazy<OpenStreetMapApiInput>,
     private val uriQuote: UriQuote,
 ) : BasicOfflineInput, Input.HasPattern, Input.HasRandomSource {
     override fun getName(resources: Resources) = group.getName(resources)
@@ -66,11 +65,9 @@ class KagiMapsUriInput @Inject constructor(
                             // https://kagi.com/maps/info?id=n{osmId}
                             id.substring(1).toLongOrNull()?.let { osmId ->
                                 points = persistentListOf(WGS84Point(z = z, name = name, source = Source.URI))
-                                next = MatchedInput(
-                                    openStreetMapApiInput.get(),
-                                    OpenStreetMapApiInput.formatUrlString(
-                                        OpenStreetMapApiInput.Companion.ElementType.NODE, osmId
-                                    ),
+                                nextInputId = OpenStreetMapApiInput.ID
+                                nextMatch = OpenStreetMapApiInput.formatUrlString(
+                                    OpenStreetMapApiInput.Companion.ElementType.NODE, osmId
                                 )
                             }
 
@@ -79,11 +76,9 @@ class KagiMapsUriInput @Inject constructor(
                             // https://kagi.com/maps/info?id=r{osmId}
                             id.substring(1).toLongOrNull()?.let { osmId ->
                                 points = persistentListOf(WGS84Point(z = z, name = name, source = Source.URI))
-                                next = MatchedInput(
-                                    openStreetMapApiInput.get(),
-                                    OpenStreetMapApiInput.formatUrlString(
-                                        OpenStreetMapApiInput.Companion.ElementType.RELATION, osmId
-                                    ),
+                                nextInputId = OpenStreetMapApiInput.ID
+                                nextMatch = OpenStreetMapApiInput.formatUrlString(
+                                    OpenStreetMapApiInput.Companion.ElementType.RELATION, osmId
                                 )
                             }
 
@@ -92,11 +87,9 @@ class KagiMapsUriInput @Inject constructor(
                             // https://kagi.com/maps/info?id=w{osmId}
                             id.substring(1).toLongOrNull()?.let { osmId ->
                                 points = persistentListOf(WGS84Point(z = z, name = name, source = Source.URI))
-                                next = MatchedInput(
-                                    openStreetMapApiInput.get(),
-                                    OpenStreetMapApiInput.formatUrlString(
-                                        OpenStreetMapApiInput.Companion.ElementType.WAY, osmId
-                                    ),
+                                nextInputId = OpenStreetMapApiInput.ID
+                                nextMatch = OpenStreetMapApiInput.formatUrlString(
+                                    OpenStreetMapApiInput.Companion.ElementType.WAY, osmId
                                 )
                             }
 
@@ -153,5 +146,7 @@ class KagiMapsUriInput @Inject constructor(
             "https://kagi.com/maps/info?q={name}&id=point_{lat}_{lon}&ll={lat}%2C{lon}#{z}/{lat}/{lon}"
         )
 
-    override fun toString() = "KagiMapsUriInput"
+    companion object {
+        const val ID = "KagiMapsUriInput"
+    }
 }

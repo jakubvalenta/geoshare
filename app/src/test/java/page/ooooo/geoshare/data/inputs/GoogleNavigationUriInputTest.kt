@@ -7,13 +7,13 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 import org.mockito.kotlin.mock
-import page.ooooo.geoshare.data.di.FakeInputRepository
+import page.ooooo.geoshare.data.di.fakeInputRepository
 import page.ooooo.geoshare.data.geo.GCJ02MainlandChinaPoint
 import page.ooooo.geoshare.data.geo.Source
 
 class GoogleNavigationUriInputTest : InputTest {
     override val resources: Resources = mock()
-    private val input = FakeInputRepository.googleNavigationUriInput
+    private val input = fakeInputRepository.googleNavigationUriInput
 
     @Test
     fun match_valid() {
@@ -99,10 +99,8 @@ class GoogleNavigationUriInputTest : InputTest {
         assertEquals(
             ParseResult.Success(
                 persistentListOf(GCJ02MainlandChinaPoint(name = "foo bar", source = Source.URI)),
-                next = MatchedInput(
-                    FakeInputRepository.googleMapsAddressApiInput,
-                    "https://maps.google.com?q=foo%20bar"
-                )
+                nextInputId = GoogleMapsAddressApiInput.ID,
+                nextMatch = "https://maps.google.com?q=foo%20bar",
             ),
             input.parse("google.navigation:q=foo+bar")
         )
@@ -113,10 +111,8 @@ class GoogleNavigationUriInputTest : InputTest {
         assertEquals(
             ParseResult.Success(
                 persistentListOf(GCJ02MainlandChinaPoint(name = "foo bar", source = Source.URI)),
-                next = MatchedInput(
-                    FakeInputRepository.googleMapsAddressApiInput,
-                    "https://maps.google.com?q=foo%20bar"
-                )
+                nextInputId = GoogleMapsAddressApiInput.ID,
+                nextMatch = "https://maps.google.com?q=foo%20bar",
             ),
             input.parse("google.navigation:q=foo+bar&avoid=tf&model=l")
         )
@@ -127,10 +123,8 @@ class GoogleNavigationUriInputTest : InputTest {
         assertEquals(
             ParseResult.Success(
                 persistentListOf(GCJ02MainlandChinaPoint(name = "foo bar", source = Source.URI)),
-                next = MatchedInput(
-                    FakeInputRepository.googleMapsAddressApiInput,
-                    "https://maps.google.com?q=foo%20bar"
-                )
+                nextInputId = GoogleMapsAddressApiInput.ID,
+                nextMatch = "https://maps.google.com?q=foo%20bar",
             ),
             input.parse("google.navigation:avoid=tf&model=l&q=foo+bar")
         )

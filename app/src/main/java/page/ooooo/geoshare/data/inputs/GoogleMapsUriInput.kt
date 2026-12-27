@@ -18,10 +18,6 @@ import javax.inject.Singleton
  */
 @Singleton
 class GoogleMapsUriInput @Inject constructor(
-    private val googleMapsAddressApiInput: dagger.Lazy<GoogleMapsAddressApiInput>,
-    private val googleMapsHtmlInput: dagger.Lazy<GoogleMapsHtmlInput>,
-    private val googleMapsPlaceApiInput: dagger.Lazy<GoogleMapsPlaceApiInput>,
-    private val googleMapsPlaceListInput: dagger.Lazy<GoogleMapsPlaceListInput>,
     private val uriQuote: UriQuote,
 ) : BasicOfflineInput, Input.HasPattern, Input.HasRandomSource {
     override fun getName(resources: Resources) = group.getName(resources)
@@ -40,22 +36,22 @@ class GoogleMapsUriInput @Inject constructor(
             val uri = Uri.parse(match, uriQuote)
             val googleMapsParseResult = GoogleMapsUriParser.parse(uri)
             points = googleMapsParseResult.points
-            next = if (googleMapsParseResult.isPlaceList) {
-                MatchedInput(googleMapsPlaceListInput.get(), match)
+            if (googleMapsParseResult.isPlaceList) {
+                nextInputId = GoogleMapsPlaceListInput.ID
+                nextMatch = match
             } else if (googleMapsParseResult.requiresHtmlParsing) {
-                MatchedInput(googleMapsHtmlInput.get(), match)
+                nextInputId = GoogleMapsHtmlInput.ID
+                nextMatch = match
             } else {
                 val lastPoint = points.lastOrNull()
                 if (lastPoint != null && !lastPoint.hasCoordinates()) {
                     if (lastPoint.placeId != null) {
-                        MatchedInput(googleMapsPlaceApiInput.get(), match)
+                        nextInputId = GoogleMapsPlaceApiInput.ID
+                        nextMatch = match
                     } else if (!lastPoint.name.isNullOrEmpty()) {
-                        MatchedInput(googleMapsAddressApiInput.get(), match)
-                    } else {
-                        null
+                        nextInputId = GoogleMapsAddressApiInput.ID
+                        nextMatch = match
                     }
-                } else {
-                    null
                 }
             }
         }
@@ -70,5 +66,7 @@ class GoogleMapsUriInput @Inject constructor(
             ).random(),
         )
 
-    override fun toString() = "GoogleMapsUriInput"
+    companion object {
+        const val ID = "GoogleMapsUriInput"
+    }
 }

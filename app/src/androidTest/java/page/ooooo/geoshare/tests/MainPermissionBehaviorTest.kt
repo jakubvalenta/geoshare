@@ -27,7 +27,7 @@ class MainPermissionBehaviorTest {
         )
 
         // Share a short link with the app again
-        shareUri("https://maps.apple/p/7E-Brjrk_THN14")
+        shareUri("https://maps.apple/p/MpJhZ6mAJY71VI")
         waitForStableInActiveWindow()
 
         // Connection permission dialog is visible again
@@ -52,13 +52,11 @@ class MainPermissionBehaviorTest {
         )
 
         // Share a short link with the app again
-        shareUri("https://maps.apple/p/7E-Brjrk_THN14")
+        shareUri("https://maps.apple/p/MpJhZ6mAJY71VI")
         quickWaitForStableInActiveWindow()
 
         // Shows precise location again
-        assertConversionSucceeds(
-            WGS84Point(52.4737758, 13.4373898, source = Source.HTML_SEMANTIC),
-        )
+        assertConversionSucceeds(WGS84Point(50.107224, 8.710409, source = Source.HTML_SEMANTIC))
     }
 
     @Test
@@ -77,7 +75,7 @@ class MainPermissionBehaviorTest {
         assertPermissionDenied()
 
         // Share the short link with the app again
-        shareUri("https://maps.apple/p/7E-Brjrk_THN14")
+        shareUri("https://maps.apple/p/MpJhZ6mAJY71VI")
 
         // Connection permission dialog is visible again
         onElement { viewIdResourceName == "geoShareConnectionPermissionDialog" }
@@ -99,7 +97,7 @@ class MainPermissionBehaviorTest {
         assertPermissionDenied()
 
         // Share the short link with the app again
-        shareUri("https://maps.apple/p/7E-Brjrk_THN14")
+        shareUri("https://maps.apple/p/MpJhZ6mAJY71VI")
 
         // Shows permission denied error
         assertPermissionDenied()

@@ -7,13 +7,13 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 import org.mockito.kotlin.mock
-import page.ooooo.geoshare.data.di.FakeInputRepository
+import page.ooooo.geoshare.data.di.fakeInputRepository
 import page.ooooo.geoshare.data.geo.Source
 import page.ooooo.geoshare.data.geo.WGS84Point
 
 class MapsMeUriInputTest : InputTest {
     override val resources: Resources = mock()
-    private val input = FakeInputRepository.mapsMeUriInput
+    private val input = fakeInputRepository.mapsMeUriInput
 
     @Test
     fun match_shortLink() {

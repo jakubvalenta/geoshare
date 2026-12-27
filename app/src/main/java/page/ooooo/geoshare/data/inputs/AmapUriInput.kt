@@ -64,5 +64,7 @@ class AmapUriInput @Inject constructor(
     override fun genRandomSource(point: Point) =
         UriFormatter.formatUriString(point, "https://wb.amap.com/?q={lat}%2C{lon}")
 
-    override fun toString() = "AmapUriInput"
+    companion object {
+        const val ID = "AmapUriInput"
+    }
 }

@@ -6,6 +6,7 @@ import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import page.ooooo.geoshare.data.cache.ConversionCache
 import page.ooooo.geoshare.data.cache.DefaultConversionCache
+import page.ooooo.geoshare.data.inputs.InputId
 import page.ooooo.geoshare.data.inputs.ParseResult
 import javax.inject.Singleton
 
@@ -22,11 +23,11 @@ interface ConversionCacheModule {
 }
 
 class FakeConversionCache : ConversionCache {
-    val results = mutableMapOf<String, ParseResult.Success>()
+    private val results = mutableMapOf<String, ParseResult.Success>()
 
-    override suspend fun match(source: String): ParseResult.Success? = results[source]
+    override suspend fun get(source: String, inputId: InputId): ParseResult.Success? = results[getKey(source, inputId)]
 
-    override suspend fun store(source: String, result: ParseResult.Success) {
-        results[source] = result
+    override suspend fun set(source: String, inputId: InputId, result: ParseResult.Success) {
+        results[getKey(source, inputId)] = result
     }
 }
