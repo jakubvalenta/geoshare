@@ -203,6 +203,27 @@ object GoogleMapsUriParser {
 
         parts.forEach { part ->
             if (part.startsWith("data=")) {
+                // Route stops
+                // /{point1Name}/{point2Lat},{point2Lon}/.../data=...!4m{n}!4m{n}{stop1}{stop2}...
+                val stopParts = parts.takeWhile { stopPart ->
+                    listOf("@", "am=", "data=").none { stopPart.startsWith(it) }
+                }
+                val stops = parseRouteStops(part)
+                if (stops.isNotEmpty() && stops.size == stopParts.size) {
+                    val pathPoints = mutableNaivePoints.iterator()
+                    val routePoints = stopParts.zip(stops).flatMap { (stopPart, stop) ->
+                        val pathPoint = if (stopPart.isNotEmpty()) pathPoints.next() else null
+                        // If the stop has no coordinates in data, keep it as it's written in the path
+                        val point = stop.point?.copy(z = pathPoint?.z ?: z, name = pathPoint?.name) ?: pathPoint
+                        listOfNotNull(point) + stop.viaPoints.map { it.copy(z = z) }
+                    }
+                    if (routePoints.isNotEmpty()) {
+                        mutableNaivePoints.clear()
+                        mutableNaivePoints.addAll(routePoints)
+                    }
+                    return@forEach
+                }
+
                 // Data lat-lon points
                 // /data=...!3d{lat}!4d{lon}...!3d{lat}!4d{lon}...
                 (Regex("""!3d$LAT!4d$LON""").findAll(part)
@@ -248,7 +269,7 @@ object GoogleMapsUriParser {
                                 lastPoint.copy(z = naivePoint.z)
                         }
                     }
-            } else if (part.isNotEmpty()) {
+            } else if (part.isNotEmpty() && !part.startsWith("am=")) {
                 // Coordinates
                 // /{lat},{lon}
                 pointPattern.matchEntire(part)?.toLatLonPoint(Source.URI)?.let {
@@ -269,4 +290,45 @@ object GoogleMapsUriParser {
 
         return mutableNaivePoints.map { GCJ02MainlandChinaPoint(it) }.toImmutableList()
     }
+
+    /**
+     * Finds route stops in path data
+     *
+     * Each stop is a field !1m{n}, where {n} is the number of fields that follow and belong to the stop. The stop has
+     * no coordinates if they are already in the path:
+     *
+     * !1m0
+     * !1m5!1m1!1s{id}!2m2!1d{lon}!2d{lat}
+     * !1m5!1m4!1s{id}!8m2!3d{lat}!4d{lon}
+     *
+     * The stop can also contain points through which the user dragged the route on its way to the next stop:
+     *
+     * !1m5!3m4!1m2!1d{lon}!2d{lat}!3s{id}
+     */
+    private fun parseRouteStops(data: String): List<RouteStop> {
+        val fields = data.split('!')
+        val routeIndex = fields.zipWithNext().indexOfFirst { (a, b) -> a.startsWith("4m") && b.startsWith("4m") }
+        if (routeIndex == -1) {
+            return emptyList()
+        }
+        return buildList {
+            var i = routeIndex + 2
+            while (true) {
+                val size = Regex("""1m(\d+)""").matchEntire(fields.getOrNull(i))?.groupOrNull()?.toIntOrNull() ?: break
+                val stop = fields.drop(i + 1).take(size).joinToString("") { "!$it" }
+                add(
+                    RouteStop(
+                        point = Regex("""!2m2!1d$LON!2d$LAT""").find(stop)?.toLonLatPoint(Source.URI)
+                            ?: Regex("""!8m2!3d$LAT!4d$LON""").find(stop)?.toLatLonPoint(Source.URI),
+                        viaPoints = Regex("""!3m\d+!1m2!1d$LON!2d$LAT""").findAll(stop)
+                            .mapNotNull { it.toLonLatPoint(Source.URI) }
+                            .toList(),
+                    )
+                )
+                i += size + 1
+            }
+        }
+    }
+
+    private class RouteStop(val point: NaivePoint?, val viaPoints: List<NaivePoint>)
 }
