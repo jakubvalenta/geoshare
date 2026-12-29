@@ -101,4 +101,20 @@ class CoordinateFormatterTest {
             CoordinateFormatter.formatDegMinSecCoords(WGS84Point(-10.5, -20.5, source = Source.GENERATED)),
         )
     }
+
+    @Test
+    fun formatDegMinSecCoords_returnsSouthWestForNegativeZeroDegCoordinates() {
+        assertEquals(
+            "0°\u00a030′\u00a00.0″\u00a0S, 0°\u00a07′\u00a039.93312″\u00a0W",
+            CoordinateFormatter.formatDegMinSecCoords(WGS84Point(-0.5, -0.1277592, source = Source.GENERATED)),
+        )
+    }
+
+    @Test
+    fun formatDegMinSecCoords_carriesSecondsThatRoundUpToSixty() {
+        assertEquals(
+            "10°\u00a06′\u00a00.0″\u00a0N, 20°\u00a00′\u00a00.0″\u00a0W",
+            CoordinateFormatter.formatDegMinSecCoords(WGS84Point(10.1, -19.9999999999, source = Source.GENERATED)),
+        )
+    }
 }
