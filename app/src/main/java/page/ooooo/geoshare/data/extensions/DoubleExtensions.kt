@@ -4,17 +4,17 @@ import java.math.RoundingMode
 import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.roundToInt
-import kotlin.math.sign
-import kotlin.math.truncate
 
-fun Double.toDegMinSec(): Triple<Int, Int, Double> {
-    val sig = sign(this).toInt()
-    val degAbs = abs(this)
-    val degInt = truncate(degAbs).toInt()
-    val min = abs(degAbs - degInt) * 60
-    val minInt = truncate(min).toInt()
-    val sec = (min - minInt) * 60
-    return Triple(sig * degInt, minInt, sec)
+/**
+ * Converts the absolute value to degrees, minutes, and seconds rounded to [secScale] decimal places.
+ *
+ * The sign is left to the caller, because 0 degrees can't carry it.
+ */
+fun Double.toDegMinSec(secScale: Int): Triple<Int, Int, Double> {
+    // Round before splitting, so that seconds never round up to 60
+    val totalSec = abs(this).toBigDecimal().multiply(3600.toBigDecimal()).setScale(secScale, RoundingMode.HALF_UP)
+    val (totalMin, sec) = totalSec.divideAndRemainder(60.toBigDecimal())
+    return Triple(totalMin.toInt() / 60, totalMin.toInt() % 60, sec.toDouble())
 }
 
 fun Double.toScale(scale: Int) = this.toBigDecimal().setScale(scale, RoundingMode.HALF_UP).toDouble()

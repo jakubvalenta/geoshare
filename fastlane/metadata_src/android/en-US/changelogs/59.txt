@@ -1,4 +1,5 @@
 - Added support for sending points to the MyBMW and MINI apps.
 - Fixed Google Maps directions links with HTTP protocol.
 - Fixed the remembering of app state after rotating screen.
+- Fixed the direction of coordinates in degrees, minutes, and seconds near the equator and the prime meridian.
 - Fixed Google Maps directions links with coordinates or a dragged route.

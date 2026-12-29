@@ -141,7 +141,7 @@
     <string name="network_exception_unknown">Erreur inconnue</string>
     <string name="network_exception_unresolved_address">Adresse non résolue</string>
     <string name="faq_how_headline">Comment ça marche</string>
-    <string name="faq_how_text_1">%1$s convertit les liens vers des cartes en liens « geo: » pouvant être ouverts par d’autres applications cartographiques. Pour créer un lien « geo: », des coordonnées géographiques sont nécessaires. %1$s les extrait de l’URL de la carte.</string>
+    <string name="faq_how_text_1">%1$s convertit les liens vers des cartes en liens « geo: » pouvant être ouverts par d’autres applications cartographiques. Pour créer un lien « geo: », des coordonnées géographiques sont nécessaires. %1$s les lit de l’URL de la carte.</string>
     <string name="faq_how_text_2">Cependant, toutes les URL de cartes ne contiennent pas nécessairement des coordonnées. Dans ce cas, %1$s vous demandera l’autorisation de se connecter au service de cartographie (Google Maps, Apple Maps, etc.) et d’y lire les coordonnées :</string>
     <string name="faq_how_text_2_item_http">soit les en-têtes HTTP</string>
     <string name="faq_how_text_2_item_html">ou document HTML</string>
