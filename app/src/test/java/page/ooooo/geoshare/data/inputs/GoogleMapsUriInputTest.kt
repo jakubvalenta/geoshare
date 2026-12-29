@@ -286,6 +286,24 @@ class GoogleMapsUriInputTest : InputTest {
     }
 
     @Test
+    fun parse_placeWithPreviousDirections() = runTest {
+        assertEquals(
+            ParseResult.Success(
+                persistentListOf(
+                    GCJ02MainlandChinaPoint(
+                        52.4881038, 13.4255518,
+                        z = 17.0,
+                        name = @Suppress("GrazieInspectionRunner", "SpellCheckingInspection")
+                        "Weserstr. 1, 12047 Berlin, Germany",
+                        source = Source.URI,
+                    ),
+                )
+            ),
+            input.parse("https://www.google.com/maps/place/Weserstr.+1,+12047+Berlin,+Germany/@52.4870000,13.4240000,17z/data=!4m21!1m15!4m14!1m6!1m2!1s0x47a84fb831937021:0x28d6914e5ca0f9f5!2sHermannstra%C3%9Fe+1,+12049+Berlin,+Germany!2m2!1d13.4236883!2d52.4858222!1m6!1m2!1s0x47a84fb7098f1d89:0x74c8a84ad2981e9f!2sWeserstr.+1,+12047+Berlin,+Germany!2m2!1d13.4255518!2d52.4881038!3m4!1s0x47a84fb7098f1d89:0x74c8a84ad2981e9f!8m2!3d52.4881038!4d13.4255518"),
+        )
+    }
+
+    @Test
     fun parse_placeWithNameCoordinates() = runTest {
         assertEquals(
             ParseResult.Success(
@@ -781,7 +799,26 @@ class GoogleMapsUriInputTest : InputTest {
     }
 
     @Test
-    fun parse_directionsWithDraggedRoute() = runTest {
+    fun parse_directionsWithPreviousSearch() = runTest {
+        assertEquals(
+            ParseResult.Success(
+                persistentListOf(
+                    GCJ02MainlandChinaPoint(52.4881038, 13.4255518, source = Source.URI),
+                    GCJ02MainlandChinaPoint(
+                        52.4858222, 13.4236883,
+                        z = 16.0,
+                        name = @Suppress("GrazieInspectionRunner", "SpellCheckingInspection")
+                        "Hermannstraße 1, 12049 Berlin, Germany",
+                        source = Source.URI,
+                    ),
+                )
+            ),
+            input.parse("https://www.google.com/maps/dir/52.4881038,13.4255518/Hermannstra%C3%9Fe+1,+12049+Berlin,+Germany/@52.4844406,13.4217121,16z/data=!4m13!1m4!3m3!1s0x47a84fb831937021:0x28d6914e5ca0f9f5!2sHermannstra%C3%9Fe+1,+12049+Berlin,+Germany!3b1!4m7!1m0!1m5!1m1!1s0x47a84fb831937021:0x28d6914e5ca0f9f5!2m2!1d13.4236883!2d52.4858222"),
+        )
+    }
+
+    @Test
+    fun parse_directionsWithDraggedPoint() = runTest {
         assertEquals(
             ParseResult.Success(
                 persistentListOf(
@@ -791,6 +828,19 @@ class GoogleMapsUriInputTest : InputTest {
                 )
             ),
             input.parse("https://www.google.com/maps/dir/43.6868014,-85.5197844/43.7427592,-85.5296121/@43.7144653,-85.5416774,15024m/data=!3m1!1e3!4m9!4m8!1m5!3m4!1m2!1d-85.4889252!2d43.7134519!3s0x881f2cc52babe989:0x1c5253b7aabfa900!1m0!3e0"),
+        )
+    }
+
+    @Test
+    fun parse_directionsWithIncompleteData() = runTest {
+        assertEquals(
+            ParseResult.Success(
+                persistentListOf(
+                    GCJ02MainlandChinaPoint(43.6868014, -85.5197844, source = Source.URI),
+                    GCJ02MainlandChinaPoint(43.7427592, -85.5296121, source = Source.URI),
+                )
+            ),
+            input.parse("https://www.google.com/maps/dir/43.6868014,-85.5197844/43.7427592,-85.5296121/@43.7144653,-85.5416774,15024m/data=!3m1!1e3!4m9!4m8!1m5!3m4!1m2!1d-85."),
         )
     }
 
@@ -808,7 +858,7 @@ class GoogleMapsUriInputTest : InputTest {
     }
 
     @Test
-    fun parse_directionsEmptyStops() = runTest {
+    fun parse_directionsEmptyPoints() = runTest {
         assertEquals(
             ParseResult.Success(
                 persistentListOf(
