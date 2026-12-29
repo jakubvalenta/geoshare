@@ -38,6 +38,20 @@ fun googleMapsParseResult(block: GoogleMapsParseResultScope.() -> Unit): GoogleM
     GoogleMapsParseResultScope().apply { this.block() }.build()
 
 object GoogleMapsUriParser {
+    /**
+     * Point found in the data part of the path
+     *
+     * @param point Null if the data doesn't contain coordinates, because they are already in the path
+     * @param pathPartIndex Null if the point isn't in the path, e.g. when the user dragged the route
+     */
+    private data class DataPart(val point: NaivePoint?, val pathPartIndex: Int?)
+
+    private val dataChunkPattern = Regex("""1m(\d+)""")
+    private val dataLatLonPattern = Regex("""!3d$LAT!4d$LON""")
+    private val dataLonLatPattern = Regex("""!1d$LON!2d$LAT""")
+    private val dataPlaceLonLatPattern = Regex("""!2m2!1d$LON!2d$LAT""")
+    private val dataDraggedLonLatPattern = Regex("""!1m2!1d$LON!2d$LAT""")
+
     fun parse(uri: Uri): GoogleMapsParseResult = googleMapsParseResult {
         uri.run {
             // Google Search
@@ -199,36 +213,21 @@ object GoogleMapsUriParser {
     private fun parseParts(parts: List<String>, z: Double?): Points {
         val pointPattern = Regex("""$LAT$COORD_SEP$LON.*""")
 
-        val mutableNaivePoints = mutableListOf<NaivePoint>()
+        // The index of a point is the same as the index of its path part. Empty path parts are null.
+        val mutableNaivePoints = mutableListOf<NaivePoint?>()
 
-        parts.forEach { part ->
+        parts.forEachIndexed { i, part ->
             if (part.startsWith("data=")) {
-                // Data lat-lon points
-                // /data=...!3d{lat}!4d{lon}...!3d{lat}!4d{lon}...
-                (Regex("""!3d$LAT!4d$LON""").findAll(part)
-                    .mapNotNull { it.toLatLonPoint(Source.URI) }
-                    .toList()
-                    .takeIf { it.isNotEmpty() }
-                // Data lon-lat points
-                // /data=...!1d{lon}!2d{lat)...!1d{lon}!2d{lat}...
-                    ?: Regex("""!1d$LON!2d$LAT""").findAll(part)
-                        .mapNotNull { it.toLonLatPoint(Source.URI) }
-                        .toList()
-                        .takeIf { it.isNotEmpty() }
-                    )?.let { naivePoints ->
-                        // Overwrite previously found points, but keep their names
-                        if (mutableNaivePoints.size == naivePoints.size) {
-                            mutableNaivePoints.forEachIndexed { i, point ->
-                                mutableNaivePoints[i] = naivePoints[i].copy(z = point.z, name = point.name)
-                            }
-                        } else {
-                            // Overwrite previously found points
-                            mutableNaivePoints.clear()
-                            mutableNaivePoints.addAll(naivePoints.map { it.copy(z = z) })
-                        }
-                        return@forEach
-                    }
-
+                val newNaivePoints = parseDataPart(part, mutableNaivePoints.size).mapNotNull { (point, pathPartIndex) ->
+                    val pathPoint = pathPartIndex?.let { mutableNaivePoints.getOrNull(it) }
+                    // If the data doesn't contain coordinates, keep the point as it's written in the path
+                    point?.copy(z = pathPoint?.z ?: z, name = pathPoint?.name) ?: pathPoint
+                }
+                if (newNaivePoints.isNotEmpty()) {
+                    // Overwrite previously found points
+                    mutableNaivePoints.clear()
+                    mutableNaivePoints.addAll(newNaivePoints)
+                }
             } else if (part.startsWith('@')) {
                 // Map center
                 // /@{lat},{lon},{z}z
@@ -248,7 +247,9 @@ object GoogleMapsUriParser {
                                 lastPoint.copy(z = naivePoint.z)
                         }
                     }
-            } else if (part.isNotEmpty()) {
+            } else if (part.isNotEmpty() && !part.startsWith("am=")) {
+                // Add null for empty path parts before this one
+                repeat(i - mutableNaivePoints.size) { mutableNaivePoints.add(null) }
                 // Coordinates
                 // /{lat},{lon}
                 pointPattern.matchEntire(part)?.toLatLonPoint(Source.URI)?.let {
@@ -267,6 +268,66 @@ object GoogleMapsUriParser {
             }
         }
 
-        return mutableNaivePoints.map { GCJ02MainlandChinaPoint(it) }.toImmutableList()
+        return mutableNaivePoints.filterNotNull().map { GCJ02MainlandChinaPoint(it) }.toImmutableList()
+    }
+
+    private fun parseDataPart(data: String, pathPartCount: Int): List<DataPart> {
+        // Directions
+        // /{pathPart0}/{pathPart1}/.../data=...!4m{n}...!4m{n}!{chunk0}!{chunk1}...
+        val chunks = splitDataIntoChunks(data)
+            .dropWhile { !it.startsWith("4m") }.drop(1)
+            .dropWhile { !it.startsWith("4m") }.drop(1)
+            .takeWhile { it.startsWith("1m") }
+
+        if (chunks.isEmpty()) {
+            // Place or search
+            // /{pathPart0}/data=...!3d{lat}!4d{lon}...
+            // /{pathPart0}/data=...!1d{lon}!2d{lat}...
+            val points = dataLatLonPattern.findAll(data).mapNotNull { it.toLatLonPoint(Source.URI) }.toList()
+                .ifEmpty { dataLonLatPattern.findAll(data).mapNotNull { it.toLonLatPoint(Source.URI) }.toList() }
+            // If counts differ, some points come from a previous search and we don't know which ones are in the path
+            return points.mapIndexed { i, point -> DataPart(point, i.takeIf { points.size == pathPartCount }) }
+        }
+
+        val dataParts = mutableListOf<DataPart>()
+        for ((i, chunk) in chunks.withIndex()) {
+            // Place
+            // 1m5!1m1!1s{id}!2m2!1d{lon}!2d{lat}
+            // 1m5!1m4!1s{id}!8m2!3d{lat}!4d{lon}
+            // Coordinates (they are only in the path)
+            // 1m0
+            val point = dataPlaceLonLatPattern.find(chunk)?.toLonLatPoint(Source.URI)
+                ?: dataLatLonPattern.find(chunk)?.toLatLonPoint(Source.URI)
+            dataParts.add(DataPart(point, i))
+
+            // Via points, which Google Maps adds when the user drags the route
+            // 1m5!3m4!1m2!1d{lon}!2d{lat}!3s{id}
+            dataDraggedLonLatPattern.findAll(chunk).mapNotNull { it.toLonLatPoint(Source.URI) }.forEach {
+                dataParts.add(DataPart(it, null))
+            }
+        }
+        // Path parts that are missing in the data, because the link was cut off
+        for (i in chunks.size until pathPartCount) {
+            dataParts.add(DataPart(null, i))
+        }
+        return dataParts
+    }
+
+    /**
+     * Splits data by "!" and joins each 1m{n} with the n fields that follow, because they belong together
+     */
+    private fun splitDataIntoChunks(data: String): List<String> {
+        val chunks = mutableListOf<MutableList<String>>()
+        var remaining = 0
+        for (field in data.split('!')) {
+            if (remaining > 0) {
+                chunks.last().add(field)
+                remaining--
+            } else {
+                chunks.add(mutableListOf(field))
+                remaining = dataChunkPattern.matchEntire(field)?.groupOrNull()?.toIntOrNull() ?: 0
+            }
+        }
+        return chunks.map { it.joinToString("!") }
     }
 }

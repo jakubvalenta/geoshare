@@ -286,6 +286,24 @@ class GoogleMapsUriInputTest : InputTest {
     }
 
     @Test
+    fun parse_placeWithPreviousDirections() = runTest {
+        assertEquals(
+            ParseResult.Success(
+                persistentListOf(
+                    GCJ02MainlandChinaPoint(
+                        52.4881038, 13.4255518,
+                        z = 17.0,
+                        name = @Suppress("GrazieInspectionRunner", "SpellCheckingInspection")
+                        "Weserstr. 1, 12047 Berlin, Germany",
+                        source = Source.URI,
+                    ),
+                )
+            ),
+            input.parse("https://www.google.com/maps/place/Weserstr.+1,+12047+Berlin,+Germany/@52.4870000,13.4240000,17z/data=!4m21!1m15!4m14!1m6!1m2!1s0x47a84fb831937021:0x28d6914e5ca0f9f5!2sHermannstra%C3%9Fe+1,+12049+Berlin,+Germany!2m2!1d13.4236883!2d52.4858222!1m6!1m2!1s0x47a84fb7098f1d89:0x74c8a84ad2981e9f!2sWeserstr.+1,+12047+Berlin,+Germany!2m2!1d13.4255518!2d52.4881038!3m4!1s0x47a84fb7098f1d89:0x74c8a84ad2981e9f!8m2!3d52.4881038!4d13.4255518"),
+        )
+    }
+
+    @Test
     fun parse_placeWithNameCoordinates() = runTest {
         assertEquals(
             ParseResult.Success(
@@ -733,6 +751,121 @@ class GoogleMapsUriInputTest : InputTest {
             input.parse(
                 "https://www.google.com/maps/dir/%D0%9B%D0%B8%D0%BA%D0%B8%D0%BD%D0%BE/%D0%9B%D0%B5%D1%81%D0%BD%D0%BE%D0%B9+%D0%93%D0%BE%D1%80%D0%BE%D0%B4%D0%BE%D0%BA/%D0%91%D0%B0%CC%81%D0%BA%D0%BE%D0%B2%D0%BA%D0%B0/%D0%90%D0%A8%D0%90%D0%9D/%D0%92%D0%BE%D1%81%D1%82%D1%80%D1%8F%D0%BA%D0%BE%D0%B2%D1%81%D0%BA%D0%BE%D0%B5+%D0%BA%D0%BB%D0%B0%D0%B4%D0%B1%D0%B8%D1%89%D0%B5/%D0%9C%D1%83%D0%B7%D0%B5%D0%B9-%D0%B7%D0%B0%D0%BF%D0%BE%D0%B2%D0%B5%D0%B4%D0%BD%D0%B8%D0%BA+%D0%A6%D0%B0%D1%80%D0%B8%D1%86%D1%8B%D0%BD%D0%BE/data=!4m38!4m37!1m5!1m4!1s0x46b55767341de071:0xe1281fa8dd2b9f9c!8m2!3d55.626402299999995!4d37.1331874!1m5!1m4!1s0x46b550cf63985f73:0x6b36a6abc6d503bc!8m2!3d55.637071!4d37.206128!1m5!1m4!1s0x46b551d28d217481:0x798f7f7ed913cf5!8m2!3d55.6826036!4d37.3149893!1m5!1m4!1s0x46b55031416094cd:0xe26749066071b637!8m2!3d55.7073371!4d37.3859881!1m5!1m4!1s0x46b54d91de6fa877:0x96e21b5b19e3920a!8m2!3d55.658595899999995!4d37.4428281!1m5!1m4!1s0x414ab3cc65ff1f95:0x6261499f9a7afd91!8m2!3d55.6116874!4d37.686148599999996!3e0"
             ),
+        )
+    }
+
+    @Test
+    fun parse_directionsFromPlaceToCoordinates() = runTest {
+        val expected = ParseResult.Success(
+            persistentListOf(
+                GCJ02MainlandChinaPoint(
+                    52.4858222, 13.4236883,
+                    name = @Suppress("GrazieInspectionRunner", "SpellCheckingInspection")
+                    "Hermannstraße 1, 12049 Berlin, Germany",
+                    source = Source.URI,
+                ),
+                GCJ02MainlandChinaPoint(52.4881038, 13.4255518, source = Source.URI),
+            )
+        )
+        // Desktop
+        assertEquals(
+            expected,
+            input.parse("https://www.google.com/maps/dir/Hermannstra%C3%9Fe+1,+12049+Berlin,+Germany/52.4881038,13.4255518/data=!3m1!4b1!4m9!4m8!1m5!1m1!1s0x47a84fb831937021:0x28d6914e5ca0f9f5!2m2!1d13.4236883!2d52.4858222!1m0!3e0"),
+        )
+        // Mobile
+        assertEquals(
+            expected,
+            input.parse("https://www.google.com/maps/dir/Hermannstra%C3%9Fe+1,+12049+Berlin,+Germany/52.4881038,13.4255518/data=!4m9!4m8!1m5!1m4!1s0x47a84fb831937021:0x28d6914e5ca0f9f5!8m2!3d52.4858222!4d13.4236883!1m0!3e0"),
+        )
+    }
+
+    @Test
+    fun parse_directionsFromCoordinatesToPlace() = runTest {
+        assertEquals(
+            ParseResult.Success(
+                persistentListOf(
+                    GCJ02MainlandChinaPoint(52.4881038, 13.4255518, source = Source.URI),
+                    GCJ02MainlandChinaPoint(
+                        52.4858222, 13.4236883,
+                        z = 16.0,
+                        name = @Suppress("GrazieInspectionRunner", "SpellCheckingInspection")
+                        "Hermannstraße 1, 12049 Berlin, Germany",
+                        source = Source.URI,
+                    ),
+                )
+            ),
+            input.parse("https://www.google.com/maps/dir/52.4881038,13.4255518/Hermannstra%C3%9Fe+1,+12049+Berlin,+Germany/@52.4844406,13.4217121,16z/data=!3m1!4b1!4m9!4m8!1m1!4e1!1m5!1m1!1s0x47a84fb831937021:0x28d6914e5ca0f9f5!2m2!1d13.4236883!2d52.4858222!3e0"),
+        )
+    }
+
+    @Test
+    fun parse_directionsWithPreviousSearch() = runTest {
+        assertEquals(
+            ParseResult.Success(
+                persistentListOf(
+                    GCJ02MainlandChinaPoint(52.4881038, 13.4255518, source = Source.URI),
+                    GCJ02MainlandChinaPoint(
+                        52.4858222, 13.4236883,
+                        z = 16.0,
+                        name = @Suppress("GrazieInspectionRunner", "SpellCheckingInspection")
+                        "Hermannstraße 1, 12049 Berlin, Germany",
+                        source = Source.URI,
+                    ),
+                )
+            ),
+            input.parse("https://www.google.com/maps/dir/52.4881038,13.4255518/Hermannstra%C3%9Fe+1,+12049+Berlin,+Germany/@52.4844406,13.4217121,16z/data=!4m13!1m4!3m3!1s0x47a84fb831937021:0x28d6914e5ca0f9f5!2sHermannstra%C3%9Fe+1,+12049+Berlin,+Germany!3b1!4m7!1m0!1m5!1m1!1s0x47a84fb831937021:0x28d6914e5ca0f9f5!2m2!1d13.4236883!2d52.4858222"),
+        )
+    }
+
+    @Test
+    fun parse_directionsWithDraggedPoint() = runTest {
+        assertEquals(
+            ParseResult.Success(
+                persistentListOf(
+                    GCJ02MainlandChinaPoint(43.6868014, -85.5197844, source = Source.URI),
+                    GCJ02MainlandChinaPoint(43.7134519, -85.4889252, source = Source.URI),
+                    GCJ02MainlandChinaPoint(43.7427592, -85.5296121, source = Source.URI),
+                )
+            ),
+            input.parse("https://www.google.com/maps/dir/43.6868014,-85.5197844/43.7427592,-85.5296121/@43.7144653,-85.5416774,15024m/data=!3m1!1e3!4m9!4m8!1m5!3m4!1m2!1d-85.4889252!2d43.7134519!3s0x881f2cc52babe989:0x1c5253b7aabfa900!1m0!3e0"),
+        )
+    }
+
+    @Test
+    fun parse_directionsWithIncompleteData() = runTest {
+        assertEquals(
+            ParseResult.Success(
+                persistentListOf(
+                    GCJ02MainlandChinaPoint(43.6868014, -85.5197844, source = Source.URI),
+                    GCJ02MainlandChinaPoint(43.7427592, -85.5296121, source = Source.URI),
+                )
+            ),
+            input.parse("https://www.google.com/maps/dir/43.6868014,-85.5197844/43.7427592,-85.5296121/@43.7144653,-85.5416774,15024m/data=!3m1!1e3!4m9!4m8!1m5!3m4!1m2!1d-85."),
+        )
+    }
+
+    @Test
+    fun parse_directionsWithParamAfterCenter() = runTest {
+        assertEquals(
+            ParseResult.Success(
+                persistentListOf(
+                    GCJ02MainlandChinaPoint(40.3999313, -82.4569666, source = Source.URI),
+                    GCJ02MainlandChinaPoint(40.4243963, -82.4557864, z = 15.0, source = Source.URI),
+                )
+            ),
+            input.parse("https://www.google.com/maps/dir/40.3999313,-82.4569666/40.4243963,-82.4557864/@40.4121668,-82.4648742,15z/am=t/data=!3m1!4b1"),
+        )
+    }
+
+    @Test
+    fun parse_directionsEmptyPoints() = runTest {
+        assertEquals(
+            ParseResult.Success(
+                persistentListOf(
+                    GCJ02MainlandChinaPoint(52.4844406, 13.4217121, z = 16.0, source = Source.MAP_CENTER),
+                )
+            ),
+            input.parse("https://www.google.com/maps/dir///@52.4844406,13.4217121,16z/data=!4m5!4m4!1m1!4e1!1m0!3e0"),
         )
     }
 
