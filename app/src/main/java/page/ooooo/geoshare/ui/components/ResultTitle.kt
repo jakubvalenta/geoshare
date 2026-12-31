@@ -68,13 +68,13 @@ import page.ooooo.geoshare.data.state.OutputAutomationFailed
 import page.ooooo.geoshare.data.state.OutputAutomationSucceeded
 import page.ooooo.geoshare.data.state.OutputCompleted
 import page.ooooo.geoshare.data.state.OutputFailed
-import page.ooooo.geoshare.data.state.OutputRan
+import page.ooooo.geoshare.data.state.OutputExecuted
 import page.ooooo.geoshare.data.state.OutputReady
 import page.ooooo.geoshare.data.state.OutputState
 import page.ooooo.geoshare.data.state.OutputSucceeded
 import page.ooooo.geoshare.data.state.OutputWaiting
 import page.ooooo.geoshare.data.state.ActivityOutputReady
-import page.ooooo.geoshare.data.state.ActivityFinishingRequested
+import page.ooooo.geoshare.data.state.AppFinishRequested
 import page.ooooo.geoshare.data.state.AutomationRequested
 import page.ooooo.geoshare.data.state.BasicOutputReady
 import page.ooooo.geoshare.data.state.FileOutputReady
@@ -108,13 +108,13 @@ private sealed interface ResultTitleState {
 private fun OutputState.toResultTitleState(appDetails: AppDetails, counter: Duration): ResultTitleState? =
     when (this) {
         OutputState.Initial -> null
-        ActivityFinishingRequested -> null
+        AppFinishRequested -> null
         is OutputCompleted -> null
         is OutputFailed -> output.errorMessage(appDetails)?.let { Failed(it) }
         is OutputSucceeded -> output.successMessage()?.let { Succeeded(it) }
         is OutputAutomationFailed -> output.automationErrorMessage(appDetails)?.let { Failed(it) }
         is OutputAutomationSucceeded -> output.automationSuccessMessage()?.let { Succeeded(it) }
-        is OutputRan -> null
+        is OutputExecuted -> null
         is OutputReady -> null
         is OutputWaiting -> output.automationWaitingMessage(appDetails, counter)?.let { Waiting(delay, it) }
         is ActivityOutputReady -> null

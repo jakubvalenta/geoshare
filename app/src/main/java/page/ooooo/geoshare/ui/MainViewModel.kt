@@ -62,7 +62,7 @@ import page.ooooo.geoshare.data.state.OutputReady
 import page.ooooo.geoshare.data.state.OutputState
 import page.ooooo.geoshare.data.state.OutputStateContext
 import page.ooooo.geoshare.data.state.ActivityOutputReady
-import page.ooooo.geoshare.data.state.ActivityFinishingRequested
+import page.ooooo.geoshare.data.state.AppFinishRequested
 import page.ooooo.geoshare.data.state.AutomationRequested
 import page.ooooo.geoshare.data.state.BasicOutputReady
 import page.ooooo.geoshare.data.state.ConversionFailed
@@ -308,7 +308,7 @@ class MainViewModel @Inject constructor(
                     val finish = userPreferenceRepository.values.map { it.finish }.firstOrNull()
                         ?: FinishPreference.default
                     if (finish.shouldAppFinish(outputState.result)) {
-                        transitionOutput { ActivityFinishingRequested }
+                        transitionOutput { AppFinishRequested }
                     }
                 }
             }

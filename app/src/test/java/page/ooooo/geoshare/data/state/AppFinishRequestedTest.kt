@@ -5,12 +5,12 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 import org.mockito.kotlin.mock
 
-class ActivityFinishingRequestedTest {
+class AppFinishRequestedTest {
     private val outputStateContext: OutputStateContext = mock()
 
     @Test
     fun transition_returnsNull() = runTest {
-        val state = ActivityFinishingRequested
+        val state = AppFinishRequested
         assertNull(state.transition(outputStateContext))
     }
 }

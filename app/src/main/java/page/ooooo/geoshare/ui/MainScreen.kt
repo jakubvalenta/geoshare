@@ -90,7 +90,7 @@ import page.ooooo.geoshare.data.outputs.Output
 import page.ooooo.geoshare.data.preferences.CoordinateFormat
 import page.ooooo.geoshare.data.preferences.HelpMessage
 import page.ooooo.geoshare.data.preferences.Permission
-import page.ooooo.geoshare.data.state.ActivityFinishingRequested
+import page.ooooo.geoshare.data.state.AppFinishRequested
 import page.ooooo.geoshare.data.state.ActivityOutputReady
 import page.ooooo.geoshare.data.state.Attempt
 import page.ooooo.geoshare.data.state.AutomationRequested
@@ -112,7 +112,7 @@ import page.ooooo.geoshare.data.state.OutputAutomationFailed
 import page.ooooo.geoshare.data.state.OutputAutomationSucceeded
 import page.ooooo.geoshare.data.state.OutputCompleted
 import page.ooooo.geoshare.data.state.OutputFailed
-import page.ooooo.geoshare.data.state.OutputRan
+import page.ooooo.geoshare.data.state.OutputExecuted
 import page.ooooo.geoshare.data.state.OutputReady
 import page.ooooo.geoshare.data.state.OutputState
 import page.ooooo.geoshare.data.state.OutputSucceeded
@@ -690,7 +690,7 @@ private fun MainOutputLauncher(
                     locationJob?.cancel()
                 }
 
-                is ActivityFinishingRequested -> {
+                is AppFinishRequested -> {
                     onFinish()
                 }
 
@@ -765,7 +765,7 @@ private fun MainOutputLauncher(
                 is OutputAutomationFailed,
                 is OutputAutomationSucceeded,
                 is OutputFailed,
-                is OutputRan,
+                is OutputExecuted,
                 is OutputReady,
                 is OutputSucceeded,
                 is OutputWaiting,

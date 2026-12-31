@@ -10,7 +10,7 @@ import page.ooooo.geoshare.data.geo.WGS84Point
 import page.ooooo.geoshare.data.outputs.OutputResult
 import page.ooooo.geoshare.data.outputs.SavePointsGpxOutput
 
-class OutputRanTest {
+class OutputExecutedTest {
     private val coordinateConverter: CoordinateConverter = mock()
     private val points = persistentListOf(WGS84Point.Kilimanjaro)
     private val output = SavePointsGpxOutput(points, coordinateConverter)
@@ -21,7 +21,7 @@ class OutputRanTest {
         for (result in setOf(OutputResult.SUCCEEDED, OutputResult.SUCCEEDED_AND_OPENED_APP)) {
             assertEquals(
                 OutputSucceeded(output, result),
-                OutputRan(output, result, isAutomation = false).transition(outputStateContext),
+                OutputExecuted(output, result, isAutomation = false).transition(outputStateContext),
             )
         }
     }
@@ -31,7 +31,7 @@ class OutputRanTest {
         val result = OutputResult.FAILED
         assertEquals(
             OutputFailed(output),
-            OutputRan(output, result, isAutomation = false).transition(outputStateContext),
+            OutputExecuted(output, result, isAutomation = false).transition(outputStateContext),
         )
     }
 
@@ -40,7 +40,7 @@ class OutputRanTest {
         for (result in setOf(OutputResult.SUCCEEDED, OutputResult.SUCCEEDED_AND_OPENED_APP)) {
             assertEquals(
                 OutputAutomationSucceeded(output, result),
-                OutputRan(output, result, isAutomation = true).transition(outputStateContext),
+                OutputExecuted(output, result, isAutomation = true).transition(outputStateContext),
             )
         }
     }
@@ -50,7 +50,7 @@ class OutputRanTest {
         val result = OutputResult.FAILED
         assertEquals(
             OutputAutomationFailed(output),
-            OutputRan(output, result, isAutomation = true).transition(outputStateContext),
+            OutputExecuted(output, result, isAutomation = true).transition(outputStateContext),
         )
     }
 }

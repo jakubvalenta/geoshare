@@ -182,7 +182,7 @@ data class ActivityOutputReady(
     val isAutomation: Boolean,
 ) : OutputState {
     suspend fun execute(context: Context): OutputState =
-        OutputRan(output, output.execute(context), isAutomation = isAutomation)
+        OutputExecuted(output, output.execute(context), isAutomation = isAutomation)
 
     override fun toString() = "ActivityOutputReady(output=$output, isAutomation=$isAutomation)"
 }
@@ -192,7 +192,7 @@ data class BasicOutputReady(
     val isAutomation: Boolean,
 ) : OutputState {
     suspend fun execute(context: Context): OutputState =
-        OutputRan(output, output.execute(context), isAutomation = isAutomation)
+        OutputExecuted(output, output.execute(context), isAutomation = isAutomation)
 
     override fun toString() = "BasicOutputReady(output=$output, isAutomation=$isAutomation)"
 }
@@ -203,7 +203,7 @@ data class FileOutputReady(
     val uri: Uri,
 ) : OutputState {
     suspend fun execute(context: Context): OutputState =
-        OutputRan(output, output.execute(uri, context), isAutomation = isAutomation)
+        OutputExecuted(output, output.execute(uri, context), isAutomation = isAutomation)
 
     override fun toString() = "FileOutputReady(output=$output, isAutomation=$isAutomation, uri=$uri)"
 }
@@ -214,13 +214,13 @@ data class LocationActivityOutputReady(
     val location: Point,
 ) : OutputState {
     suspend fun execute(context: Context): OutputState =
-        OutputRan(output, output.execute(location, context), isAutomation = isAutomation)
+        OutputExecuted(output, output.execute(location, context), isAutomation = isAutomation)
 
     override fun toString() =
         "LocationActivityOutputReady(output=$output, isAutomation=$isAutomation, location=$location)"
 }
 
-data class OutputRan(
+data class OutputExecuted(
     val output: Output<*>,
     val result: OutputResult,
     val isAutomation: Boolean,
@@ -244,7 +244,7 @@ data class OutputRan(
             }
         }
 
-    override fun toString() = "OutputRan(output=$output, result=$result, isAutomation=$isAutomation)"
+    override fun toString() = "OutputExecuted(output=$output, result=$result, isAutomation=$isAutomation)"
 }
 
 data class OutputSucceeded(
@@ -383,6 +383,6 @@ data class LocationFindingFailed(val result: OutputResult) : OutputState {
     override fun toString() = "LocationFindingFailed(result=$result)"
 }
 
-data object ActivityFinishingRequested : OutputState {
-    override fun toString() = "ActivityFinishingRequested"
+data object AppFinishRequested : OutputState {
+    override fun toString() = "AppFinishRequested"
 }

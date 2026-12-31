@@ -21,7 +21,7 @@ class LocationActivityOutputReadyTest {
     private val context: Context = mock()
 
     @Test
-    fun execute_executesOutputAndReturnsOutputRan() = runTest {
+    fun execute_executesOutputAndReturnsOutputExecuted() = runTest {
         val location = WGS84Point(3.0, 4.0, source = Source.GENERATED)
         val result = OutputResult.SUCCEEDED
         val output = object : LocationActivityOutput<Point> {
@@ -41,7 +41,7 @@ class LocationActivityOutputReadyTest {
         }
         val state = LocationActivityOutputReady(output, isAutomation = false, location)
         assertEquals(
-            OutputRan(output, result, isAutomation = false),
+            OutputExecuted(output, result, isAutomation = false),
             state.execute(context),
         )
     }

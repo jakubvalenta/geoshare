@@ -17,7 +17,7 @@ class BasicOutputReadyTest {
     private val context: Context = mock()
 
     @Test
-    fun execute_executesOutputAndReturnsOutputRan() = runTest {
+    fun execute_executesOutputAndReturnsOutputExecuted() = runTest {
         val result = OutputResult.SUCCEEDED
         val output = object : BasicOutput<Point> {
             override val value = WGS84Point.Kilimanjaro
@@ -32,7 +32,7 @@ class BasicOutputReadyTest {
         }
         val state = BasicOutputReady(output, isAutomation = true)
         assertEquals(
-            OutputRan(output, result, isAutomation = true),
+            OutputExecuted(output, result, isAutomation = true),
             state.execute(context),
         )
     }
