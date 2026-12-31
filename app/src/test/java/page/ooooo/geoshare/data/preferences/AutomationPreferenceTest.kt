@@ -8,6 +8,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 import page.ooooo.geoshare.data.android.FileActivity
 import page.ooooo.geoshare.data.android.FileType
+import page.ooooo.geoshare.data.android.IgoActivity
 import page.ooooo.geoshare.data.android.MimeType
 import page.ooooo.geoshare.data.android.PackageNames
 import page.ooooo.geoshare.data.android.TextActivity
@@ -55,6 +56,7 @@ class AutomationPreferenceTest {
                     AutomationOption(OpenDisplayMagicEarthUriAutomation(PackageNames.MAGIC_EARTH)),
                     AutomationOption(OpenNavigationMagicEarthUriAutomation(PackageNames.MAGIC_EARTH)),
                     AutomationOption(OpenRouteOnePointGpxAutomation(PackageNames.TOMTOM)),
+                    AutomationOption(OpenIgoAutomation(PackageNames.IGO)),
                     AutomationOption(SendPointAutomation(PackageNames.SIGNAL)),
                 ),
                 listOf(
@@ -116,6 +118,7 @@ class AutomationPreferenceTest {
             ),
             AutomationPreference.getOptionGroups(
                 activities = listOf(
+                    IgoActivity(PackageNames.IGO),
                     UriActivity(PackageNames.MAGIC_EARTH, UriScheme.MAGIC_EARTH),
                     TextActivity(PackageNames.SIGNAL, MimeType.TEXT_PLAIN),
                     UriActivity(PackageNames.TEST, UriScheme.GEO),
@@ -188,6 +191,7 @@ class AutomationPreferenceTest {
     fun getValue_forEachSerializedString_returnsAutomation() {
         AutomationPreference.getOptionGroups(
             activities = listOf(
+                IgoActivity(PackageNames.IGO),
                 UriActivity(PackageNames.TEST, UriScheme.GEO),
                 UriActivity(PackageNames.MAGIC_EARTH, UriScheme.MAGIC_EARTH),
                 FileActivity(PackageNames.TOMTOM, FileType.GPX_ONE_POINT),

@@ -17,6 +17,7 @@ object PackageNames {
     const val GMAPS_WV = "us.spotco.maps"
     const val GOOGLE_MAPS = "com.google.android.apps.maps"
     const val HERE_WEGO = "com.here.app.maps"
+    const val IGO = "jp.pioneer.mbg.avicsync"
     const val KOMOOT = "de.komoot.android"
     const val LOCUS_MAP = "menion.android.locus"
     const val MAGIC_EARTH = "com.generalmagic.magicearth"

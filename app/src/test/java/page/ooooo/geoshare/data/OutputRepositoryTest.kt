@@ -9,6 +9,7 @@ import org.mockito.kotlin.mock
 import page.ooooo.geoshare.data.android.AppCategory
 import page.ooooo.geoshare.data.android.FileActivity
 import page.ooooo.geoshare.data.android.FileType
+import page.ooooo.geoshare.data.android.IgoActivity
 import page.ooooo.geoshare.data.android.MimeType
 import page.ooooo.geoshare.data.android.PackageNames
 import page.ooooo.geoshare.data.android.TextActivity
@@ -41,6 +42,7 @@ import page.ooooo.geoshare.data.outputs.NoopOutput
 import page.ooooo.geoshare.data.outputs.OpenDisplayCartesIGNUrlOutput
 import page.ooooo.geoshare.data.outputs.OpenDisplayGeoUriOutput
 import page.ooooo.geoshare.data.outputs.OpenDisplayMagicEarthUriOutput
+import page.ooooo.geoshare.data.outputs.OpenIgoOutput
 import page.ooooo.geoshare.data.outputs.OpenNavigationGoogleUriOutput
 import page.ooooo.geoshare.data.outputs.OpenNavigationMagicEarthUriOutput
 import page.ooooo.geoshare.data.outputs.OpenPointsGpxOutput
@@ -74,6 +76,7 @@ import page.ooooo.geoshare.data.preferences.NoopAutomation
 import page.ooooo.geoshare.data.preferences.OpenDisplayCartesIGNUrlAutomation
 import page.ooooo.geoshare.data.preferences.OpenDisplayGeoUriAutomation
 import page.ooooo.geoshare.data.preferences.OpenDisplayMagicEarthUriAutomation
+import page.ooooo.geoshare.data.preferences.OpenIgoAutomation
 import page.ooooo.geoshare.data.preferences.OpenNavigationGoogleUriAutomation
 import page.ooooo.geoshare.data.preferences.OpenNavigationMagicEarthUriAutomation
 import page.ooooo.geoshare.data.preferences.OpenRouteOnePointGpxAutomation
@@ -164,6 +167,16 @@ class OutputRepositoryTest {
                     ),
                 ),
                 AppOutputs(
+                    packageName = PackageNames.IGO,
+                    outputs = listOf(
+                        OpenIgoOutput(
+                            point,
+                            IgoActivity(PackageNames.IGO),
+                            coordinateConverter,
+                        ),
+                    ),
+                ),
+                AppOutputs(
                     packageName = PackageNames.MAGIC_EARTH,
                     outputs = listOf(
                         OpenDisplayMagicEarthUriOutput(
@@ -209,6 +222,7 @@ class OutputRepositoryTest {
                     UriActivity(PackageNames.GOOGLE_MAPS, UriScheme.GOOGLE_NAVIGATION),
                     UriActivity(PackageNames.GOOGLE_MAPS, UriScheme.GOOGLE_STREET_VIEW),
                     UriActivity(PackageNames.CARTES_IGN, UriScheme.CARTES_IGN),
+                    IgoActivity(PackageNames.IGO),
                     UriActivity(PackageNames.MAGIC_EARTH, UriScheme.MAGIC_EARTH),
                     TextActivity(PackageNames.SIGNAL, MimeType.TEXT_PLAIN),
                     FileActivity(PackageNames.TOMTOM, FileType.GPX_ONE_POINT),
@@ -357,6 +371,16 @@ class OutputRepositoryTest {
                         )
                     ),
                     AppOutputs(
+                        packageName = PackageNames.IGO,
+                        outputs = listOf(
+                            OpenIgoOutput(
+                                point,
+                                IgoActivity(PackageNames.IGO),
+                                coordinateConverter,
+                            ),
+                        )
+                    ),
+                    AppOutputs(
                         packageName = PackageNames.MAGIC_EARTH,
                         outputs = listOf(
                             OpenDisplayMagicEarthUriOutput(
@@ -449,6 +473,7 @@ class OutputRepositoryTest {
                     UriActivity(PackageNames.GOOGLE_MAPS, UriScheme.GOOGLE_STREET_VIEW),
                     FileActivity(PackageNames.GOOGLE_MAPS, FileType.GPX),
                     UriActivity(PackageNames.CARTES_IGN, UriScheme.CARTES_IGN),
+                    IgoActivity(PackageNames.IGO),
                     UriActivity(PackageNames.MAGIC_EARTH, UriScheme.MAGIC_EARTH),
                     TextActivity(PackageNames.SIGNAL, MimeType.TEXT_PLAIN, category = AppCategory.MESSAGING),
                     FileActivity(PackageNames.TOMTOM, FileType.GPX_ONE_POINT),
@@ -759,6 +784,11 @@ class OutputRepositoryTest {
                         coordinateConverter,
                         uriQuote,
                     ),
+                    OpenIgoOutput(
+                        point,
+                        IgoActivity(PackageNames.IGO),
+                        coordinateConverter,
+                    ),
                     SendPointOutput(
                         point,
                         TextActivity(PackageNames.SIGNAL, MimeType.TEXT_PLAIN),
@@ -824,6 +854,7 @@ class OutputRepositoryTest {
                     OpenDisplayCartesIGNUrlAutomation(PackageNames.CARTES_IGN),
                     OpenDisplayMagicEarthUriAutomation(PackageNames.MAGIC_EARTH),
                     OpenNavigationMagicEarthUriAutomation(PackageNames.MAGIC_EARTH),
+                    OpenIgoAutomation(PackageNames.IGO),
                     SendPointAutomation(PackageNames.SIGNAL),
                     OpenRouteOnePointGpxAutomation(PackageNames.TOMTOM),
                     OpenDisplayGeoUriAutomation(PackageNames.TEST),

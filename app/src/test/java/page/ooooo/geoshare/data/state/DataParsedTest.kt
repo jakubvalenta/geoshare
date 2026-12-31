@@ -366,7 +366,7 @@ class DataParsedTest {
             ConversionSucceeded(
                 source,
                 matchedInput,
-                persistentListOf(WGS84Point(1.0, 2.0, z = 3.14, name = "bar", source = Source.GENERATED)),
+                persistentListOf(WGS84Point(-3.075833, 37.353333, z = 3.14, name = "bar", source = Source.GENERATED)),
             ),
             state.transition(stateContext),
         )
@@ -488,7 +488,7 @@ class DataParsedTest {
             ConversionSucceeded(
                 source,
                 matchedInput,
-                persistentListOf(WGS84Point(1.0, 2.0, z = 3.14, name = "bar", source = Source.GENERATED)),
+                persistentListOf(WGS84Point(-3.075833, 37.353333, z = 3.14, name = "bar", source = Source.GENERATED)),
             ),
             state.transition(stateContext),
         )
@@ -529,7 +529,7 @@ class DataParsedTest {
             ConversionSucceeded(
                 source,
                 matchedInput,
-                persistentListOf(WGS84Point(1.0, 2.0, z = 3.14, name = "bar", source = Source.GENERATED)),
+                persistentListOf(WGS84Point(-3.075833, 37.353333, z = 3.14, name = "bar", source = Source.GENERATED)),
             ),
             state.transition(stateContext),
         )

@@ -375,7 +375,6 @@ data class OpenDisplayMagicEarthUriAutomation(override val packageName: String?)
 @Serializable
 @SerialName("OPEN_IGO")
 data class OpenIgoAutomation(override val packageName: String?) : ActivityPointAutomation, Automation.HasDelay {
-    // TODO Test OpenIgoAutomation
     override fun toOutput(value: Point, coordinateConverter: CoordinateConverter, log: Log, uriQuote: UriQuote) =
         packageName?.let { packageName ->
             OpenIgoOutput(value, IgoActivity(packageName), coordinateConverter)
