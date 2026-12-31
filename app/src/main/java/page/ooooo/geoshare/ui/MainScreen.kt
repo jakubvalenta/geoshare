@@ -68,9 +68,9 @@ import page.ooooo.geoshare.data.billing.BillingProduct
 import page.ooooo.geoshare.data.billing.BillingStatus
 import page.ooooo.geoshare.data.billing.CustomLinkFeature
 import page.ooooo.geoshare.data.billing.Feature
-import page.ooooo.geoshare.data.di.fakeInputRepository
 import page.ooooo.geoshare.data.di.defaultFakeLinks
 import page.ooooo.geoshare.data.di.fakeActivities
+import page.ooooo.geoshare.data.di.fakeInputRepository
 import page.ooooo.geoshare.data.di.getFakeAppDetails
 import page.ooooo.geoshare.data.extensions.truncateMiddle
 import page.ooooo.geoshare.data.geo.CoordinateConverter
@@ -90,17 +90,8 @@ import page.ooooo.geoshare.data.outputs.Output
 import page.ooooo.geoshare.data.preferences.CoordinateFormat
 import page.ooooo.geoshare.data.preferences.HelpMessage
 import page.ooooo.geoshare.data.preferences.Permission
-import page.ooooo.geoshare.data.state.OutputAutomationFailed
-import page.ooooo.geoshare.data.state.OutputAutomationSucceeded
-import page.ooooo.geoshare.data.state.OutputCompleted
-import page.ooooo.geoshare.data.state.OutputFailed
-import page.ooooo.geoshare.data.state.OutputRan
-import page.ooooo.geoshare.data.state.OutputReady
-import page.ooooo.geoshare.data.state.OutputState
-import page.ooooo.geoshare.data.state.OutputSucceeded
-import page.ooooo.geoshare.data.state.OutputWaiting
-import page.ooooo.geoshare.data.state.ActivityOutputReady
 import page.ooooo.geoshare.data.state.ActivityFinishingRequested
+import page.ooooo.geoshare.data.state.ActivityOutputReady
 import page.ooooo.geoshare.data.state.Attempt
 import page.ooooo.geoshare.data.state.AutomationRequested
 import page.ooooo.geoshare.data.state.BasicOutputReady
@@ -117,6 +108,15 @@ import page.ooooo.geoshare.data.state.LocationRationaleConfirmed
 import page.ooooo.geoshare.data.state.LocationRationaleRequested
 import page.ooooo.geoshare.data.state.LocationRationaleShown
 import page.ooooo.geoshare.data.state.LocationReceived
+import page.ooooo.geoshare.data.state.OutputAutomationFailed
+import page.ooooo.geoshare.data.state.OutputAutomationSucceeded
+import page.ooooo.geoshare.data.state.OutputCompleted
+import page.ooooo.geoshare.data.state.OutputFailed
+import page.ooooo.geoshare.data.state.OutputRan
+import page.ooooo.geoshare.data.state.OutputReady
+import page.ooooo.geoshare.data.state.OutputState
+import page.ooooo.geoshare.data.state.OutputSucceeded
+import page.ooooo.geoshare.data.state.OutputWaiting
 import page.ooooo.geoshare.data.state.PermissionGrantedBasicInput
 import page.ooooo.geoshare.data.state.PermissionGrantedWebViewInput
 import page.ooooo.geoshare.data.state.PermissionRequested
@@ -1081,15 +1081,12 @@ private fun SucceededPreview() {
         MainScreen(
             conversionState = ConversionSucceeded(
                 source = source,
-                matchedInput = MatchedInput(FakeInputRepository.googleMapsShortLinkInput, source),
-                points = persistentListOf(
-                    WGS84Point(NaivePoint.genRandomPoint()),
-                    WGS84Point(
-                        NaivePoint.example,
-                        name = @Suppress("GrazieInspectionRunner", "SpellCheckingInspection")
-                        "RAI - Romantic & Intimate, Calea Victoriei 202 București, Bucuresti 010098",
-                    ),
+                matchedInput = MatchedInput(
+                    GoogleMapsShortLinkInput.ID,
+                    fakeInputRepository.googleMapsShortLinkInput,
+                    source,
                 ),
+                points = points,
             ),
             outputState = MutableStateFlow(OutputState.Initial),
             appDetails = MutableStateFlow(getFakeAppDetails(context)),
@@ -1194,15 +1191,12 @@ private fun DarkSucceededPreview() {
         MainScreen(
             conversionState = ConversionSucceeded(
                 source = source,
-                matchedInput = MatchedInput(FakeInputRepository.googleMapsShortLinkInput, source),
-                points = persistentListOf(
-                    WGS84Point(NaivePoint.genRandomPoint()),
-                    WGS84Point(
-                        NaivePoint.example,
-                        name = @Suppress("GrazieInspectionRunner", "SpellCheckingInspection")
-                        "RAI - Romantic & Intimate, Calea Victoriei 202 București, Bucuresti 010098",
-                    ),
+                matchedInput = MatchedInput(
+                    GoogleMapsShortLinkInput.ID,
+                    fakeInputRepository.googleMapsShortLinkInput,
+                    source,
                 ),
+                points = points,
             ),
             outputState = MutableStateFlow(OutputState.Initial),
             appDetails = MutableStateFlow(getFakeAppDetails(context)),
@@ -1306,14 +1300,12 @@ private fun SmallSucceededPreview() {
         MainScreen(
             conversionState = ConversionSucceeded(
                 source = source,
-                matchedInput = MatchedInput(FakeInputRepository.googleMapsShortLinkInput, source),
-                points = persistentListOf(
-                    WGS84Point(NaivePoint.genRandomPoint()),
-                    WGS84Point(
-                        NaivePoint.example,
-                        name = "Wikimedia Foundation, Inc.",
-                    ),
+                matchedInput = MatchedInput(
+                    GoogleMapsShortLinkInput.ID,
+                    fakeInputRepository.googleMapsShortLinkInput,
+                    source,
                 ),
+                points = points,
             ),
             outputState = MutableStateFlow(OutputState.Initial),
             appDetails = MutableStateFlow(getFakeAppDetails(context)),
@@ -1418,15 +1410,12 @@ private fun TabletSucceededPreview() {
         MainScreen(
             conversionState = ConversionSucceeded(
                 source = source,
-                matchedInput = MatchedInput(FakeInputRepository.googleMapsShortLinkInput, source),
-                points = persistentListOf(
-                    WGS84Point(NaivePoint.genRandomPoint()),
-                    WGS84Point(
-                        NaivePoint.example,
-                        name = @Suppress("GrazieInspectionRunner", "SpellCheckingInspection")
-                        "RAI - Romantic & Intimate, Calea Victoriei 202 București, Bucuresti 010098",
-                    ),
+                matchedInput = MatchedInput(
+                    GoogleMapsShortLinkInput.ID,
+                    fakeInputRepository.googleMapsShortLinkInput,
+                    source,
                 ),
+                points = points,
             ),
             outputState = MutableStateFlow(OutputState.Initial),
             appDetails = MutableStateFlow(getFakeAppDetails(context)),
