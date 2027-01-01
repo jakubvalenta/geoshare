@@ -18,7 +18,7 @@ class FileOutputReadyTest {
     private val context: Context = mock()
 
     @Test
-    fun execute_executesOutputAndReturnsOutputExecuted() = runTest {
+    fun execute_executesOutputAndReturnsOutputCompleted() = runTest {
         val uri: Uri = mock()
         val result = OutputResult.SUCCEEDED
         val output = object : FileOutput<Point> {
@@ -38,7 +38,7 @@ class FileOutputReadyTest {
         }
         val state = FileOutputReady(output, isAutomation = true, uri = uri)
         assertEquals(
-            OutputExecuted(output, result, isAutomation = true),
+            OutputCompleted(output, result, isAutomation = true),
             state.execute(context),
         )
     }

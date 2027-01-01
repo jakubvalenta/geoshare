@@ -1,7 +1,6 @@
 package page.ooooo.geoshare.ui.components
 
 import android.content.res.Configuration
-import android.content.res.Resources
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.EnterExitState
 import androidx.compose.animation.expandVertically
@@ -47,7 +46,6 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import page.ooooo.geoshare.R
 import page.ooooo.geoshare.data.di.fakeInputRepository
 import page.ooooo.geoshare.data.inputs.GoogleMapsAddressApiInput
 import page.ooooo.geoshare.data.inputs.GoogleMapsShortLinkInput
@@ -190,21 +188,6 @@ private fun ConversionStateLogListItem(
 @Composable
 fun fakeStateLog(source: String, timeSource: TestTimeSource): ExtendedStateLog<ConversionState.HasDescription> = listOf(
     ExtendedStateLogItem.Finished(
-        id = 0,
-        state = object : ConversionState, ConversionState.HasDescription {
-            override fun getDescription(resources: Resources) =
-                resources.getString(R.string.conversion_failed_reason_no_points)
-
-            override fun getDetails(resources: Resources) =
-                NotImplementedError().stackTraceToString()
-
-            override val uriString = "41°24′12.2″N 2°10′26.5″E"
-        },
-        succeeded = false,
-        start = timeSource.markNow(),
-        end = timeSource.apply { plusAssign(5.milliseconds) }.markNow(),
-    ),
-    ExtendedStateLogItem.Finished(
         id = 1,
         state = PermissionGrantedBasicInput(
             source,
@@ -216,7 +199,7 @@ fun fakeStateLog(source: String, timeSource: TestTimeSource): ExtendedStateLog<C
             permission = Permission.ALWAYS,
             results = emptyMap(),
         ),
-        succeeded = true,
+        succeeded = false,
         start = timeSource.markNow(),
         end = timeSource.apply { plusAssign(657.milliseconds) }.markNow(),
     ),

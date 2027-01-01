@@ -18,7 +18,7 @@ import kotlin.coroutines.cancellation.CancellationException
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.measureTime
 
-class OutputWaitingTest {
+class AutomationWaitingTest {
     private val coordinateConverter: CoordinateConverter = mock()
     private val uriQuote = FakeUriQuote
     private val point = WGS84Point.Kilimanjaro
@@ -32,7 +32,7 @@ class OutputWaitingTest {
 
     @Test
     fun transition_whenExecutionIsNotCancelled_waitsAndReturnsOutputReady() = runTest {
-        val state = OutputWaiting(output, isAutomation = true, 3.seconds)
+        val state = AutomationWaiting(output, 3.seconds)
         val workDuration = testScheduler.timeSource.measureTime {
             assertEquals(
                 OutputReady(output, isAutomation = true),
@@ -44,7 +44,7 @@ class OutputWaitingTest {
 
     @Test
     fun transition_whenExecutionIsNotCancelledAndDelayIsNotPositive_doesNotWaitAndReturnsOutputReady() = runTest {
-        val state = OutputWaiting(output, isAutomation = true, (-1).seconds)
+        val state = AutomationWaiting(output, (-1).seconds)
         val workDuration = testScheduler.timeSource.measureTime {
             assertEquals(
                 OutputReady(output, isAutomation = true),
@@ -56,7 +56,7 @@ class OutputWaitingTest {
 
     @Test
     fun transition_whenExecutionIsCancelled_returnsOutputCompleted() = runTest {
-        val state = OutputWaiting(output, isAutomation = true, 3.seconds)
+        val state = AutomationWaiting(output, 3.seconds)
         var res: OutputState? = null
         val job = launch {
             res = state.transition(outputStateContext)
@@ -70,7 +70,7 @@ class OutputWaitingTest {
         }
         assertEquals(
             res,
-            OutputCompleted(OutputResult.FAILED),
+            OutputCompleted(output, OutputResult.FAILED, isAutomation = true),
         )
     }
 }

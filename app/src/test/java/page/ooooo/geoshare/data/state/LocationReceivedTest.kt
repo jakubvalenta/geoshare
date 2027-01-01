@@ -1,11 +1,13 @@
 package page.ooooo.geoshare.data.state
 
 import android.content.Context
+import android.content.res.Resources
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.mock
+import page.ooooo.geoshare.R
 import page.ooooo.geoshare.data.android.FileActivity
 import page.ooooo.geoshare.data.android.FileType
 import page.ooooo.geoshare.data.android.PackageNames
@@ -13,11 +15,15 @@ import page.ooooo.geoshare.data.geo.CoordinateConverter
 import page.ooooo.geoshare.data.geo.Source
 import page.ooooo.geoshare.data.geo.WGS84Point
 import page.ooooo.geoshare.data.log.FakeLog
-import page.ooooo.geoshare.data.outputs.OutputResult
 import page.ooooo.geoshare.data.outputs.OpenRouteOnePointGpxOutput
 
 class LocationReceivedTest {
-    private val context: Context = mock()
+    private val resources: Resources = mock {
+        on { getString(R.string.conversion_succeeded_location_failed) } doReturn "Failed to find location"
+    }
+    private val context: Context = mock {
+        on { resources } doReturn resources
+    }
     private val coordinateConverter: CoordinateConverter = mock()
     private val log = FakeLog
     private val point = WGS84Point.Kilimanjaro
@@ -32,10 +38,12 @@ class LocationReceivedTest {
     }
 
     @Test
-    fun transition_whenLocationIsNull_returnsLocationFindingFailed() = runTest {
+    fun transition_whenLocationIsNull_returnsOutputException() = runTest {
         val state = LocationReceived(output, isAutomation = false, location = null)
         assertEquals(
-            LocationFindingFailed(OutputResult.FAILED),
+            OutputException(
+                text = outputStateContext.context.resources.getString(R.string.conversion_succeeded_location_failed),
+            ),
             state.transition(outputStateContext),
         )
     }

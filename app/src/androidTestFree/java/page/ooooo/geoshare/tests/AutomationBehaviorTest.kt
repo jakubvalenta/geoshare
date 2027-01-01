@@ -69,7 +69,7 @@ class AutomationBehaviorTest {
         shareUri()
 
         // Shows automation counter
-        onElement { viewIdResourceName == "geoShareResultAutomationCounter" }
+        onElement { viewIdResourceName == "geoShareResultMessageWaiting" }
 
         // Google Maps doesn't open while the counter is running
         assertNull(onElementOrNull(3_000) { packageName == PackageNames.GOOGLE_MAPS })
@@ -104,7 +104,7 @@ class AutomationBehaviorTest {
             shareUri()
 
             // Shows automation counter
-            onElement { viewIdResourceName == "geoShareResultAutomationCounter" }
+            onElement { viewIdResourceName == "geoShareResultMessageWaiting" }
 
             // Opens the messaging app
             onElement { packageName == messagingAppPackageName }
@@ -133,7 +133,7 @@ class AutomationBehaviorTest {
             shareUri()
 
             // Shows automation counter
-            onElement { viewIdResourceName == "geoShareResultAutomationCounter" }
+            onElement { viewIdResourceName == "geoShareResultMessageWaiting" }
 
             // Confirm location rationale
             onElement(20_000) { viewIdResourceName == "geoShareLocationRationaleDialog" }.confirmDialog()
@@ -171,7 +171,7 @@ class AutomationBehaviorTest {
         shareUri()
 
         // Shows automation counter
-        onElement { viewIdResourceName == "geoShareResultAutomationCounter" }
+        onElement { viewIdResourceName == "geoShareResultMessageWaiting" }
 
         // Choose file
         chooseFile()
@@ -226,7 +226,7 @@ class AutomationBehaviorTest {
         shareUri(point)
 
         // Shows automation counter
-        onElement { viewIdResourceName == "geoShareResultAutomationCounter" }
+        onElement { viewIdResourceName == "geoShareResultMessageWaiting" }
 
         // Tap the copy geo: URI chip
         val context = InstrumentationRegistry.getInstrumentation().targetContext
@@ -237,7 +237,7 @@ class AutomationBehaviorTest {
         onElement { viewIdResourceName == "geoShareResultChip_${output.id}" }.click()
 
         // Doesn't show automation counter
-        assertNull(onElementOrNull(ELEMENT_DOES_NOT_EXIST_TIMEOUT) { viewIdResourceName == "geoShareResultAutomationCounter" })
+        assertNull(onElementOrNull(ELEMENT_DOES_NOT_EXIST_TIMEOUT) { viewIdResourceName == "geoShareResultMessageWaiting" })
 
         // Shows automation success message
         onElement(pollIntervalMs = 50) { viewIdResourceName == "geoShareResultMessageSuccess" }

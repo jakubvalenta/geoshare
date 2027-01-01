@@ -132,7 +132,7 @@ fun UserPreferenceAutomationControls(
         }
         userPreferenceOptionsControl(
             key = "automation_control",
-            isSelected = { option -> option == selectedValue },
+            isSelected = { option -> option.automation == selectedValue },
             onSelect = { option ->
                 onValueChange { preferences ->
                     AutomationPreference.setValue(preferences, option.automation)

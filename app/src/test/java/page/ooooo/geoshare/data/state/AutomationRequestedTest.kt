@@ -371,7 +371,7 @@ class AutomationRequestedTest {
     }
 
     @Test
-    fun transition_whenUserPreferenceAutomationIsOpenApp_returnsOutputWaiting() = runTest {
+    fun transition_whenUserPreferenceAutomationIsOpenApp_returnsAutomationWaiting() = runTest {
         val automation = OpenDisplayGeoUriAutomation(PackageNames.GOOGLE_MAPS)
         val output = OpenDisplayGeoUriOutput(
             point,
@@ -402,13 +402,13 @@ class AutomationRequestedTest {
         )
         val state = AutomationRequested(points)
         assertEquals(
-            OutputWaiting(output, isAutomation = true, delay = delay),
+            AutomationWaiting(output, delay = delay),
             state.transition(stateContext),
         )
     }
 
     @Test
-    fun transition_whenUserPreferenceAutomationIsOpenLink_returnsOutputWaiting() = runTest {
+    fun transition_whenUserPreferenceAutomationIsOpenLink_returnsAutomationWaiting() = runTest {
         val automation = ShareLinkUriAutomation(FakeGoogleMapsDisplayLink.uuid)
         val output = ShareLinkUriOutput(point, FakeGoogleMapsDisplayLink, coordinateConverter, uriQuote)
         val delay = 2.seconds
@@ -434,7 +434,7 @@ class AutomationRequestedTest {
         )
         val state = AutomationRequested(points)
         assertEquals(
-            OutputWaiting(output, isAutomation = true, delay = delay),
+            AutomationWaiting(output, delay = delay),
             state.transition(stateContext),
         )
     }
@@ -468,7 +468,7 @@ class AutomationRequestedTest {
     }
 
     @Test
-    fun transition_whenUserPreferenceAutomationIsSaveGpx_returnsOutputWaiting() = runTest {
+    fun transition_whenUserPreferenceAutomationIsSaveGpx_returnsAutomationWaiting() = runTest {
         val automation = SavePointsGpxAutomation
         val output = SavePointsGpxOutput(points, coordinateConverter)
         val delay = 2.seconds
@@ -494,13 +494,13 @@ class AutomationRequestedTest {
         )
         val state = AutomationRequested(points)
         assertEquals(
-            OutputWaiting(output, isAutomation = true, delay = delay),
+            AutomationWaiting(output, delay = delay),
             state.transition(stateContext),
         )
     }
 
     @Test
-    fun transition_whenUserPreferenceAutomationIsShare_returnsOutputWaiting() = runTest {
+    fun transition_whenUserPreferenceAutomationIsShare_returnsAutomationWaiting() = runTest {
         val automation = OpenDisplayGeoUriAutomation(PackageNames.GOOGLE_MAPS)
         val output = OpenDisplayGeoUriOutput(
             point,
@@ -531,7 +531,7 @@ class AutomationRequestedTest {
         )
         val state = AutomationRequested(points)
         assertEquals(
-            OutputWaiting(output, isAutomation = true, delay = delay),
+            AutomationWaiting(output, delay = delay),
             state.transition(stateContext),
         )
     }

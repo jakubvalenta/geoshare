@@ -235,7 +235,7 @@ class ScreenshotsManagedDeviceFreeBehaviorTest {
         goBackToMainForm()
         setMainInput()
         submitMainForm()
-        onElement { viewIdResourceName == "geoShareResultAutomationCounter" }
+        onElement { viewIdResourceName == "geoShareResultMessageWaiting" }
         quickWaitForStableInActiveWindow()
         saveScreenshot("main_strings/automation_save_gpx_waiting")
 
@@ -258,10 +258,10 @@ class ScreenshotsManagedDeviceFreeBehaviorTest {
         goBackToMainForm()
         setMainInput()
         submitMainForm()
-        onElement { viewIdResourceName == "geoShareResultAutomationCounter" }
+        onElement { viewIdResourceName == "geoShareResultMessageWaiting" }
         quickWaitForStableInActiveWindow()
         saveScreenshot("main_strings/automation_open_app_waiting")
-        onElement { viewIdResourceName == "geoShareResultAutomationCancel" }.click()
+        onElement { viewIdResourceName == "geoShareResultMessageCancel" }.click()
 
         // Reset automation
         goToUserPreferencesDetail(UserPreferenceGroupId.AUTOMATION)

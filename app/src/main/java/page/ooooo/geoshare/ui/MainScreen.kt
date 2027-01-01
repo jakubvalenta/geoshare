@@ -1,16 +1,8 @@
 package page.ooooo.geoshare.ui
 
-import android.Manifest
 import android.annotation.SuppressLint
-import android.app.Activity
-import android.content.ActivityNotFoundException
-import android.content.Context
-import android.content.Intent
 import android.content.res.Configuration
-import android.net.Uri
 import androidx.activity.compose.BackHandler
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -28,7 +20,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.retain.retain
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -39,11 +30,9 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.fromHtml
 import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.tooling.preview.Devices
 import androidx.compose.ui.tooling.preview.Preview
@@ -51,18 +40,12 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.collections.immutable.persistentListOf
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.launch
 import page.ooooo.geoshare.BuildConfig
 import page.ooooo.geoshare.R
 import page.ooooo.geoshare.data.OutputRepository
 import page.ooooo.geoshare.data.android.AppDetails
-import page.ooooo.geoshare.data.android.getLocation
-import page.ooooo.geoshare.data.android.hasLocationPermission
 import page.ooooo.geoshare.data.billing.AutomationFeature
 import page.ooooo.geoshare.data.billing.BillingProduct
 import page.ooooo.geoshare.data.billing.BillingStatus
@@ -85,43 +68,20 @@ import page.ooooo.geoshare.data.inputs.MatchedInput
 import page.ooooo.geoshare.data.log.DefaultLog
 import page.ooooo.geoshare.data.message.Message
 import page.ooooo.geoshare.data.network.ConnectTimeoutNetworkException
-import page.ooooo.geoshare.data.outputs.LocationActivityOutput
 import page.ooooo.geoshare.data.outputs.Output
 import page.ooooo.geoshare.data.preferences.CoordinateFormat
 import page.ooooo.geoshare.data.preferences.HelpMessage
 import page.ooooo.geoshare.data.preferences.Permission
-import page.ooooo.geoshare.data.state.AppFinishRequested
-import page.ooooo.geoshare.data.state.ActivityOutputReady
 import page.ooooo.geoshare.data.state.Attempt
-import page.ooooo.geoshare.data.state.AutomationRequested
-import page.ooooo.geoshare.data.state.BasicOutputReady
 import page.ooooo.geoshare.data.state.ConversionFailed
 import page.ooooo.geoshare.data.state.ConversionState
 import page.ooooo.geoshare.data.state.ConversionSucceeded
 import page.ooooo.geoshare.data.state.ExtendedStateLog
-import page.ooooo.geoshare.data.state.FileOutputReady
-import page.ooooo.geoshare.data.state.FileUriRequested
-import page.ooooo.geoshare.data.state.LocationActivityOutputReady
-import page.ooooo.geoshare.data.state.LocationFindingFailed
-import page.ooooo.geoshare.data.state.LocationPermissionReceived
-import page.ooooo.geoshare.data.state.LocationRationaleConfirmed
-import page.ooooo.geoshare.data.state.LocationRationaleRequested
-import page.ooooo.geoshare.data.state.LocationRationaleShown
-import page.ooooo.geoshare.data.state.LocationReceived
-import page.ooooo.geoshare.data.state.OutputAutomationFailed
-import page.ooooo.geoshare.data.state.OutputAutomationSucceeded
-import page.ooooo.geoshare.data.state.OutputCompleted
-import page.ooooo.geoshare.data.state.OutputFailed
-import page.ooooo.geoshare.data.state.OutputExecuted
-import page.ooooo.geoshare.data.state.OutputReady
-import page.ooooo.geoshare.data.state.OutputState
-import page.ooooo.geoshare.data.state.OutputSucceeded
-import page.ooooo.geoshare.data.state.OutputWaiting
+import page.ooooo.geoshare.data.state.OutputMessage
 import page.ooooo.geoshare.data.state.PermissionGrantedBasicInput
 import page.ooooo.geoshare.data.state.PermissionGrantedWebViewInput
 import page.ooooo.geoshare.data.state.PermissionRequested
 import page.ooooo.geoshare.data.uri.DefaultUriQuote
-import page.ooooo.geoshare.ui.components.ConfirmationDialog
 import page.ooooo.geoshare.ui.components.ConversionStateLogList
 import page.ooooo.geoshare.ui.components.ConversionWebView
 import page.ooooo.geoshare.ui.components.HelpOpenByDefaultMessage
@@ -156,7 +116,6 @@ import kotlin.time.TestTimeSource
 
 @Composable
 fun MainScreen(
-    onFinish: () -> Unit,
     onNavigateToAboutScreen: () -> Unit,
     onNavigateToBillingScreen: () -> Unit,
     onNavigateToFaqScreen: (itemId: FaqItemId?) -> Unit,
@@ -174,7 +133,7 @@ fun MainScreen(
 
     MainScreen(
         conversionState = conversionState,
-        outputState = mainViewModel.outputState,
+        outputMessage = mainViewModel.outputMessage,
         appDetails = mainViewModel.appDetails,
         billingAppNameResId = billingViewModel.billingAppNameResId,
         billingFeatures = billingViewModel.billingFeatures,
@@ -198,13 +157,14 @@ fun MainScreen(
         onCancelOutput = mainViewModel::cancelOutput,
         onCancelConversion = mainViewModel::cancelConversion,
         onCopyPoint = mainViewModel::copyPoint,
-        onDenyConversion = mainViewModel::deny,
+        onDenyConversion = mainViewModel::denyConversion,
         onDisableLinkGroup = linkViewModel::disableGroup,
         onDismissHelpMessage = helpViewModel::dismissHelpMessage,
         onDismissLinkMessage = linkViewModel::dismissMessage,
+        onDismissOutputMessage = mainViewModel::dismissOutputMessage,
         onDismissUserPreferenceMessage = userPreferenceViewModel::dismissMessage,
         onExecute = mainViewModel::startOutput,
-        onGrantConversion = mainViewModel::grant,
+        onGrantConversion = mainViewModel::grantConversion,
         onHideApp = userPreferenceViewModel::hideApp,
         onHideSheet = mainViewModel::hideSheet,
         onOpenPoint = mainViewModel::openPoint,
@@ -242,24 +202,6 @@ fun MainScreen(
         onSetRandomSource = mainViewModel::setRandomSource,
         onSubmit = { mainViewModel.start(false) },
     )
-
-    MainOutputLauncher(
-        outputState = mainViewModel.outputState,
-        onCancelFileUriRequest = mainViewModel::cancelFileUriRequest,
-        onCancelLocationFinding = mainViewModel::cancelLocationFinding,
-        onDenyOutput = mainViewModel::denyOutput,
-        onExecuteActivityOutput = mainViewModel::executeActivityOutput,
-        onExecuteBasicOutput = mainViewModel::executeBasicOutput,
-        onExecuteFileOutput = mainViewModel::executeFileOutput,
-        onExecuteLocationActivityOutput = mainViewModel::executeLocationActivityOutput,
-        onFinish = onFinish,
-        onGrantOutput = mainViewModel::grantOutput,
-        onReceiveFileUri = mainViewModel::receiveFileUri,
-        onReceiveLocation = mainViewModel::receiveLocation,
-        onReceiveLocationPermission = mainViewModel::receiveLocationPermission,
-        onShowLocationRationale = mainViewModel::showLocationRationale,
-        onSkipLocationRationale = mainViewModel::skipLocationRationale,
-    )
 }
 
 @SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
@@ -267,7 +209,7 @@ fun MainScreen(
 private fun MainScreen(
     conversionState: ConversionState,
     appDetails: StateFlow<AppDetails>,
-    outputState: StateFlow<OutputState>,
+    outputMessage: StateFlow<OutputMessage?>,
     billingAppNameResId: Int,
     billingFeatures: List<Feature>,
     billingStatus: StateFlow<BillingStatus>,
@@ -291,6 +233,7 @@ private fun MainScreen(
     onCancelOutput: () -> Unit,
     onCopyPoint: (point: Point, pointCount: Int, pointIndex: Int) -> Unit,
     onDenyConversion: (Boolean) -> Unit,
+    onDismissOutputMessage: () -> Unit,
     onDisableLinkGroup: (String?) -> Unit,
     onDismissHelpMessage: (helpMessage: HelpMessage) -> Unit,
     onDismissLinkMessage: () -> Unit,
@@ -459,6 +402,8 @@ private fun MainScreen(
                                             onCancel = onCancelConversion,
                                         )
                                     }
+
+                                    else -> {}
                                 }
 
                                 if (conversionState is PermissionGrantedWebViewInput) {
@@ -590,11 +535,12 @@ private fun MainScreen(
             supportingTitle = if (conversionState is ConversionState.HasResult) {
                 {
                     ResultTitle(
-                        outputState = outputState,
+                        outputMessage = outputMessage,
                         appDetails = appDetails,
                         billingFeatures = billingFeatures,
                         billingStatus = billingStatus,
                         onCancelOutput = onCancelOutput,
+                        onDismissMessage = onDismissOutputMessage,
                         onNavigateToUserPreferencesScreen = onNavigateToUserPreferencesScreen,
                     )
                 }
@@ -616,8 +562,8 @@ private fun MainScreen(
         onDismissRequest = onHideSheet,
     )
 
-    when (conversionState) {
-        is PermissionRequested -> PermissionDialog(
+    if (conversionState is PermissionRequested) {
+        PermissionDialog(
             title = stringResource(
                 R.string.conversion_permission,
                 conversionState.matchedInput.input.group.getName(resources),
@@ -647,159 +593,6 @@ private fun MainScreen(
     }
 }
 
-@Composable
-private fun MainOutputLauncher(
-    outputState: StateFlow<OutputState>,
-    onCancelFileUriRequest: () -> Unit,
-    onCancelLocationFinding: () -> Unit,
-    onDenyOutput: (doNotAsk: Boolean) -> Unit,
-    onExecuteActivityOutput: (context: Context) -> Unit,
-    onExecuteBasicOutput: (context: Context) -> Unit,
-    onExecuteFileOutput: (context: Context) -> Unit,
-    onExecuteLocationActivityOutput: (context: Context) -> Unit,
-    onFinish: () -> Unit,
-    onGrantOutput: (doNotAsk: Boolean) -> Unit,
-    onReceiveFileUri: (uri: Uri) -> Unit,
-    onReceiveLocation: (output: LocationActivityOutput<*>, isAutomation: Boolean, location: Point?) -> Unit,
-    onReceiveLocationPermission: () -> Unit,
-    onShowLocationRationale: (output: LocationActivityOutput<*>, isAutomation: Boolean) -> Unit,
-    onSkipLocationRationale: (output: LocationActivityOutput<*>, isAutomation: Boolean) -> Unit,
-) {
-    val context = LocalContext.current
-    val coroutineScope = rememberCoroutineScope()
-    val resources = LocalResources.current
-
-    val outputState by outputState.collectAsStateWithLifecycle()
-    var locationJob by remember { mutableStateOf<Job?>(null) }
-    val locationPermissionRequest =
-        rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
-            onReceiveLocationPermission()
-        }
-    val saveFileLauncher =
-        rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-            result.data?.data?.takeIf { result.resultCode == Activity.RESULT_OK }?.let { uri ->
-                onReceiveFileUri(uri)
-            } ?: onCancelFileUriRequest()
-        }
-
-    LaunchedEffect(outputState) {
-        with(outputState) {
-            when (this) {
-                is OutputCompleted -> {
-                    // Cancel location finding when the output is canceled (or somehow completes)
-                    locationJob?.cancel()
-                }
-
-                is AppFinishRequested -> {
-                    onFinish()
-                }
-
-                // Activity output
-
-                is ActivityOutputReady -> {
-                    onExecuteActivityOutput(context)
-                }
-
-                // Basic output
-
-                is BasicOutputReady -> {
-                    onExecuteBasicOutput(context)
-                }
-
-                // File output
-
-                is FileUriRequested -> {
-                    try {
-                        saveFileLauncher.launch(
-                            Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
-                                addCategory(Intent.CATEGORY_OPENABLE)
-                                type = this@with.output.mimeType
-                                putExtra(Intent.EXTRA_TITLE, this@with.output.getFilename(resources))
-                            }
-                        )
-                    } catch (_: ActivityNotFoundException) {
-                        onCancelFileUriRequest()
-                    }
-                }
-
-                is FileOutputReady -> {
-                    onExecuteFileOutput(context)
-                }
-
-                // Location output
-
-                is LocationRationaleRequested -> {
-                    if (context.hasLocationPermission()) {
-                        onSkipLocationRationale(output, isAutomation)
-                    } else {
-                        onShowLocationRationale(output, isAutomation)
-                    }
-                }
-
-                is LocationRationaleConfirmed -> {
-                    locationPermissionRequest.launch(
-                        arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION),
-                    )
-                }
-
-                is LocationPermissionReceived -> {
-                    locationJob?.cancel()
-                    locationJob = coroutineScope.launch(Dispatchers.IO) {
-                        val location = try {
-                            context.getLocation()
-                        } catch (_: CancellationException) {
-                            onCancelLocationFinding()
-                            return@launch
-                        }
-                        onReceiveLocation(output, isAutomation, location)
-                    }
-                }
-
-                is LocationActivityOutputReady -> {
-                    onExecuteLocationActivityOutput(context)
-                }
-
-                // Rest
-
-                OutputState.Initial,
-                is OutputAutomationFailed,
-                is OutputAutomationSucceeded,
-                is OutputFailed,
-                is OutputExecuted,
-                is OutputReady,
-                is OutputSucceeded,
-                is OutputWaiting,
-                is AutomationRequested,
-                is LocationFindingFailed,
-                is LocationRationaleShown,
-                is LocationReceived,
-                    -> {
-                }
-            }
-        }
-    }
-
-    outputState.let { outputState ->
-        if (outputState is LocationRationaleShown) {
-            ConfirmationDialog(
-                title = stringResource(R.string.conversion_succeeded_location_rationale_dialog_title),
-                confirmText = stringResource(R.string.conversion_permission_common_grant),
-                dismissText = stringResource(R.string.conversion_permission_common_deny),
-                onConfirmation = { onGrantOutput(false) },
-                onDismissRequest = { onDenyOutput(false) },
-                modifier = Modifier
-                    .semantics { testTagsAsResourceId = true }
-                    .testTag("geoShareLocationRationaleDialog"),
-            ) {
-                Text(
-                    AnnotatedString.fromHtml(outputState.output.getPermissionText(resources)),
-                    style = TextStyle(lineBreak = LineBreak.Paragraph),
-                )
-            }
-        }
-    }
-}
-
 // Previews
 
 @Preview(showBackground = true)
@@ -812,7 +605,7 @@ private fun DefaultPreview() {
         val timeSource = TestTimeSource()
         MainScreen(
             conversionState = ConversionState.Initial,
-            outputState = MutableStateFlow(OutputState.Initial),
+            outputMessage = MutableStateFlow(null),
             appDetails = MutableStateFlow(emptyMap()),
             billingAppNameResId = R.string.app_name,
             billingFeatures = listOf(AutomationFeature, CustomLinkFeature),
@@ -840,6 +633,7 @@ private fun DefaultPreview() {
             onDisableLinkGroup = {},
             onDismissHelpMessage = {},
             onDismissLinkMessage = {},
+            onDismissOutputMessage = {},
             onDismissUserPreferenceMessage = {},
             onExecute = {},
             onGrantConversion = {},
@@ -875,7 +669,7 @@ private fun DarkPreview() {
         val timeSource = TestTimeSource()
         MainScreen(
             conversionState = ConversionState.Initial,
-            outputState = MutableStateFlow(OutputState.Initial),
+            outputMessage = MutableStateFlow(null),
             appDetails = MutableStateFlow(emptyMap()),
             billingAppNameResId = R.string.app_name,
             billingFeatures = listOf(AutomationFeature, CustomLinkFeature),
@@ -903,6 +697,7 @@ private fun DarkPreview() {
             onDisableLinkGroup = {},
             onDismissHelpMessage = {},
             onDismissLinkMessage = {},
+            onDismissOutputMessage = {},
             onDismissUserPreferenceMessage = {},
             onExecute = {},
             onGrantConversion = {},
@@ -938,7 +733,7 @@ private fun SmallPreview() {
         val timeSource = TestTimeSource()
         MainScreen(
             conversionState = ConversionState.Initial,
-            outputState = MutableStateFlow(OutputState.Initial),
+            outputMessage = MutableStateFlow(null),
             appDetails = MutableStateFlow(emptyMap()),
             billingAppNameResId = R.string.app_name,
             billingFeatures = listOf(AutomationFeature, CustomLinkFeature),
@@ -966,6 +761,7 @@ private fun SmallPreview() {
             onDisableLinkGroup = {},
             onDismissHelpMessage = {},
             onDismissLinkMessage = {},
+            onDismissOutputMessage = {},
             onDismissUserPreferenceMessage = {},
             onExecute = {},
             onGrantConversion = {},
@@ -1001,7 +797,7 @@ private fun TabletPreview() {
         val timeSource = TestTimeSource()
         MainScreen(
             conversionState = ConversionState.Initial,
-            outputState = MutableStateFlow(OutputState.Initial),
+            outputMessage = MutableStateFlow(null),
             appDetails = MutableStateFlow(emptyMap()),
             billingAppNameResId = R.string.app_name,
             billingFeatures = listOf(AutomationFeature, CustomLinkFeature),
@@ -1029,6 +825,7 @@ private fun TabletPreview() {
             onDisableLinkGroup = {},
             onDismissHelpMessage = {},
             onDismissLinkMessage = {},
+            onDismissOutputMessage = {},
             onDismissUserPreferenceMessage = {},
             onExecute = {},
             onGrantConversion = {},
@@ -1088,7 +885,7 @@ private fun SucceededPreview() {
                 ),
                 points = points,
             ),
-            outputState = MutableStateFlow(OutputState.Initial),
+            outputMessage = MutableStateFlow(null),
             appDetails = MutableStateFlow(getFakeAppDetails(context)),
             billingAppNameResId = R.string.app_name,
             billingFeatures = listOf(AutomationFeature, CustomLinkFeature),
@@ -1139,6 +936,7 @@ private fun SucceededPreview() {
             onDisableLinkGroup = {},
             onDismissHelpMessage = {},
             onDismissLinkMessage = {},
+            onDismissOutputMessage = {},
             onDismissUserPreferenceMessage = {},
             onExecute = {},
             onGrantConversion = {},
@@ -1198,7 +996,7 @@ private fun DarkSucceededPreview() {
                 ),
                 points = points,
             ),
-            outputState = MutableStateFlow(OutputState.Initial),
+            outputMessage = MutableStateFlow(null),
             appDetails = MutableStateFlow(getFakeAppDetails(context)),
             billingAppNameResId = R.string.app_name,
             billingFeatures = listOf(AutomationFeature, CustomLinkFeature),
@@ -1249,6 +1047,7 @@ private fun DarkSucceededPreview() {
             onDisableLinkGroup = {},
             onDismissHelpMessage = {},
             onDismissLinkMessage = {},
+            onDismissOutputMessage = {},
             onDismissUserPreferenceMessage = {},
             onExecute = {},
             onGrantConversion = {},
@@ -1307,7 +1106,7 @@ private fun SmallSucceededPreview() {
                 ),
                 points = points,
             ),
-            outputState = MutableStateFlow(OutputState.Initial),
+            outputMessage = MutableStateFlow(null),
             appDetails = MutableStateFlow(getFakeAppDetails(context)),
             billingAppNameResId = R.string.app_name,
             billingFeatures = listOf(AutomationFeature, CustomLinkFeature),
@@ -1358,6 +1157,7 @@ private fun SmallSucceededPreview() {
             onDisableLinkGroup = {},
             onDismissHelpMessage = {},
             onDismissLinkMessage = {},
+            onDismissOutputMessage = {},
             onDismissUserPreferenceMessage = {},
             onExecute = {},
             onGrantConversion = {},
@@ -1417,7 +1217,7 @@ private fun TabletSucceededPreview() {
                 ),
                 points = points,
             ),
-            outputState = MutableStateFlow(OutputState.Initial),
+            outputMessage = MutableStateFlow(null),
             appDetails = MutableStateFlow(getFakeAppDetails(context)),
             billingAppNameResId = R.string.app_name,
             billingFeatures = listOf(AutomationFeature, CustomLinkFeature),
@@ -1468,6 +1268,7 @@ private fun TabletSucceededPreview() {
             onDisableLinkGroup = {},
             onDismissHelpMessage = {},
             onDismissLinkMessage = {},
+            onDismissOutputMessage = {},
             onDismissUserPreferenceMessage = {},
             onExecute = {},
             onGrantConversion = {},
@@ -1507,7 +1308,7 @@ private fun ErrorPreview() {
                 source = source,
                 message = stringResource(R.string.conversion_failed_reason_no_points),
             ),
-            outputState = MutableStateFlow(OutputState.Initial),
+            outputMessage = MutableStateFlow(null),
             appDetails = MutableStateFlow(emptyMap()),
             billingAppNameResId = R.string.app_name,
             billingFeatures = listOf(AutomationFeature, CustomLinkFeature),
@@ -1542,6 +1343,7 @@ private fun ErrorPreview() {
             onDisableLinkGroup = {},
             onDismissHelpMessage = {},
             onDismissLinkMessage = {},
+            onDismissOutputMessage = {},
             onDismissUserPreferenceMessage = {},
             onExecute = {},
             onGrantConversion = {},
@@ -1581,7 +1383,7 @@ private fun DarkErrorPreview() {
                 source = source,
                 message = stringResource(R.string.conversion_failed_reason_no_points),
             ),
-            outputState = MutableStateFlow(OutputState.Initial),
+            outputMessage = MutableStateFlow(null),
             appDetails = MutableStateFlow(emptyMap()),
             billingAppNameResId = R.string.app_name,
             billingFeatures = listOf(AutomationFeature, CustomLinkFeature),
@@ -1616,6 +1418,7 @@ private fun DarkErrorPreview() {
             onDisableLinkGroup = {},
             onDismissHelpMessage = {},
             onDismissLinkMessage = {},
+            onDismissOutputMessage = {},
             onDismissUserPreferenceMessage = {},
             onExecute = {},
             onGrantConversion = {},
@@ -1655,7 +1458,7 @@ private fun TabletErrorPreview() {
                 source = source,
                 message = stringResource(R.string.conversion_failed_reason_no_points),
             ),
-            outputState = MutableStateFlow(OutputState.Initial),
+            outputMessage = MutableStateFlow(null),
             appDetails = MutableStateFlow(emptyMap()),
             billingAppNameResId = R.string.app_name,
             billingFeatures = listOf(AutomationFeature, CustomLinkFeature),
@@ -1690,6 +1493,7 @@ private fun TabletErrorPreview() {
             onDisableLinkGroup = {},
             onDismissHelpMessage = {},
             onDismissLinkMessage = {},
+            onDismissOutputMessage = {},
             onDismissUserPreferenceMessage = {},
             onExecute = {},
             onGrantConversion = {},
@@ -1730,7 +1534,7 @@ private fun WarningPreview() {
                 message = stringResource(R.string.conversion_failed_unsupported_source_google_search),
                 warning = true,
             ),
-            outputState = MutableStateFlow(OutputState.Initial),
+            outputMessage = MutableStateFlow(null),
             appDetails = MutableStateFlow(emptyMap()),
             billingAppNameResId = R.string.app_name,
             billingFeatures = listOf(AutomationFeature, CustomLinkFeature),
@@ -1765,6 +1569,7 @@ private fun WarningPreview() {
             onDisableLinkGroup = {},
             onDismissHelpMessage = {},
             onDismissLinkMessage = {},
+            onDismissOutputMessage = {},
             onDismissUserPreferenceMessage = {},
             onExecute = {},
             onGrantConversion = {},
@@ -1805,7 +1610,7 @@ private fun DarkWarningPreview() {
                 message = stringResource(R.string.conversion_failed_unsupported_source_google_search),
                 warning = true,
             ),
-            outputState = MutableStateFlow(OutputState.Initial),
+            outputMessage = MutableStateFlow(null),
             appDetails = MutableStateFlow(emptyMap()),
             billingAppNameResId = R.string.app_name,
             billingFeatures = listOf(AutomationFeature, CustomLinkFeature),
@@ -1840,6 +1645,7 @@ private fun DarkWarningPreview() {
             onDisableLinkGroup = {},
             onDismissHelpMessage = {},
             onDismissLinkMessage = {},
+            onDismissOutputMessage = {},
             onDismissUserPreferenceMessage = {},
             onExecute = {},
             onGrantConversion = {},
@@ -1886,7 +1692,7 @@ private fun LoadingIndicatorPreview() {
                 results = emptyMap(),
                 lastAttempt = Attempt(2, ConnectTimeoutNetworkException(Exception())),
             ),
-            outputState = MutableStateFlow(OutputState.Initial),
+            outputMessage = MutableStateFlow(null),
             appDetails = MutableStateFlow(emptyMap()),
             billingAppNameResId = R.string.app_name,
             billingFeatures = listOf(AutomationFeature, CustomLinkFeature),
@@ -1921,6 +1727,7 @@ private fun LoadingIndicatorPreview() {
             onDisableLinkGroup = {},
             onDismissHelpMessage = {},
             onDismissLinkMessage = {},
+            onDismissOutputMessage = {},
             onDismissUserPreferenceMessage = {},
             onExecute = {},
             onGrantConversion = {},
@@ -1967,7 +1774,7 @@ private fun DarkLoadingIndicatorPreview() {
                 results = emptyMap(),
                 lastAttempt = Attempt(2, ConnectTimeoutNetworkException(Exception())),
             ),
-            outputState = MutableStateFlow(OutputState.Initial),
+            outputMessage = MutableStateFlow(null),
             appDetails = MutableStateFlow(emptyMap()),
             billingAppNameResId = R.string.app_name,
             billingFeatures = listOf(AutomationFeature, CustomLinkFeature),
@@ -2002,6 +1809,7 @@ private fun DarkLoadingIndicatorPreview() {
             onDisableLinkGroup = {},
             onDismissHelpMessage = {},
             onDismissLinkMessage = {},
+            onDismissOutputMessage = {},
             onDismissUserPreferenceMessage = {},
             onExecute = {},
             onGrantConversion = {},
@@ -2048,7 +1856,7 @@ private fun TabletLoadingIndicatorPreview() {
                 results = emptyMap(),
                 lastAttempt = Attempt(2, ConnectTimeoutNetworkException(Exception())),
             ),
-            outputState = MutableStateFlow(OutputState.Initial),
+            outputMessage = MutableStateFlow(null),
             appDetails = MutableStateFlow(emptyMap()),
             billingAppNameResId = R.string.app_name,
             billingFeatures = listOf(AutomationFeature, CustomLinkFeature),
@@ -2083,6 +1891,7 @@ private fun TabletLoadingIndicatorPreview() {
             onDisableLinkGroup = {},
             onDismissHelpMessage = {},
             onDismissLinkMessage = {},
+            onDismissOutputMessage = {},
             onDismissUserPreferenceMessage = {},
             onExecute = {},
             onGrantConversion = {},
@@ -2128,7 +1937,7 @@ private fun WebViewPreview() {
                 permission = Permission.ALWAYS,
                 results = emptyMap(),
             ),
-            outputState = MutableStateFlow(OutputState.Initial),
+            outputMessage = MutableStateFlow(null),
             appDetails = MutableStateFlow(emptyMap()),
             billingAppNameResId = R.string.app_name,
             billingFeatures = listOf(AutomationFeature, CustomLinkFeature),
@@ -2163,6 +1972,7 @@ private fun WebViewPreview() {
             onDisableLinkGroup = {},
             onDismissHelpMessage = {},
             onDismissLinkMessage = {},
+            onDismissOutputMessage = {},
             onDismissUserPreferenceMessage = {},
             onExecute = {},
             onGrantConversion = {},
@@ -2208,7 +2018,7 @@ private fun DarkWebViewPreview() {
                 permission = Permission.ALWAYS,
                 results = emptyMap(),
             ),
-            outputState = MutableStateFlow(OutputState.Initial),
+            outputMessage = MutableStateFlow(null),
             appDetails = MutableStateFlow(emptyMap()),
             billingAppNameResId = R.string.app_name,
             billingFeatures = listOf(AutomationFeature, CustomLinkFeature),
@@ -2243,6 +2053,7 @@ private fun DarkWebViewPreview() {
             onDisableLinkGroup = {},
             onDismissHelpMessage = {},
             onDismissLinkMessage = {},
+            onDismissOutputMessage = {},
             onDismissUserPreferenceMessage = {},
             onExecute = {},
             onGrantConversion = {},
@@ -2288,7 +2099,7 @@ private fun TabletWebViewPreview() {
                 permission = Permission.ALWAYS,
                 results = emptyMap(),
             ),
-            outputState = MutableStateFlow(OutputState.Initial),
+            outputMessage = MutableStateFlow(null),
             appDetails = MutableStateFlow(emptyMap()),
             billingAppNameResId = R.string.app_name,
             billingFeatures = listOf(AutomationFeature, CustomLinkFeature),
@@ -2323,6 +2134,7 @@ private fun TabletWebViewPreview() {
             onDisableLinkGroup = {},
             onDismissHelpMessage = {},
             onDismissLinkMessage = {},
+            onDismissOutputMessage = {},
             onDismissUserPreferenceMessage = {},
             onExecute = {},
             onGrantConversion = {},
@@ -2367,7 +2179,7 @@ private fun EmptyPreview() {
                 ),
                 points = persistentListOf(),
             ),
-            outputState = MutableStateFlow(OutputState.Initial),
+            outputMessage = MutableStateFlow(null),
             appDetails = MutableStateFlow(emptyMap()),
             billingAppNameResId = R.string.app_name,
             billingFeatures = listOf(AutomationFeature, CustomLinkFeature),
@@ -2402,6 +2214,7 @@ private fun EmptyPreview() {
             onDisableLinkGroup = {},
             onDismissHelpMessage = {},
             onDismissLinkMessage = {},
+            onDismissOutputMessage = {},
             onDismissUserPreferenceMessage = {},
             onExecute = {},
             onGrantConversion = {},

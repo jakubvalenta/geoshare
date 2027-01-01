@@ -23,29 +23,23 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.contentColorFor
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.retain.retain
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.collections.immutable.persistentListOf
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import page.ooooo.geoshare.R
 import page.ooooo.geoshare.data.android.AppDetails
-import page.ooooo.geoshare.data.android.FileActivity
-import page.ooooo.geoshare.data.android.FileType
 import page.ooooo.geoshare.data.android.PackageNames
 import page.ooooo.geoshare.data.android.UriActivity
 import page.ooooo.geoshare.data.android.UriScheme
@@ -59,97 +53,41 @@ import page.ooooo.geoshare.data.geo.CoordinateConverter
 import page.ooooo.geoshare.data.geo.Geometries
 import page.ooooo.geoshare.data.geo.NaivePoint
 import page.ooooo.geoshare.data.geo.WGS84Point
-import page.ooooo.geoshare.data.log.FakeLog
-import page.ooooo.geoshare.data.outputs.OutputResult
+import page.ooooo.geoshare.data.outputs.ActivityOutput
+import page.ooooo.geoshare.data.outputs.BasicOutput
+import page.ooooo.geoshare.data.outputs.FileOutput
+import page.ooooo.geoshare.data.outputs.LocationActivityOutput
 import page.ooooo.geoshare.data.outputs.OpenDisplayGeoUriOutput
-import page.ooooo.geoshare.data.outputs.OpenRouteOnePointGpxOutput
+import page.ooooo.geoshare.data.outputs.Output
+import page.ooooo.geoshare.data.outputs.OutputCategory
 import page.ooooo.geoshare.data.outputs.SavePointsGpxOutput
-import page.ooooo.geoshare.data.state.OutputAutomationFailed
-import page.ooooo.geoshare.data.state.OutputAutomationSucceeded
-import page.ooooo.geoshare.data.state.OutputCompleted
-import page.ooooo.geoshare.data.state.OutputFailed
-import page.ooooo.geoshare.data.state.OutputExecuted
-import page.ooooo.geoshare.data.state.OutputReady
-import page.ooooo.geoshare.data.state.OutputState
-import page.ooooo.geoshare.data.state.OutputSucceeded
-import page.ooooo.geoshare.data.state.OutputWaiting
-import page.ooooo.geoshare.data.state.ActivityOutputReady
-import page.ooooo.geoshare.data.state.AppFinishRequested
-import page.ooooo.geoshare.data.state.AutomationRequested
-import page.ooooo.geoshare.data.state.BasicOutputReady
-import page.ooooo.geoshare.data.state.FileOutputReady
-import page.ooooo.geoshare.data.state.FileUriRequested
-import page.ooooo.geoshare.data.state.LocationActivityOutputReady
-import page.ooooo.geoshare.data.state.LocationFindingFailed
-import page.ooooo.geoshare.data.state.LocationPermissionReceived
-import page.ooooo.geoshare.data.state.LocationRationaleConfirmed
-import page.ooooo.geoshare.data.state.LocationRationaleRequested
-import page.ooooo.geoshare.data.state.LocationRationaleShown
-import page.ooooo.geoshare.data.state.LocationReceived
+import page.ooooo.geoshare.data.state.OutputMessage
 import page.ooooo.geoshare.data.uri.DefaultUriQuote
 import page.ooooo.geoshare.ui.UserPreferenceGroupId
-import page.ooooo.geoshare.ui.components.ResultTitleState.Failed
-import page.ooooo.geoshare.ui.components.ResultTitleState.Loading
-import page.ooooo.geoshare.ui.components.ResultTitleState.Succeeded
-import page.ooooo.geoshare.ui.components.ResultTitleState.Waiting
 import page.ooooo.geoshare.ui.theme.AppTheme
 import page.ooooo.geoshare.ui.theme.LocalSpacing
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
-
-private sealed interface ResultTitleState {
-    data class Failed(val message: String) : ResultTitleState
-    data class Loading(val message: String) : ResultTitleState
-    data class Succeeded(val message: String) : ResultTitleState
-    data class Waiting(val delay: Duration, val message: String) : ResultTitleState
-}
-
-@Composable
-private fun OutputState.toResultTitleState(appDetails: AppDetails, counter: Duration): ResultTitleState? =
-    when (this) {
-        OutputState.Initial -> null
-        AppFinishRequested -> null
-        is OutputCompleted -> null
-        is OutputFailed -> output.errorMessage(appDetails)?.let { Failed(it) }
-        is OutputSucceeded -> output.successMessage()?.let { Succeeded(it) }
-        is OutputAutomationFailed -> output.automationErrorMessage(appDetails)?.let { Failed(it) }
-        is OutputAutomationSucceeded -> output.automationSuccessMessage()?.let { Succeeded(it) }
-        is OutputExecuted -> null
-        is OutputReady -> null
-        is OutputWaiting -> output.automationWaitingMessage(appDetails, counter)?.let { Waiting(delay, it) }
-        is ActivityOutputReady -> null
-        is AutomationRequested -> null
-        is BasicOutputReady -> null
-        is FileOutputReady -> null
-        is FileUriRequested -> null
-        is LocationActivityOutputReady -> null
-        is LocationFindingFailed -> Failed(stringResource(R.string.conversion_succeeded_location_failed))
-        is LocationPermissionReceived -> Loading(stringResource(R.string.conversion_succeeded_location_loading_indicator_title))
-        is LocationRationaleConfirmed -> null
-        is LocationRationaleRequested -> null
-        is LocationRationaleShown -> null
-        is LocationReceived -> null
-    }
+import kotlin.time.DurationUnit
 
 @Composable
 fun ResultTitle(
-    outputState: StateFlow<OutputState>,
+    outputMessage: StateFlow<OutputMessage?>,
     appDetails: StateFlow<AppDetails>,
     billingFeatures: List<Feature>,
     billingStatus: StateFlow<BillingStatus>,
     modifier: Modifier = Modifier,
     animationsEnabled: Boolean = true,
     onCancelOutput: () -> Unit,
+    onDismissMessage: () -> Unit,
     onNavigateToUserPreferencesScreen: (groupId: UserPreferenceGroupId?) -> Unit,
 ) {
-    var counter by retain { mutableStateOf(Duration.ZERO) }
-
     val appDetails by appDetails.collectAsStateWithLifecycle()
     val billingStatus by billingStatus.collectAsStateWithLifecycle()
-    val outputState by outputState.collectAsStateWithLifecycle()
+    val outputMessage by outputMessage.collectAsStateWithLifecycle()
 
     AnimatedMessage(
-        state = outputState.toResultTitleState(appDetails, counter),
+        state = outputMessage?.toResultMessage(),
         isMessageShown = { state -> state != null },
         modifier = modifier
             .fillMaxWidth()
@@ -157,26 +95,22 @@ fun ResultTitle(
         animationsEnabled = animationsEnabled,
     ) { targetState ->
         when (targetState) {
-            is Failed -> ResultMessageRow {
-                ResultMessageText(
-                    targetState.message,
-                    Modifier.testTag("geoShareResultMessageError"),
-                    containerColor = MaterialTheme.colorScheme.errorContainer,
-                )
+            is ResultMessage.Error -> ResultMessageRow {
+                Counter(3.seconds, step = (-1).seconds, onFinish = onDismissMessage) {
+                    ResultMessageText(
+                        targetState.getText(appDetails),
+                        Modifier.testTag("geoShareResultMessageError"),
+                        containerColor = MaterialTheme.colorScheme.errorContainer,
+                    )
+                }
             }
 
-            is Loading -> ResultMessageRow {
+            is ResultMessage.Loading -> ResultMessageRow {
                 ResultMessageText(
-                    targetState.message,
-                    Modifier.testTag("geoShareResultSmallLoadingIndicatorMessage"),
+                    targetState.getText(appDetails),
+                    Modifier.testTag("geoShareResultMessageLoading"),
                 )
-                FilledIconButton(
-                    onCancelOutput,
-                    colors = IconButtonDefaults.filledIconButtonColors(
-                        containerColor = MaterialTheme.colorScheme.tertiary,
-                        contentColor = MaterialTheme.colorScheme.onTertiary,
-                    ),
-                ) {
+                FilledIconButton(onCancelOutput) {
                     Icon(
                         Icons.Default.Close,
                         stringResource(R.string.conversion_loading_indicator_cancel),
@@ -184,37 +118,34 @@ fun ResultTitle(
                 }
             }
 
-            is Succeeded -> ResultMessageRow {
-                ResultMessageText(
-                    targetState.message,
-                    Modifier.testTag("geoShareResultMessageSuccess"),
-                )
+            is ResultMessage.Success -> ResultMessageRow {
+                Counter(3.seconds, step = (-1).seconds, onFinish = onDismissMessage) {
+                    ResultMessageText(
+                        targetState.getText(appDetails),
+                        Modifier.testTag("geoShareResultMessageSuccess"),
+                    )
+                }
             }
 
-            is Waiting -> ResultMessageRow {
-                LaunchedEffect(Unit) {
-                    counter = targetState.delay
-                    while (counter.isPositive()) {
-                        delay(1.seconds)
-                        counter -= 1.seconds
+            is ResultMessage.Waiting -> ResultMessageRow {
+                Counter(targetState.delay, step = (-1).seconds, onFinish = {}) { counter ->
+                    ResultMessageText(
+                        targetState.getText(appDetails, counter),
+                        Modifier.testTag("geoShareResultMessageWaiting"),
+                    )
+                    FilledIconButton(
+                        onCancelOutput,
+                        Modifier.testTag("geoShareResultMessageCancel"),
+                        colors = IconButtonDefaults.filledIconButtonColors(
+                            containerColor = MaterialTheme.colorScheme.tertiary,
+                            contentColor = MaterialTheme.colorScheme.onTertiary,
+                        ),
+                    ) {
+                        Icon(
+                            Icons.Default.Close,
+                            stringResource(R.string.conversion_loading_indicator_cancel),
+                        )
                     }
-                }
-                ResultMessageText(
-                    targetState.message,
-                    Modifier.testTag("geoShareResultAutomationCounter"),
-                )
-                FilledIconButton(
-                    onCancelOutput,
-                    Modifier.testTag("geoShareResultAutomationCancel"),
-                    colors = IconButtonDefaults.filledIconButtonColors(
-                        containerColor = MaterialTheme.colorScheme.tertiary,
-                        contentColor = MaterialTheme.colorScheme.onTertiary,
-                    ),
-                ) {
-                    Icon(
-                        Icons.Default.Close,
-                        stringResource(R.string.conversion_loading_indicator_cancel),
-                    )
                 }
             }
 
@@ -222,6 +153,7 @@ fun ResultTitle(
                 val notPurchased = AutomationFeature in billingFeatures &&
                     billingStatus !is BillingStatus.Loading &&
                     billingStatus !is BillingStatus.Purchased
+
                 Text(
                     stringResource(R.string.open_with),
                     style = MaterialTheme.typography.headlineSmall,
@@ -287,6 +219,207 @@ private fun RowScope.ResultMessageText(
     }
 }
 
+private sealed interface ResultMessage {
+    fun interface Error : ResultMessage {
+        @Composable
+        fun getText(appDetails: AppDetails): String
+    }
+
+    fun interface Loading : ResultMessage {
+        @Composable
+        fun getText(appDetails: AppDetails): String
+    }
+
+    fun interface Success : ResultMessage {
+        @Composable
+        fun getText(appDetails: AppDetails): String
+    }
+
+    interface Waiting : ResultMessage {
+        val delay: Duration
+
+        @Composable
+        fun getText(appDetails: AppDetails, counter: Duration): String
+    }
+}
+
+private fun OutputMessage.toResultMessage(): ResultMessage? =
+    when (this) {
+        is OutputMessage.AutomationError -> output.automationErrorMessage()
+        is OutputMessage.AutomationSuccess -> output.automationSuccessMessage()
+        is OutputMessage.AutomationWaiting -> output.automationWaitingMessage(delay)
+        is OutputMessage.Error -> output.errorMessage()
+        is OutputMessage.Exception -> ResultMessage.Error { text }
+        is OutputMessage.Loading -> ResultMessage.Error { text }
+        is OutputMessage.Success -> output.successMessage()
+    }
+
+private fun Output<*>.successMessage(): ResultMessage? =
+    when (category) {
+        OutputCategory.NOOP -> null
+        OutputCategory.COPY_COORDS, OutputCategory.COPY_LINK, OutputCategory.COPY_NAME -> ResultMessage.Success {
+            stringResource(R.string.copying_finished)
+        }
+
+        OutputCategory.OPEN_APP -> null
+        OutputCategory.SAVE_TO_CONTACT -> null
+        OutputCategory.SAVE_FILE -> ResultMessage.Success {
+            stringResource(R.string.conversion_succeeded_save_gpx_succeeded)
+        }
+
+        OutputCategory.SHARE_FILE, OutputCategory.SHARE_URI -> null
+    }
+
+private fun Output<*>.errorMessage(): ResultMessage? =
+    when (category) {
+        OutputCategory.NOOP -> null
+        OutputCategory.COPY_COORDS, OutputCategory.COPY_LINK, OutputCategory.COPY_NAME -> null
+        OutputCategory.OPEN_APP -> when (this) {
+            is ActivityOutput -> ResultMessage.Error { appDetails ->
+                stringResource(
+                    R.string.conversion_succeeded_open_app_failed,
+                    appDetails[activity.packageName]?.label.orEmpty(),
+                )
+            }
+
+            is BasicOutput, is FileOutput, is LocationActivityOutput -> null
+        }
+
+        OutputCategory.SAVE_TO_CONTACT -> ResultMessage.Error {
+            stringResource(R.string.output_save_to_contact_failed)
+        }
+
+        OutputCategory.SAVE_FILE -> ResultMessage.Error {
+            stringResource(R.string.conversion_succeeded_save_gpx_failed)
+        }
+
+        OutputCategory.SHARE_FILE -> ResultMessage.Error {
+            stringResource(R.string.output_gpx_route_share_failed)
+        }
+
+        OutputCategory.SHARE_URI -> ResultMessage.Error {
+            stringResource(R.string.conversion_succeeded_apps_not_found)
+        }
+    }
+
+private fun Output<*>.automationSuccessMessage(): ResultMessage? =
+    when (category) {
+        OutputCategory.NOOP -> null
+        OutputCategory.COPY_COORDS -> ResultMessage.Success {
+            stringResource(R.string.conversion_automation_copy_succeeded)
+        }
+
+        OutputCategory.COPY_LINK -> ResultMessage.Success {
+            stringResource(R.string.conversion_automation_copy_link_succeeded)
+        }
+
+        OutputCategory.COPY_NAME -> ResultMessage.Success {
+            stringResource(R.string.conversion_automation_copy_name_succeeded)
+        }
+
+        OutputCategory.OPEN_APP -> null
+        OutputCategory.SAVE_TO_CONTACT -> null
+        OutputCategory.SAVE_FILE -> ResultMessage.Success {
+            stringResource(R.string.conversion_automation_save_gpx_succeeded)
+        }
+
+        OutputCategory.SHARE_FILE -> ResultMessage.Success {
+            stringResource(R.string.output_gpx_route_share_automation_succeeded)
+        }
+
+        OutputCategory.SHARE_URI -> ResultMessage.Success {
+            stringResource(R.string.conversion_succeeded_apps_not_found)
+        }
+    }
+
+private fun Output<*>.automationErrorMessage(): ResultMessage? =
+    when (category) {
+        OutputCategory.NOOP -> null
+        OutputCategory.COPY_COORDS, OutputCategory.COPY_LINK, OutputCategory.COPY_NAME -> null
+        OutputCategory.OPEN_APP -> when (this) {
+            is ActivityOutput -> ResultMessage.Error { appDetails ->
+                stringResource(
+                    R.string.conversion_automation_open_app_failed,
+                    appDetails[activity.packageName]?.label.orEmpty(),
+                )
+            }
+
+            is BasicOutput, is FileOutput, is LocationActivityOutput -> null
+        }
+
+        OutputCategory.SAVE_TO_CONTACT -> ResultMessage.Error {
+            stringResource(R.string.output_save_to_contact_automation_failed)
+        }
+
+        OutputCategory.SAVE_FILE -> ResultMessage.Error {
+            stringResource(R.string.conversion_succeeded_save_gpx_failed)
+        }
+
+        OutputCategory.SHARE_FILE -> ResultMessage.Error {
+            stringResource(R.string.output_gpx_route_share_automation_failed)
+        }
+
+        OutputCategory.SHARE_URI -> ResultMessage.Error {
+            stringResource(R.string.conversion_automation_share_failed)
+        }
+    }
+
+private fun Output<*>.automationWaitingMessage(delay: Duration): ResultMessage? =
+    when (category) {
+        OutputCategory.NOOP -> null
+        OutputCategory.COPY_COORDS, OutputCategory.COPY_LINK, OutputCategory.COPY_NAME -> null
+        OutputCategory.OPEN_APP -> when (this) {
+            is ActivityOutput -> object : ResultMessage.Waiting {
+                override val delay = delay
+
+                @Composable
+                override fun getText(appDetails: AppDetails, counter: Duration) =
+                    counter.toInt(DurationUnit.SECONDS).let { counterSec ->
+                        pluralStringResource(
+                            R.plurals.conversion_automation_open_app_waiting,
+                            counterSec,
+                            appDetails[activity.packageName]?.label.orEmpty(),
+                            counterSec,
+                        )
+                    }
+            }
+
+            is BasicOutput, is FileOutput, is LocationActivityOutput -> null
+        }
+
+        OutputCategory.SAVE_TO_CONTACT -> null
+
+        OutputCategory.SAVE_FILE -> object : ResultMessage.Waiting {
+            override val delay = delay
+
+            @Composable
+            override fun getText(appDetails: AppDetails, counter: Duration) =
+                counter.toInt(DurationUnit.SECONDS).let { counterSec ->
+                    pluralStringResource(R.plurals.conversion_automation_save_gpx_waiting, counterSec, counterSec)
+                }
+        }
+
+        OutputCategory.SHARE_FILE -> object : ResultMessage.Waiting {
+            override val delay = delay
+
+            @Composable
+            override fun getText(appDetails: AppDetails, counter: Duration) =
+                counter.toInt(DurationUnit.SECONDS).let { counterSec ->
+                    pluralStringResource(R.plurals.output_gpx_route_share_automation_waiting, counterSec, counterSec)
+                }
+        }
+
+        OutputCategory.SHARE_URI -> object : ResultMessage.Waiting {
+            override val delay = delay
+
+            @Composable
+            override fun getText(appDetails: AppDetails, counter: Duration) =
+                counter.toInt(DurationUnit.SECONDS).let { counterSec ->
+                    pluralStringResource(R.plurals.conversion_automation_share_waiting, counterSec, counterSec)
+                }
+        }
+    }
+
 // Previews
 
 @Preview(showBackground = true)
@@ -295,7 +428,7 @@ private fun OutputCompletedPreview() {
     AppTheme {
         Surface {
             ResultTitle(
-                outputState = MutableStateFlow(OutputState.Initial),
+                outputMessage = MutableStateFlow(null),
                 appDetails = MutableStateFlow(emptyMap()),
                 billingFeatures = listOf(AutomationFeature, CustomLinkFeature),
                 billingStatus = MutableStateFlow(
@@ -308,6 +441,7 @@ private fun OutputCompletedPreview() {
                 ),
                 animationsEnabled = false,
                 onCancelOutput = {},
+                onDismissMessage = {},
                 onNavigateToUserPreferencesScreen = {},
             )
         }
@@ -320,7 +454,7 @@ private fun DarkOutputCompletedPreview() {
     AppTheme {
         Surface {
             ResultTitle(
-                outputState = MutableStateFlow(OutputState.Initial),
+                outputMessage = MutableStateFlow(null),
                 appDetails = MutableStateFlow(emptyMap()),
                 billingFeatures = listOf(AutomationFeature, CustomLinkFeature),
                 billingStatus = MutableStateFlow(
@@ -333,6 +467,7 @@ private fun DarkOutputCompletedPreview() {
                 ),
                 animationsEnabled = false,
                 onCancelOutput = {},
+                onDismissMessage = {},
                 onNavigateToUserPreferencesScreen = {},
             )
         }
@@ -341,17 +476,18 @@ private fun DarkOutputCompletedPreview() {
 
 @Preview(showBackground = true)
 @Composable
-private fun OutputCompletedFeatureNotAvailablePreview() {
+private fun DefaultPreview() {
     AppTheme {
         Surface {
             Column {
                 ResultTitle(
-                    outputState = MutableStateFlow(OutputState.Initial),
+                    outputMessage = MutableStateFlow(null),
                     appDetails = MutableStateFlow(emptyMap()),
                     billingFeatures = listOf(AutomationFeature, CustomLinkFeature),
                     billingStatus = MutableStateFlow(BillingStatus.NotPurchased),
                     animationsEnabled = false,
                     onCancelOutput = {},
+                    onDismissMessage = {},
                     onNavigateToUserPreferencesScreen = {},
                 )
                 Spacer(Modifier.height(15.dp))
@@ -362,17 +498,18 @@ private fun OutputCompletedFeatureNotAvailablePreview() {
 
 @Preview(showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
-private fun DarkOutputCompletedFeatureNotAvailablePreview() {
+private fun DarkPreview() {
     AppTheme {
         Surface {
             Column {
                 ResultTitle(
-                    outputState = MutableStateFlow(OutputState.Initial),
+                    outputMessage = MutableStateFlow(null),
                     appDetails = MutableStateFlow(emptyMap()),
                     billingFeatures = listOf(AutomationFeature, CustomLinkFeature),
                     billingStatus = MutableStateFlow(BillingStatus.NotPurchased),
                     animationsEnabled = false,
                     onCancelOutput = {},
+                    onDismissMessage = {},
                     onNavigateToUserPreferencesScreen = {},
                 )
                 Spacer(Modifier.height(15.dp))
@@ -383,7 +520,7 @@ private fun DarkOutputCompletedFeatureNotAvailablePreview() {
 
 @Preview(showBackground = true)
 @Composable
-private fun OutputWaitingPreview() {
+private fun AutomationWaitingPreview() {
     AppTheme {
         Surface {
             val context = LocalContext.current
@@ -398,7 +535,7 @@ private fun OutputWaitingPreview() {
                 uriQuote,
             )
             ResultTitle(
-                outputState = MutableStateFlow(OutputWaiting(output,  isAutomation = true, delay = 3.seconds)),
+                outputMessage = MutableStateFlow(OutputMessage.AutomationWaiting(output, delay = 3.seconds)),
                 appDetails = MutableStateFlow(getFakeAppDetails(context)),
                 billingFeatures = listOf(AutomationFeature, CustomLinkFeature),
                 billingStatus = MutableStateFlow(
@@ -411,6 +548,7 @@ private fun OutputWaitingPreview() {
                 ),
                 animationsEnabled = false,
                 onCancelOutput = {},
+                onDismissMessage = {},
                 onNavigateToUserPreferencesScreen = {},
             )
         }
@@ -419,7 +557,7 @@ private fun OutputWaitingPreview() {
 
 @Preview(showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
-private fun DarkOutputWaitingPreview() {
+private fun DarkAutomationWaitingPreview() {
     AppTheme {
         Surface {
             val context = LocalContext.current
@@ -434,7 +572,7 @@ private fun DarkOutputWaitingPreview() {
                 uriQuote,
             )
             ResultTitle(
-                outputState = MutableStateFlow(OutputWaiting(output, isAutomation = false, delay = 3.seconds)),
+                outputMessage = MutableStateFlow(OutputMessage.AutomationWaiting(output, delay = 3.seconds)),
                 appDetails = MutableStateFlow(getFakeAppDetails(context)),
                 billingFeatures = listOf(AutomationFeature, CustomLinkFeature),
                 billingStatus = MutableStateFlow(
@@ -447,6 +585,7 @@ private fun DarkOutputWaitingPreview() {
                 ),
                 animationsEnabled = false,
                 onCancelOutput = {},
+                onDismissMessage = {},
                 onNavigateToUserPreferencesScreen = {},
             )
         }
@@ -455,21 +594,16 @@ private fun DarkOutputWaitingPreview() {
 
 @Preview(showBackground = true)
 @Composable
-private fun LocationPermissionReceivedPreview() {
+private fun LoadingPreview() {
     AppTheme {
         Surface {
             val context = LocalContext.current
-            val geometries = Geometries(context)
-            val coordinateConverter = CoordinateConverter(geometries)
-            val point = WGS84Point(NaivePoint.example)
-            val output = OpenRouteOnePointGpxOutput(
-                point,
-                FileActivity(PackageNames.TOMTOM, FileType.GPX_ONE_POINT),
-                coordinateConverter,
-                FakeLog,
-            )
             ResultTitle(
-                outputState = MutableStateFlow(LocationPermissionReceived(output, isAutomation = false)),
+                outputMessage = MutableStateFlow(
+                    OutputMessage.Loading(
+                        stringResource(R.string.conversion_succeeded_location_loading_indicator_title)
+                    )
+                ),
                 appDetails = MutableStateFlow(getFakeAppDetails(context)),
                 billingFeatures = listOf(AutomationFeature, CustomLinkFeature),
                 billingStatus = MutableStateFlow(
@@ -482,6 +616,7 @@ private fun LocationPermissionReceivedPreview() {
                 ),
                 animationsEnabled = false,
                 onCancelOutput = {},
+                onDismissMessage = {},
                 onNavigateToUserPreferencesScreen = {},
             )
         }
@@ -490,21 +625,16 @@ private fun LocationPermissionReceivedPreview() {
 
 @Preview(showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
-private fun DarkLocationPermissionReceivedPreview() {
+private fun DarkLoadingPreview() {
     AppTheme {
         Surface {
             val context = LocalContext.current
-            val geometries = Geometries(context)
-            val coordinateConverter = CoordinateConverter(geometries)
-            val point = WGS84Point(NaivePoint.example)
-            val output = OpenRouteOnePointGpxOutput(
-                point,
-                FileActivity(PackageNames.TOMTOM, FileType.GPX_ONE_POINT),
-                coordinateConverter,
-                FakeLog,
-            )
             ResultTitle(
-                outputState = MutableStateFlow(LocationPermissionReceived(output, isAutomation = false)),
+                outputMessage = MutableStateFlow(
+                    OutputMessage.Loading(
+                        stringResource(R.string.conversion_succeeded_location_loading_indicator_title)
+                    )
+                ),
                 appDetails = MutableStateFlow(getFakeAppDetails(context)),
                 billingFeatures = listOf(AutomationFeature, CustomLinkFeature),
                 billingStatus = MutableStateFlow(
@@ -517,6 +647,7 @@ private fun DarkLocationPermissionReceivedPreview() {
                 ),
                 animationsEnabled = false,
                 onCancelOutput = {},
+                onDismissMessage = {},
                 onNavigateToUserPreferencesScreen = {},
             )
         }
@@ -525,7 +656,7 @@ private fun DarkLocationPermissionReceivedPreview() {
 
 @Preview(showBackground = true)
 @Composable
-private fun SucceededPreview() {
+private fun SuccessPreview() {
     AppTheme {
         Surface {
             val context = LocalContext.current
@@ -534,7 +665,7 @@ private fun SucceededPreview() {
             val points = persistentListOf(WGS84Point(NaivePoint.example))
             val output = SavePointsGpxOutput(points, coordinateConverter)
             ResultTitle(
-                outputState = MutableStateFlow(OutputSucceeded(output, OutputResult.SUCCEEDED)),
+                outputMessage = MutableStateFlow(OutputMessage.Success(output)),
                 appDetails = MutableStateFlow(getFakeAppDetails(context)),
                 billingFeatures = listOf(AutomationFeature, CustomLinkFeature),
                 billingStatus = MutableStateFlow(
@@ -547,6 +678,7 @@ private fun SucceededPreview() {
                 ),
                 animationsEnabled = false,
                 onCancelOutput = {},
+                onDismissMessage = {},
                 onNavigateToUserPreferencesScreen = {},
             )
         }
@@ -555,7 +687,7 @@ private fun SucceededPreview() {
 
 @Preview(showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
-private fun DarkSucceededPreview() {
+private fun DarkSuccessPreview() {
     AppTheme {
         Surface {
             val context = LocalContext.current
@@ -564,7 +696,7 @@ private fun DarkSucceededPreview() {
             val points = persistentListOf(WGS84Point(NaivePoint.example))
             val output = SavePointsGpxOutput(points, coordinateConverter)
             ResultTitle(
-                outputState = MutableStateFlow(OutputSucceeded(output, OutputResult.SUCCEEDED)),
+                outputMessage = MutableStateFlow(OutputMessage.Success(output)),
                 appDetails = MutableStateFlow(getFakeAppDetails(context)),
                 billingFeatures = listOf(AutomationFeature, CustomLinkFeature),
                 billingStatus = MutableStateFlow(
@@ -577,6 +709,7 @@ private fun DarkSucceededPreview() {
                 ),
                 animationsEnabled = false,
                 onCancelOutput = {},
+                onDismissMessage = {},
                 onNavigateToUserPreferencesScreen = {},
             )
         }
@@ -585,7 +718,7 @@ private fun DarkSucceededPreview() {
 
 @Preview(showBackground = true)
 @Composable
-private fun FailedPreview() {
+private fun ErrorPreview() {
     AppTheme {
         Surface {
             val context = LocalContext.current
@@ -594,7 +727,7 @@ private fun FailedPreview() {
             val points = persistentListOf(WGS84Point(NaivePoint.example))
             val output = SavePointsGpxOutput(points, coordinateConverter)
             ResultTitle(
-                outputState = MutableStateFlow(OutputFailed(output)),
+                outputMessage = MutableStateFlow(OutputMessage.Error(output)),
                 appDetails = MutableStateFlow(getFakeAppDetails(context)),
                 billingFeatures = listOf(AutomationFeature, CustomLinkFeature),
                 billingStatus = MutableStateFlow(
@@ -607,6 +740,7 @@ private fun FailedPreview() {
                 ),
                 animationsEnabled = false,
                 onCancelOutput = {},
+                onDismissMessage = {},
                 onNavigateToUserPreferencesScreen = {},
             )
         }
@@ -615,7 +749,7 @@ private fun FailedPreview() {
 
 @Preview(showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
-private fun DarkFailedPreview() {
+private fun DarkErrorPreview() {
     AppTheme {
         Surface {
             val context = LocalContext.current
@@ -624,7 +758,7 @@ private fun DarkFailedPreview() {
             val points = persistentListOf(WGS84Point(NaivePoint.example))
             val output = SavePointsGpxOutput(points, coordinateConverter)
             ResultTitle(
-                outputState = MutableStateFlow(OutputFailed(output)),
+                outputMessage = MutableStateFlow(OutputMessage.Error(output)),
                 appDetails = MutableStateFlow(getFakeAppDetails(context)),
                 billingFeatures = listOf(AutomationFeature, CustomLinkFeature),
                 billingStatus = MutableStateFlow(
@@ -637,6 +771,7 @@ private fun DarkFailedPreview() {
                 ),
                 animationsEnabled = false,
                 onCancelOutput = {},
+                onDismissMessage = {},
                 onNavigateToUserPreferencesScreen = {},
             )
         }

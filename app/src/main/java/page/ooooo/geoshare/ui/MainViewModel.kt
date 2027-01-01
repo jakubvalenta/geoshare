@@ -57,10 +57,6 @@ import page.ooooo.geoshare.data.outputs.Output
 import page.ooooo.geoshare.data.outputs.OutputResult
 import page.ooooo.geoshare.data.preferences.FinishPreference
 import page.ooooo.geoshare.data.preferences.shouldAppFinish
-import page.ooooo.geoshare.data.state.OutputCompleted
-import page.ooooo.geoshare.data.state.OutputReady
-import page.ooooo.geoshare.data.state.OutputState
-import page.ooooo.geoshare.data.state.OutputStateContext
 import page.ooooo.geoshare.data.state.ActivityOutputReady
 import page.ooooo.geoshare.data.state.AppFinishRequested
 import page.ooooo.geoshare.data.state.AutomationRequested
@@ -78,6 +74,14 @@ import page.ooooo.geoshare.data.state.LocationPermissionReceived
 import page.ooooo.geoshare.data.state.LocationRationaleConfirmed
 import page.ooooo.geoshare.data.state.LocationRationaleShown
 import page.ooooo.geoshare.data.state.LocationReceived
+import page.ooooo.geoshare.data.state.ManualConversionState
+import page.ooooo.geoshare.data.state.ManualOutputState
+import page.ooooo.geoshare.data.state.OutputCompleted
+import page.ooooo.geoshare.data.state.OutputException
+import page.ooooo.geoshare.data.state.OutputMessage
+import page.ooooo.geoshare.data.state.OutputReady
+import page.ooooo.geoshare.data.state.OutputState
+import page.ooooo.geoshare.data.state.OutputStateContext
 import page.ooooo.geoshare.data.state.SourceReceived
 import page.ooooo.geoshare.data.state.StateLog
 import page.ooooo.geoshare.data.state.append
@@ -228,14 +232,14 @@ class MainViewModel @Inject constructor(
         transitionConversion(clearLog = true) { SourceReceived(newSource) }
     }
 
-    fun grant(doNotAsk: Boolean) {
-        (_conversionState.value as? ConversionState.HasPermission)?.apply {
+    fun grantConversion(doNotAsk: Boolean) {
+        (_conversionState.value as? ManualConversionState.HasPermission)?.apply {
             transitionConversion { grant(conversionStateContext, doNotAsk) }
         }
     }
 
-    fun deny(doNotAsk: Boolean) {
-        (_conversionState.value as? ConversionState.HasPermission)?.apply {
+    fun denyConversion(doNotAsk: Boolean) {
+        (_conversionState.value as? ManualConversionState.HasPermission)?.apply {
             transitionConversion { deny(conversionStateContext, doNotAsk) }
         }
     }
@@ -268,11 +272,15 @@ class MainViewModel @Inject constructor(
     // Output
 
     private var _outputState: MutableStateFlow<OutputState> = MutableStateFlow(OutputState.Initial)
-    val outputState: StateFlow<OutputState> = _outputState.asStateFlow()
+    val manualOutputState: StateFlow<ManualOutputState> = _outputState
+        .filterIsInstance<ManualOutputState>()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), OutputState.Initial)
     private var outputJob: Job? = null
     private val outputExceptionHandler = CoroutineExceptionHandler { _, tr ->
         log.e(TAG, "Exception when transitioning output state", tr)
-        val newState = OutputCompleted(OutputResult.FAILED)
+        val newState = OutputException(
+            text = conversionStateContext.resources.getString(R.string.conversion_failed_reason_exception),
+        )
         _outputState.value = newState
     }
 
@@ -322,13 +330,13 @@ class MainViewModel @Inject constructor(
     }
 
     fun grantOutput(doNotAsk: Boolean) {
-        (_outputState.value as? OutputState.HasPermission)?.apply {
+        (_outputState.value as? ManualOutputState.HasPermission)?.apply {
             transitionOutput { grant(outputStateContext, doNotAsk) }
         }
     }
 
     fun denyOutput(doNotAsk: Boolean) {
-        (_outputState.value as? OutputState.HasPermission)?.apply {
+        (_outputState.value as? ManualOutputState.HasPermission)?.apply {
             transitionOutput { deny(outputStateContext, doNotAsk) }
         }
     }
@@ -379,7 +387,7 @@ class MainViewModel @Inject constructor(
 
     fun cancelFileUriRequest() {
         (_outputState.value as? FileUriRequested)?.apply {
-            transitionOutput { OutputCompleted(OutputResult.FAILED) }
+            transitionOutput { OutputCompleted(output, OutputResult.FAILED, isAutomation) }
         }
     }
 
@@ -414,8 +422,26 @@ class MainViewModel @Inject constructor(
 
     fun cancelLocationFinding() {
         (_outputState.value as? LocationPermissionReceived)?.apply {
-            transitionOutput { OutputCompleted(OutputResult.FAILED) }
+            transitionOutput { OutputCompleted(output, OutputResult.FAILED, isAutomation) }
         }
+    }
+
+    // Output message
+
+    private val _outputMessage: MutableStateFlow<OutputMessage?> = MutableStateFlow(null)
+    val outputMessage: StateFlow<OutputMessage?> = _outputMessage.asStateFlow()
+
+    init {
+        // Show output message
+        _outputState
+            .onEach { outputState ->
+                _outputMessage.value = (outputState as? OutputState.HasMessage)?.getMessage(outputStateContext)
+            }
+            .launchIn(viewModelScope)
+    }
+
+    fun dismissOutputMessage() {
+        _outputMessage.value = null
     }
 
     // Result

@@ -9,6 +9,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.timeout
+import page.ooooo.geoshare.R
 import page.ooooo.geoshare.data.LinkRepository
 import page.ooooo.geoshare.data.UserPreferenceRepository
 import page.ooooo.geoshare.data.billing.AutomationFeature
@@ -19,12 +20,12 @@ import page.ooooo.geoshare.data.geo.Point
 import page.ooooo.geoshare.data.geo.Points
 import page.ooooo.geoshare.data.log.DefaultLog
 import page.ooooo.geoshare.data.log.Log
-import page.ooooo.geoshare.data.outputs.OutputResult
 import page.ooooo.geoshare.data.outputs.ActivityOutput
 import page.ooooo.geoshare.data.outputs.BasicOutput
 import page.ooooo.geoshare.data.outputs.FileOutput
 import page.ooooo.geoshare.data.outputs.LocationActivityOutput
 import page.ooooo.geoshare.data.outputs.Output
+import page.ooooo.geoshare.data.outputs.OutputResult
 import page.ooooo.geoshare.data.preferences.ActivityPointAutomation
 import page.ooooo.geoshare.data.preferences.ActivityPointsAutomation
 import page.ooooo.geoshare.data.preferences.Automation
@@ -41,13 +42,24 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
 sealed interface OutputState : State<OutputStateContext> {
-    interface HasPermission : State.HasPermission<OutputStateContext> {
-        override suspend fun grant(stateContext: OutputStateContext, doNotAsk: Boolean): OutputState
-        override suspend fun deny(stateContext: OutputStateContext, doNotAsk: Boolean): OutputState
+    interface HasMessage {
+        fun getMessage(stateContext: OutputStateContext): OutputMessage
     }
 
-    data object Initial : OutputState {
+    data object Initial : ManualOutputState {
         override fun toString() = "Initial"
+    }
+}
+
+sealed interface AutomaticOutputState : OutputState
+
+sealed interface ManualOutputState : OutputState {
+    @Suppress("SameReturnValue")
+    override suspend fun transition(stateContext: OutputStateContext): OutputState? = null
+
+    interface HasPermission {
+        suspend fun grant(stateContext: OutputStateContext, doNotAsk: Boolean): OutputState
+        suspend fun deny(stateContext: OutputStateContext, doNotAsk: Boolean): OutputState
     }
 }
 
@@ -60,10 +72,20 @@ data class OutputStateContext(
     val userPreferenceRepository: UserPreferenceRepository,
 )
 
+sealed interface OutputMessage {
+    data class AutomationError(val output: Output<*>) : OutputMessage
+    data class AutomationSuccess(val output: Output<*>) : OutputMessage
+    data class AutomationWaiting(val output: Output<*>, val delay: Duration) : OutputMessage
+    data class Error(val output: Output<*>) : OutputMessage
+    data class Exception(val text: String) : OutputMessage
+    data class Loading(val text: String) : OutputMessage
+    data class Success(val output: Output<*>) : OutputMessage
+}
+
 data class AutomationRequested(
     val points: Points,
     val billingStatusTimeout: Duration = 3.seconds,
-) : OutputState {
+) : AutomaticOutputState {
     @OptIn(FlowPreview::class)
     override suspend fun transition(stateContext: OutputStateContext): OutputState? {
         val lastPoint = points.lastOrNull() ?: return null
@@ -132,7 +154,7 @@ data class AutomationRequested(
             ) ?: return null
             if (automation is Automation.HasDelay) {
                 val delay = stateContext.userPreferenceRepository.getValue(AutomationDelayPreference)
-                return OutputWaiting(output, isAutomation = true, delay = delay)
+                return AutomationWaiting(output, delay = delay)
             }
             return OutputReady(output, isAutomation = true)
         }
@@ -146,27 +168,31 @@ data class AutomationRequested(
     }
 }
 
-data class OutputWaiting(
+data class AutomationWaiting(
     val output: Output<*>,
-    @Suppress("SameParameterValue") val isAutomation: Boolean,
     val delay: Duration,
-) : OutputState {
+) : AutomaticOutputState, OutputState.HasMessage {
+    override fun getMessage(stateContext: OutputStateContext) =
+        // TODO Test
+        OutputMessage.AutomationWaiting(output, delay)
+
     override suspend fun transition(stateContext: OutputStateContext): OutputState = try {
         if (delay.isPositive()) {
             delay(delay)
         }
-        OutputReady(output, isAutomation)
+        OutputReady(output, isAutomation = true)
     } catch (_: CancellationException) {
-        OutputCompleted(OutputResult.FAILED)
+        // TODO Don't show error message when cancelling automation
+        OutputCompleted(output, OutputResult.FAILED, isAutomation = true)
     }
 
-    override fun toString() = "OutputWaiting(output=$output, isAutomation=$isAutomation, delay=$delay)"
+    override fun toString() = "AutomationWaiting(output=$output, delay=$delay)"
 }
 
 data class OutputReady(
     val output: Output<*>,
     val isAutomation: Boolean,
-) : OutputState {
+) : AutomaticOutputState {
     override suspend fun transition(stateContext: OutputStateContext): OutputState = when (output) {
         is BasicOutput -> BasicOutputReady(output, isAutomation)
         is ActivityOutput -> ActivityOutputReady(output, isAutomation)
@@ -180,9 +206,9 @@ data class OutputReady(
 data class ActivityOutputReady(
     val output: ActivityOutput<*>,
     val isAutomation: Boolean,
-) : OutputState {
+) : ManualOutputState {
     suspend fun execute(context: Context): OutputState =
-        OutputExecuted(output, output.execute(context), isAutomation = isAutomation)
+        OutputCompleted(output, output.execute(context), isAutomation)
 
     override fun toString() = "ActivityOutputReady(output=$output, isAutomation=$isAutomation)"
 }
@@ -190,9 +216,9 @@ data class ActivityOutputReady(
 data class BasicOutputReady(
     val output: BasicOutput<*>,
     val isAutomation: Boolean,
-) : OutputState {
+) : ManualOutputState {
     suspend fun execute(context: Context): OutputState =
-        OutputExecuted(output, output.execute(context), isAutomation = isAutomation)
+        OutputCompleted(output, output.execute(context), isAutomation)
 
     override fun toString() = "BasicOutputReady(output=$output, isAutomation=$isAutomation)"
 }
@@ -201,9 +227,9 @@ data class FileOutputReady(
     val output: FileOutput<*>,
     val isAutomation: Boolean,
     val uri: Uri,
-) : OutputState {
+) : ManualOutputState {
     suspend fun execute(context: Context): OutputState =
-        OutputExecuted(output, output.execute(uri, context), isAutomation = isAutomation)
+        OutputCompleted(output, output.execute(uri, context), isAutomation)
 
     override fun toString() = "FileOutputReady(output=$output, isAutomation=$isAutomation, uri=$uri)"
 }
@@ -212,132 +238,69 @@ data class LocationActivityOutputReady(
     val output: LocationActivityOutput<*>,
     val isAutomation: Boolean,
     val location: Point,
-) : OutputState {
+) : ManualOutputState {
     suspend fun execute(context: Context): OutputState =
-        OutputExecuted(output, output.execute(location, context), isAutomation = isAutomation)
+        OutputCompleted(output, output.execute(location, context), isAutomation)
 
     override fun toString() =
         "LocationActivityOutputReady(output=$output, isAutomation=$isAutomation, location=$location)"
 }
 
-data class OutputExecuted(
+data class OutputCompleted(
     val output: Output<*>,
     val result: OutputResult,
     val isAutomation: Boolean,
-) : OutputState {
-    override suspend fun transition(stateContext: OutputStateContext): OutputState =
-        if (!isAutomation) {
-            when (result) {
-                OutputResult.SUCCEEDED, OutputResult.SUCCEEDED_AND_OPENED_APP ->
-                    OutputSucceeded(output, result)
-
-                OutputResult.FAILED ->
-                    OutputFailed(output)
+) : ManualOutputState, OutputState.HasMessage {
+    override fun getMessage(stateContext: OutputStateContext) =
+        // TODO Test
+        when (result) {
+            OutputResult.SUCCEEDED, OutputResult.SUCCEEDED_AND_OPENED_APP -> if (isAutomation) {
+                OutputMessage.AutomationSuccess(output)
+            } else {
+                OutputMessage.Success(output)
             }
-        } else {
-            when (result) {
-                OutputResult.SUCCEEDED, OutputResult.SUCCEEDED_AND_OPENED_APP ->
-                    OutputAutomationSucceeded(output, result)
 
-                OutputResult.FAILED ->
-                    OutputAutomationFailed(output)
+            OutputResult.FAILED -> if (isAutomation) {
+                OutputMessage.AutomationError(output)
+            } else {
+                OutputMessage.Error(output)
             }
         }
 
-    override fun toString() = "OutputExecuted(output=$output, result=$result, isAutomation=$isAutomation)"
+    override fun toString() = "OutputCompleted(output=$output, result=$result, isAutomation=$isAutomation)"
 }
 
-data class OutputSucceeded(
-    val output: Output<*>,
-    val result: OutputResult,
-) : OutputState {
-    override suspend fun transition(stateContext: OutputStateContext): OutputState {
-        try {
-            delay(3.seconds)
-        } catch (_: CancellationException) {
-            // Do nothing
-        }
-        return OutputCompleted(result)
-    }
+data class OutputException(val text: String) : ManualOutputState, OutputState.HasMessage {
+    override fun getMessage(stateContext: OutputStateContext) =
+        // TODO Test
+        OutputMessage.Exception(text)
 
-    override fun toString() = "OutputSucceeded(output=$output, result=$result)"
-}
-
-data class OutputAutomationSucceeded(
-    val output: Output<*>,
-    val result: OutputResult,
-) : OutputState {
-    override suspend fun transition(stateContext: OutputStateContext): OutputState {
-        try {
-            delay(3.seconds)
-        } catch (_: CancellationException) {
-            // Do nothing
-        }
-        return OutputCompleted(result)
-    }
-
-    override fun toString() = "OutputAutomationSucceeded(output=$output, result=$result)"
-}
-
-data class OutputFailed(
-    val output: Output<*>,
-) : OutputState {
-    override suspend fun transition(stateContext: OutputStateContext): OutputState {
-        try {
-            delay(3.seconds)
-        } catch (_: CancellationException) {
-            // Do nothing
-        }
-        return OutputCompleted(OutputResult.FAILED)
-    }
-
-    override fun toString() = "OutputFailed(output=$output)"
-}
-
-data class OutputAutomationFailed(
-    val output: Output<*>,
-) : OutputState {
-    override suspend fun transition(stateContext: OutputStateContext): OutputState {
-        try {
-            delay(3.seconds)
-        } catch (_: CancellationException) {
-            // Do nothing
-        }
-        return OutputCompleted(OutputResult.FAILED)
-    }
-
-    override fun toString() = "OutputAutomationFailed(output=$output)"
-}
-
-data class OutputCompleted(
-    val result: OutputResult,
-) : OutputState {
-    override fun toString() = "OutputCompleted(result=$result)"
+    override fun toString() = "OutputException(text=$text)"
 }
 
 data class FileUriRequested(
     val output: FileOutput<*>,
     val isAutomation: Boolean,
-) : OutputState {
+) : ManualOutputState {
     override fun toString() = "FileUriRequested(output=$output, isAutomation=$isAutomation)"
 }
 
 data class LocationRationaleRequested(
     val output: LocationActivityOutput<*>,
     val isAutomation: Boolean,
-) : OutputState {
+) : ManualOutputState {
     override fun toString() = "LocationRationaleRequested(output=$output, isAutomation=$isAutomation)"
 }
 
 data class LocationRationaleShown(
     val output: LocationActivityOutput<*>,
     val isAutomation: Boolean,
-) : OutputState, OutputState.HasPermission {
+) : ManualOutputState, ManualOutputState.HasPermission {
     override suspend fun grant(stateContext: OutputStateContext, doNotAsk: Boolean): OutputState =
         LocationRationaleConfirmed(output, isAutomation)
 
     override suspend fun deny(stateContext: OutputStateContext, doNotAsk: Boolean): OutputState =
-        OutputCompleted(OutputResult.FAILED)
+        OutputCompleted(output, OutputResult.FAILED, isAutomation)
 
     override fun toString() = "LocationRationaleShown(output=$output, isAutomation=$isAutomation)"
 }
@@ -345,14 +308,20 @@ data class LocationRationaleShown(
 data class LocationRationaleConfirmed(
     val output: LocationActivityOutput<*>,
     val isAutomation: Boolean,
-) : OutputState {
+) : ManualOutputState {
     override fun toString() = "LocationRationaleConfirmed(output=$output, isAutomation=$isAutomation)"
 }
 
 data class LocationPermissionReceived(
     val output: LocationActivityOutput<*>,
     val isAutomation: Boolean,
-) : OutputState {
+) : ManualOutputState, OutputState.HasMessage {
+    override fun getMessage(stateContext: OutputStateContext) =
+        // TODO Test
+        OutputMessage.Loading(
+            stateContext.context.resources.getString(R.string.conversion_succeeded_location_loading_indicator_title)
+        )
+
     override fun toString() = "LocationPermissionReceived(output=$output, isAutomation=$isAutomation)"
 }
 
@@ -360,9 +329,11 @@ data class LocationReceived(
     val output: LocationActivityOutput<*>,
     val isAutomation: Boolean,
     val location: Point?,
-) : OutputState {
+) : AutomaticOutputState {
     override suspend fun transition(stateContext: OutputStateContext): OutputState = if (location == null) {
-        LocationFindingFailed(OutputResult.FAILED)
+        OutputException(
+            text = stateContext.context.resources.getString(R.string.conversion_succeeded_location_failed),
+        )
     } else {
         LocationActivityOutputReady(output, isAutomation, location)
     }
@@ -370,19 +341,6 @@ data class LocationReceived(
     override fun toString() = "LocationReceived(output=$output, isAutomation=$isAutomation, location=$location)"
 }
 
-data class LocationFindingFailed(val result: OutputResult) : OutputState {
-    override suspend fun transition(stateContext: OutputStateContext): OutputState {
-        try {
-            delay(3.seconds)
-        } catch (_: CancellationException) {
-            // Do nothing
-        }
-        return OutputCompleted(result)
-    }
-
-    override fun toString() = "LocationFindingFailed(result=$result)"
-}
-
-data object AppFinishRequested : OutputState {
+data object AppFinishRequested : ManualOutputState {
     override fun toString() = "AppFinishRequested"
 }

@@ -34,9 +34,7 @@ import java.net.MalformedURLException
 import kotlin.coroutines.CoroutineContext
 import kotlin.time.Duration.Companion.milliseconds
 
-interface ConversionState : State<ConversionStateContext> {
-    override suspend fun transition(stateContext: ConversionStateContext): ConversionState? = null
-
+sealed interface ConversionState : State<ConversionStateContext> {
     interface HasSource {
         val source: String
     }
@@ -65,17 +63,24 @@ interface ConversionState : State<ConversionStateContext> {
         val points: Points
     }
 
-    interface HasPermission : State.HasPermission<ConversionStateContext> {
-        override suspend fun grant(stateContext: ConversionStateContext, doNotAsk: Boolean): ConversionState
-        override suspend fun deny(stateContext: ConversionStateContext, doNotAsk: Boolean): ConversionState
-    }
-
     interface HasAttempt : HasSource {
         val lastAttempt: Attempt<RecoverableNetworkException>?
     }
 
-    data object Initial : ConversionState {
+    data object Initial : ManualConversionState {
         override fun toString() = "Initial"
+    }
+}
+
+sealed interface AutomaticConversionState : ConversionState
+
+sealed interface ManualConversionState : ConversionState {
+    @Suppress("SameReturnValue")
+    override suspend fun transition(stateContext: ConversionStateContext): ConversionState? = null
+
+    interface HasPermission {
+        suspend fun grant(stateContext: ConversionStateContext, doNotAsk: Boolean): ConversionState
+        suspend fun deny(stateContext: ConversionStateContext, doNotAsk: Boolean): ConversionState
     }
 }
 
@@ -92,7 +97,7 @@ typealias Results = Map<MatchedInput<*>, ParseResult.Success>
 
 data class SourceReceived(
     override val source: String,
-) : ConversionState, ConversionState.HasSource {
+) : AutomaticConversionState, ConversionState.HasSource {
     override suspend fun transition(stateContext: ConversionStateContext): ConversionState {
         if (source.isEmpty()) {
             return ConversionFailed(
@@ -120,7 +125,7 @@ data class InputMatched(
     override val matchedInput: MatchedInput<*>,
     val permission: Permission? = null,
     val results: Results = emptyMap(),
-) : ConversionState, ConversionState.HasSource, ConversionState.HasMatchedInput {
+) : AutomaticConversionState, ConversionState.HasSource, ConversionState.HasMatchedInput {
     override suspend fun transition(stateContext: ConversionStateContext): ConversionState {
         if ((matchedInput.input as? Input.HasCache)?.cacheEnabled == true) {
             stateContext.cache?.get(source, matchedInput.id)?.let { cachedResult ->
@@ -155,7 +160,11 @@ data class PermissionRequested(
     override val source: String,
     override val matchedInput: MatchedInput<*>,
     val results: Results = emptyMap(),
-) : ConversionState, ConversionState.HasPermission, ConversionState.HasSource, ConversionState.HasMatchedInput {
+) : ManualConversionState,
+    ManualConversionState.HasPermission,
+    ConversionState.HasSource,
+    ConversionState.HasMatchedInput {
+
     override suspend fun grant(stateContext: ConversionStateContext, doNotAsk: Boolean): ConversionState {
         if (doNotAsk) {
             stateContext.userPreferenceRepository.setValue(ConnectionPermissionPreference, Permission.ALWAYS)
@@ -178,7 +187,7 @@ data class PermissionGranted(
     override val matchedInput: MatchedInput<*>,
     val permission: Permission?,
     val results: Results = emptyMap(),
-) : ConversionState, ConversionState.HasSource, ConversionState.HasMatchedInput {
+) : AutomaticConversionState, ConversionState.HasSource, ConversionState.HasMatchedInput {
     override suspend fun transition(stateContext: ConversionStateContext): ConversionState =
         when (matchedInput.input) {
             is BasicInput ->
@@ -217,7 +226,7 @@ data class PermissionGrantedBasicInput(
     override val lastAttempt: Attempt<RecoverableNetworkException>? = null,
     val maxAttempts: Int = 10,
     val dispatcher: CoroutineContext = Dispatchers.Default,
-) : ConversionState, ConversionState.HasSource, ConversionState.HasDescription, ConversionState.HasAttempt {
+) : AutomaticConversionState, ConversionState.HasSource, ConversionState.HasDescription, ConversionState.HasAttempt {
     override suspend fun transition(stateContext: ConversionStateContext): ConversionState = try {
         withContext(dispatcher) {
             val attemptNumber = lastAttempt?.number?.plus(1) ?: 1
@@ -321,7 +330,7 @@ data class PermissionGrantedWebViewInput(
     override val lastAttempt: Attempt<RecoverableNetworkException>? = null,
     val maxAttempts: Int = 3,
     val dispatcher: CoroutineContext = Dispatchers.Default,
-) : ConversionState, ConversionState.HasSource, ConversionState.HasDescription, ConversionState.HasAttempt {
+) : AutomaticConversionState, ConversionState.HasSource, ConversionState.HasDescription, ConversionState.HasAttempt {
     val pendingData: CompletableDeferred<String> = CompletableDeferred()
 
     override suspend fun transition(stateContext: ConversionStateContext): ConversionState = try {
@@ -391,7 +400,7 @@ data class PermissionDenied(
     override val source: String,
     override val matchedInput: MatchedInput<*>,
     val results: Results,
-) : ConversionState, ConversionState.HasSource, ConversionState.HasMatchedInput {
+) : AutomaticConversionState, ConversionState.HasSource, ConversionState.HasMatchedInput {
     override suspend fun transition(stateContext: ConversionStateContext) =
         DataParsed(source, matchedInput, Permission.NEVER, results + (matchedInput to ParseResult.Success()))
 
@@ -403,7 +412,7 @@ data class DataParsed(
     override val matchedInput: MatchedInput<*>,
     val permission: Permission?,
     val results: Results,
-) : ConversionState, ConversionState.HasSource, ConversionState.HasMatchedInput {
+) : AutomaticConversionState, ConversionState.HasSource, ConversionState.HasMatchedInput {
     override suspend fun transition(stateContext: ConversionStateContext): ConversionState {
         if ((matchedInput.input as? Input.HasCache)?.cacheEnabled == true) {
             val lastResult = results.values.lastOrNull()
@@ -432,6 +441,7 @@ data class DataParsed(
                             stateContext.resources.getString(R.string.conversion_failed_reason_no_points),
                         )
                     }
+
                     else -> {
                         when (val nextMatchedInput = MatchedInput(nextInputId, nextInput, nextMatch)) {
                             in results -> {
@@ -492,7 +502,7 @@ data class ConversionSucceeded(
     override val source: String,
     override val matchedInput: MatchedInput<*>,
     override val points: Points,
-) : ConversionState, ConversionState.HasSource, ConversionState.HasResult {
+) : ManualConversionState, ConversionState.HasSource, ConversionState.HasResult {
     override fun toString() = "ConversionSucceeded(source=$source, points=$points)"
 }
 
@@ -501,6 +511,6 @@ data class ConversionFailed(
     override val message: String,
     override val stackTrace: String? = null,
     override val warning: Boolean = false,
-) : ConversionState, ConversionState.HasSource, ConversionState.HasError {
+) : ManualConversionState, ConversionState.HasSource, ConversionState.HasError {
     override fun toString() = "ConversionFailed(source=$source, message=$message, warning=$warning)"
 }

@@ -38,7 +38,7 @@ class LocationRationaleShownTest {
     fun deny_returnsOutputCompleted() = runTest {
         val state = LocationRationaleShown(output, isAutomation = false)
         assertEquals(
-            OutputCompleted(OutputResult.FAILED),
+            OutputCompleted(output, OutputResult.FAILED, isAutomation = false),
             state.deny(outputStateContext, false),
         )
     }
