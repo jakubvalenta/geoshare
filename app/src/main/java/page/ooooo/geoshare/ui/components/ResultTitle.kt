@@ -254,7 +254,7 @@ private fun OutputMessage.toResultMessage(): ResultMessage? =
         is OutputMessage.Success -> output.successMessage()
     }
 
-private fun Output<*>.successMessage(): ResultMessage? =
+private fun Output<*>.successMessage(): ResultMessage.Success? =
     when (category) {
         OutputCategory.NOOP -> null
         OutputCategory.COPY_COORDS, OutputCategory.COPY_LINK, OutputCategory.COPY_NAME -> ResultMessage.Success {
@@ -270,7 +270,7 @@ private fun Output<*>.successMessage(): ResultMessage? =
         OutputCategory.SHARE_FILE, OutputCategory.SHARE_URI -> null
     }
 
-private fun Output<*>.errorMessage(): ResultMessage? =
+private fun Output<*>.errorMessage(): ResultMessage.Error? =
     when (category) {
         OutputCategory.NOOP -> null
         OutputCategory.COPY_COORDS, OutputCategory.COPY_LINK, OutputCategory.COPY_NAME -> null
@@ -302,7 +302,7 @@ private fun Output<*>.errorMessage(): ResultMessage? =
         }
     }
 
-private fun Output<*>.automationSuccessMessage(): ResultMessage? =
+private fun Output<*>.automationSuccessMessage(): ResultMessage.Success? =
     when (category) {
         OutputCategory.NOOP -> null
         OutputCategory.COPY_COORDS -> ResultMessage.Success {
@@ -332,7 +332,7 @@ private fun Output<*>.automationSuccessMessage(): ResultMessage? =
         }
     }
 
-private fun Output<*>.automationErrorMessage(): ResultMessage? =
+private fun Output<*>.automationErrorMessage(): ResultMessage.Error? =
     when (category) {
         OutputCategory.NOOP -> null
         OutputCategory.COPY_COORDS, OutputCategory.COPY_LINK, OutputCategory.COPY_NAME -> null
@@ -364,30 +364,22 @@ private fun Output<*>.automationErrorMessage(): ResultMessage? =
         }
     }
 
-private fun Output<*>.automationWaitingMessage(delay: Duration): ResultMessage? =
+private fun Output<*>.automationWaitingMessage(delay: Duration): ResultMessage.Waiting =
     when (category) {
-        OutputCategory.NOOP -> null
-        OutputCategory.COPY_COORDS, OutputCategory.COPY_LINK, OutputCategory.COPY_NAME -> null
-        OutputCategory.OPEN_APP -> when (this) {
-            is ActivityOutput -> object : ResultMessage.Waiting {
-                override val delay = delay
+        OutputCategory.OPEN_APP if this is ActivityOutput -> object: ResultMessage.Waiting {
+            override val delay = delay
 
-                @Composable
-                override fun getText(appDetails: AppDetails, counter: Duration) =
-                    counter.toInt(DurationUnit.SECONDS).let { counterSec ->
-                        pluralStringResource(
-                            R.plurals.conversion_automation_open_app_waiting,
-                            counterSec,
-                            appDetails[activity.packageName]?.label.orEmpty(),
-                            counterSec,
-                        )
-                    }
-            }
-
-            is BasicOutput, is FileOutput, is LocationActivityOutput -> null
+            @Composable
+            override fun getText(appDetails: AppDetails, counter: Duration) =
+                counter.toInt(DurationUnit.SECONDS).let { counterSec ->
+                    pluralStringResource(
+                        R.plurals.conversion_automation_open_app_waiting,
+                        counterSec,
+                        appDetails[activity.packageName]?.label.orEmpty(),
+                        counterSec,
+                    )
+                }
         }
-
-        OutputCategory.SAVE_TO_CONTACT -> null
 
         OutputCategory.SAVE_FILE -> object : ResultMessage.Waiting {
             override val delay = delay
@@ -416,6 +408,23 @@ private fun Output<*>.automationWaitingMessage(delay: Duration): ResultMessage? 
             override fun getText(appDetails: AppDetails, counter: Duration) =
                 counter.toInt(DurationUnit.SECONDS).let { counterSec ->
                     pluralStringResource(R.plurals.conversion_automation_share_waiting, counterSec, counterSec)
+                }
+        }
+
+        // Fallback message, so that something is shown while waiting for the automation to run. It should never appear,
+        // because all automations that have delay should have a category that has a custom waiting message assigned.
+        OutputCategory.NOOP,
+        OutputCategory.COPY_COORDS,
+        OutputCategory.COPY_LINK,
+        OutputCategory.COPY_NAME,
+        OutputCategory.OPEN_APP,
+        OutputCategory.SAVE_TO_CONTACT -> object : ResultMessage.Waiting {
+            override val delay = delay
+
+            @Composable
+            override fun getText(appDetails: AppDetails, counter: Duration) =
+                counter.toInt(DurationUnit.SECONDS).let { counterSec ->
+                    pluralStringResource(R.plurals.seconds, counterSec, counterSec)
                 }
         }
     }

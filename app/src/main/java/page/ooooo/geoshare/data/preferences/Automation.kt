@@ -529,7 +529,7 @@ object SavePointsGpxAutomation : BasicPointsAutomation, Automation.HasDelay {
 
 @Serializable
 @SerialName("SAVE_POINT_TO_CONTACT")
-object SavePointToContactAutomation : BasicPointAutomation, Automation.HasDelay {
+object SavePointToContactAutomation : BasicPointAutomation {
     override fun toOutput(value: Point, coordinateConverter: CoordinateConverter, uriQuote: UriQuote) =
         SavePointToContactOutput(value, coordinateConverter)
 
