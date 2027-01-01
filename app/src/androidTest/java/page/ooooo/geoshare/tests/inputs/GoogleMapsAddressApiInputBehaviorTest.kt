@@ -364,7 +364,7 @@ class GoogleMapsAddressApiInputBehaviorTest(private val testServerParams: TestSe
         testUri(
             if (testServer is TestServer.Configured) {
                 WGS84Point(
-                    40.6400258, 22.9589454,
+                    40.6400537, 22.9589055,
                     z = 6.0,
                     name = @Suppress("GrazieInspectionRunner", "SpellCheckingInspection")
                     "Akropoleos 65, Thessaloniki 546 34, Greece",
