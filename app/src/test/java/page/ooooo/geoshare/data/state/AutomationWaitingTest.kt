@@ -12,8 +12,8 @@ import page.ooooo.geoshare.data.android.UriScheme
 import page.ooooo.geoshare.data.geo.CoordinateConverter
 import page.ooooo.geoshare.data.geo.WGS84Point
 import page.ooooo.geoshare.data.outputs.NoopOutput
-import page.ooooo.geoshare.data.outputs.OutputResult
 import page.ooooo.geoshare.data.outputs.OpenDisplayGeoUriOutput
+import page.ooooo.geoshare.data.outputs.OutputResult
 import page.ooooo.geoshare.data.uri.FakeUriQuote
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.time.Duration.Companion.seconds
@@ -72,6 +72,15 @@ class AutomationWaitingTest {
         assertEquals(
             res,
             OutputCompleted(NoopOutput, OutputResult.SUCCEEDED, isAutomation = true),
+        )
+    }
+
+    @Test
+    fun getMessage_returnsOutputMessage() {
+        val state = AutomationWaiting(output, 3.seconds)
+        assertEquals(
+            OutputMessage.AutomationWaiting(output, 3.seconds),
+            state.getMessage(outputStateContext),
         )
     }
 }

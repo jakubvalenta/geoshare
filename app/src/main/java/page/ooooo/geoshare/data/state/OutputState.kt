@@ -174,7 +174,6 @@ data class AutomationWaiting(
     val delay: Duration,
 ) : AutomaticOutputState, OutputState.HasMessage {
     override fun getMessage(stateContext: OutputStateContext) =
-        // TODO Test
         OutputMessage.AutomationWaiting(output, delay)
 
     override suspend fun transition(stateContext: OutputStateContext): OutputState = try {
@@ -253,7 +252,6 @@ data class OutputCompleted(
     val isAutomation: Boolean,
 ) : ManualOutputState, OutputState.HasMessage {
     override fun getMessage(stateContext: OutputStateContext) =
-        // TODO Test
         when (result) {
             OutputResult.SUCCEEDED, OutputResult.SUCCEEDED_AND_OPENED_APP -> if (isAutomation) {
                 OutputMessage.AutomationSuccess(output)
@@ -273,7 +271,6 @@ data class OutputCompleted(
 
 data class OutputException(val text: String) : ManualOutputState, OutputState.HasMessage {
     override fun getMessage(stateContext: OutputStateContext) =
-        // TODO Test
         OutputMessage.Exception(text)
 
     override fun toString() = "OutputException(text=$text)"
@@ -318,7 +315,6 @@ data class LocationPermissionReceived(
     val isAutomation: Boolean,
 ) : ManualOutputState, OutputState.HasMessage {
     override fun getMessage(stateContext: OutputStateContext) =
-        // TODO Test
         OutputMessage.Loading(
             stateContext.context.resources.getString(R.string.conversion_succeeded_location_loading_indicator_title)
         )
