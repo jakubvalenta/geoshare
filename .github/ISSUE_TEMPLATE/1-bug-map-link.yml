@@ -1,6 +1,6 @@
 name: Bug - Map Link
 description: File a bug report that a map URL doesn't work.
-labels: ["bug"]
+type: bug
 body:
   - type: input
     id: url
@@ -15,7 +15,7 @@ body:
     attributes:
       label: Current behaviour
       value: |
-          The app shows 'Error: No points'
+          The app shows 'Error - No points found'
     validations:
       required: true
   - type: input
@@ -24,7 +24,7 @@ body:
       label: Version
       description: What version of the app are you running?
       placeholder: |
-          Example: 6.5.0
+          Example: 6.14.0
     validations:
       required: true
   - type: input

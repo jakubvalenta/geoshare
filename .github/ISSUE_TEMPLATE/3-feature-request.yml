@@ -1,6 +1,6 @@
 name: Feature request
 description: "File a feature request."
-labels: ["feature request"]
+type: feature
 body:
   - type: textarea
     id: motivation
