@@ -24,6 +24,7 @@ import page.ooooo.geoshare.data.outputs.ActivityOutput
 import page.ooooo.geoshare.data.outputs.BasicOutput
 import page.ooooo.geoshare.data.outputs.FileOutput
 import page.ooooo.geoshare.data.outputs.LocationActivityOutput
+import page.ooooo.geoshare.data.outputs.NoopOutput
 import page.ooooo.geoshare.data.outputs.Output
 import page.ooooo.geoshare.data.outputs.OutputResult
 import page.ooooo.geoshare.data.preferences.ActivityPointAutomation
@@ -182,8 +183,8 @@ data class AutomationWaiting(
         }
         OutputReady(output, isAutomation = true)
     } catch (_: CancellationException) {
-        // TODO Don't show error message when cancelling automation
-        OutputCompleted(output, OutputResult.FAILED, isAutomation = true)
+        // Return noop output completed, so that no error message appears
+        OutputCompleted(NoopOutput, OutputResult.SUCCEEDED, isAutomation = true)
     }
 
     override fun toString() = "AutomationWaiting(output=$output, delay=$delay)"

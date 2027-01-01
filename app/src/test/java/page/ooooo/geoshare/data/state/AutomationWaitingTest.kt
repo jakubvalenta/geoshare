@@ -11,6 +11,7 @@ import page.ooooo.geoshare.data.android.UriActivity
 import page.ooooo.geoshare.data.android.UriScheme
 import page.ooooo.geoshare.data.geo.CoordinateConverter
 import page.ooooo.geoshare.data.geo.WGS84Point
+import page.ooooo.geoshare.data.outputs.NoopOutput
 import page.ooooo.geoshare.data.outputs.OutputResult
 import page.ooooo.geoshare.data.outputs.OpenDisplayGeoUriOutput
 import page.ooooo.geoshare.data.uri.FakeUriQuote
@@ -55,7 +56,7 @@ class AutomationWaitingTest {
     }
 
     @Test
-    fun transition_whenExecutionIsCancelled_returnsOutputCompleted() = runTest {
+    fun transition_whenExecutionIsCancelled_returnsOutputCompletedWithNoopOutput() = runTest {
         val state = AutomationWaiting(output, 3.seconds)
         var res: OutputState? = null
         val job = launch {
@@ -70,7 +71,7 @@ class AutomationWaitingTest {
         }
         assertEquals(
             res,
-            OutputCompleted(output, OutputResult.FAILED, isAutomation = true),
+            OutputCompleted(NoopOutput, OutputResult.SUCCEEDED, isAutomation = true),
         )
     }
 }
