@@ -251,7 +251,6 @@ object AutomationPreference : OptionsPreference<Automation> {
             AutomationOption(SaveRouteGpxAutomation),
             AutomationOption(SavePointsGpxAutomation),
         ),
-        // TODO Test automation sorting by activity label
         activities
             .sortedBy { activity -> appDetails[activity.packageName]?.label ?: activity.packageName }
             .groupBy { activity -> activity.packageName }

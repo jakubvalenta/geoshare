@@ -1,11 +1,14 @@
 package page.ooooo.geoshare.data.preferences
 
+import android.graphics.drawable.Drawable
 import androidx.datastore.preferences.core.mutablePreferencesOf
 import androidx.datastore.preferences.core.preferencesOf
 import androidx.datastore.preferences.core.stringPreferencesKey
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import org.mockito.kotlin.mock
+import page.ooooo.geoshare.data.android.AppDetail
 import page.ooooo.geoshare.data.android.FileActivity
 import page.ooooo.geoshare.data.android.FileType
 import page.ooooo.geoshare.data.android.IgoActivity
@@ -128,6 +131,39 @@ class AutomationPreferenceTest {
                 links = defaultFakeLinks,
                 appDetails = emptyMap(),
             ),
+        )
+    }
+
+    @Test
+    fun getOptionGroups_returnsActivityAutomationsSortedByAppLabelOrPackageName() = runTest {
+        val icon: Drawable = mock()
+        assertEquals(
+            listOf(
+                AutomationOption(OpenDisplayGeoUriAutomation(PackageNames.OSMAND_PLUS)),
+                AutomationOption(SendPointAutomation(PackageNames.SIGNAL)),
+                AutomationOption(OpenDisplayGeoUriAutomation("com.example.a")),
+                AutomationOption(OpenDisplayGeoUriAutomation("com.example.z")),
+            ),
+            AutomationPreference
+                .getOptionGroups(
+                    activities = listOf(
+                        UriActivity("com.example.z", UriScheme.GEO),
+                        UriActivity("com.example.a", UriScheme.GEO),
+                        TextActivity(PackageNames.SIGNAL, MimeType.TEXT_PLAIN),
+                        UriActivity(PackageNames.OSMAND_PLUS, UriScheme.GEO),
+                    ),
+                    hiddenApps = emptySet(),
+                    links = defaultFakeLinks,
+                    appDetails = mapOf(
+                        PackageNames.OSMAND_PLUS to AppDetail(PackageNames.OSMAND_PLUS, "OsmAnd", icon),
+                        PackageNames.SIGNAL to AppDetail(PackageNames.SIGNAL, "Signal", icon),
+                    ),
+                )
+                .firstOrNull { optionGroup ->
+                    optionGroup.all { option ->
+                        option.automation is ActivityPointAutomation || option.automation is ActivityPointsAutomation
+                    }
+                },
         )
     }
 
