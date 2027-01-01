@@ -1,41 +1,37 @@
 package page.ooooo.geoshare.data.outputs
 
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.res.stringResource
+import android.content.Context
+import android.content.res.Resources
 import page.ooooo.geoshare.R
 import page.ooooo.geoshare.data.android.AppDetails
+import page.ooooo.geoshare.data.android.copyToClipboard
 import page.ooooo.geoshare.data.formatters.CoordinateFormatter
 import page.ooooo.geoshare.data.geo.CoordinateConverter
 import page.ooooo.geoshare.data.geo.Point
-import page.ooooo.geoshare.data.geo.WGS84Point
-import page.ooooo.geoshare.data.uri.UriQuote
 import javax.inject.Inject
 
 class CopyCoordsDegMinSecOutput @Inject constructor(
+    override val value: Point,
     private val coordinateConverter: CoordinateConverter,
-    override val uriQuote: UriQuote,
-) : CopyPointTextOutput {
-    override val id = "CopyCoordsDegMinSecOutput"
+) : BasicOutput<Point> {
+    override val id = "CopyCoordsDegMinSecOutput(value=$value)"
+    override val category = OutputCategory.COPY_COORDS
+    override val smallIcon = ResourceIconDescriptor(R.drawable.content_copy_24px)
 
-    override fun getText(value: Point) =
+    fun getText(value: Point) =
         CoordinateFormatter.formatDegMinSecCoords(coordinateConverter.toWGS84(value))
 
-    @Composable
-    override fun label(appDetails: AppDetails) =
-        stringResource(R.string.conversion_succeeded_copy_coordinates)
+    override suspend fun execute(context: Context) =
+        context.copyToClipboard(getText(value)).toOutputResult()
 
-    @Composable
-    override fun automationDescription() =
-        CoordinateFormatter.formatDegMinSecCoords(WGS84Point.Kilimanjaro)
-
-    @Composable
-    override fun automationSuccessText(appDetails: AppDetails) =
-        stringResource(R.string.conversion_automation_copy_succeeded)
+    override fun getLabel(appDetails: AppDetails, resources: Resources) =
+        resources.getString(R.string.conversion_succeeded_copy_coordinates)
 
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
         if (javaClass != other?.javaClass) return false
-        return other is CopyCoordsDegMinSecOutput
+        other as CopyCoordsDegMinSecOutput
+        return value == other.value
     }
 
     override fun hashCode() = javaClass.hashCode()

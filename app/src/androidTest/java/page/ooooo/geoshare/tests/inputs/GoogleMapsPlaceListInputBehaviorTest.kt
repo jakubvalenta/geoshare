@@ -34,7 +34,6 @@ class GoogleMapsPlaceListInputBehaviorTest : InputBehaviorTest {
                     "Les listes de lieux ne sont pas prises en charge",
                 ),
                 "https://www.google.com/maps/placelists/list/mfmnkPs6RuGyp0HOmXLSKg",
-                grantConnectionPermission = true,
             )
         }
     }

@@ -1,12 +1,15 @@
 package page.ooooo.geoshare.data
 
 import android.content.Context
+import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.mockito.kotlin.mock
+import page.ooooo.geoshare.data.android.AppCategory
 import page.ooooo.geoshare.data.android.FileActivity
 import page.ooooo.geoshare.data.android.FileType
+import page.ooooo.geoshare.data.android.IgoActivity
 import page.ooooo.geoshare.data.android.MimeType
 import page.ooooo.geoshare.data.android.PackageNames
 import page.ooooo.geoshare.data.android.TextActivity
@@ -27,6 +30,7 @@ import page.ooooo.geoshare.data.di.FakeOpenStreetMapNavigationLink
 import page.ooooo.geoshare.data.di.defaultFakeLinks
 import page.ooooo.geoshare.data.geo.CoordinateConverter
 import page.ooooo.geoshare.data.geo.Geometries
+import page.ooooo.geoshare.data.geo.WGS84Point
 import page.ooooo.geoshare.data.log.FakeLog
 import page.ooooo.geoshare.data.outputs.CopyCoordsDecOutput
 import page.ooooo.geoshare.data.outputs.CopyCoordsDegMinSecOutput
@@ -38,6 +42,7 @@ import page.ooooo.geoshare.data.outputs.NoopOutput
 import page.ooooo.geoshare.data.outputs.OpenDisplayCartesIGNUrlOutput
 import page.ooooo.geoshare.data.outputs.OpenDisplayGeoUriOutput
 import page.ooooo.geoshare.data.outputs.OpenDisplayMagicEarthUriOutput
+import page.ooooo.geoshare.data.outputs.OpenIgoOutput
 import page.ooooo.geoshare.data.outputs.OpenNavigationGoogleUriOutput
 import page.ooooo.geoshare.data.outputs.OpenNavigationMagicEarthUriOutput
 import page.ooooo.geoshare.data.outputs.OpenPointsGpxOutput
@@ -57,18 +62,21 @@ import page.ooooo.geoshare.data.outputs.ShareNavigationGoogleUriOutput
 import page.ooooo.geoshare.data.outputs.SharePointsGpxOutput
 import page.ooooo.geoshare.data.outputs.ShareRouteGpxOutput
 import page.ooooo.geoshare.data.outputs.ShareStreetViewGoogleUriOutput
-import page.ooooo.geoshare.data.preferences.ActivityAutomation
-import page.ooooo.geoshare.data.preferences.BasicAutomation
+import page.ooooo.geoshare.data.preferences.ActivityPointAutomation
+import page.ooooo.geoshare.data.preferences.ActivityPointsAutomation
+import page.ooooo.geoshare.data.preferences.BasicPointAutomation
+import page.ooooo.geoshare.data.preferences.BasicPointsAutomation
 import page.ooooo.geoshare.data.preferences.CopyCoordsDecAutomation
 import page.ooooo.geoshare.data.preferences.CopyCoordsDegMinSecAutomation
 import page.ooooo.geoshare.data.preferences.CopyGeoUriAutomation
 import page.ooooo.geoshare.data.preferences.CopyLinkUriAutomation
 import page.ooooo.geoshare.data.preferences.CopyNameAutomation
-import page.ooooo.geoshare.data.preferences.LinkAutomation
+import page.ooooo.geoshare.data.preferences.LinkPointAutomation
 import page.ooooo.geoshare.data.preferences.NoopAutomation
 import page.ooooo.geoshare.data.preferences.OpenDisplayCartesIGNUrlAutomation
 import page.ooooo.geoshare.data.preferences.OpenDisplayGeoUriAutomation
 import page.ooooo.geoshare.data.preferences.OpenDisplayMagicEarthUriAutomation
+import page.ooooo.geoshare.data.preferences.OpenIgoAutomation
 import page.ooooo.geoshare.data.preferences.OpenNavigationGoogleUriAutomation
 import page.ooooo.geoshare.data.preferences.OpenNavigationMagicEarthUriAutomation
 import page.ooooo.geoshare.data.preferences.OpenRouteOnePointGpxAutomation
@@ -98,23 +106,26 @@ class OutputRepositoryTest {
         log = log,
         uriQuote = uriQuote,
     )
+    private val point = WGS84Point.Kilimanjaro
+    private val points = persistentListOf(point)
+    private val source = "https://maps.google.com/foo"
 
     @Test
     fun getPointCopyOutputs_returnsOutputsThatDoNotRequirePackageName() {
         assertEquals(
             listOf(
-                CopyCoordsDecOutput(coordinateConverter, uriQuote),
-                CopyCoordsDegMinSecOutput(coordinateConverter, uriQuote),
-                CopyNameOutput(uriQuote),
-                CopyGeoUriOutput(coordinateConverter, uriQuote),
-                CopyLinkUriOutput(FakeAppleMapsDisplayLink, coordinateConverter, uriQuote),
-                CopyLinkUriOutput(FakeAppleMapsNavigationLink, coordinateConverter, uriQuote),
-                CopyLinkUriOutput(FakeGoogleMapsDisplayLink, coordinateConverter, uriQuote),
-                CopyLinkUriOutput(FakeGoogleMapsNavigationLink, coordinateConverter, uriQuote),
-                CopyLinkUriOutput(FakeOpenStreetMapDisplayLink, coordinateConverter, uriQuote),
-                CopyLinkUriOutput(FakeOpenStreetMapNavigationLink, coordinateConverter, uriQuote),
+                CopyCoordsDecOutput(point, coordinateConverter),
+                CopyCoordsDegMinSecOutput(point, coordinateConverter),
+                CopyNameOutput(point),
+                CopyGeoUriOutput(point, coordinateConverter, uriQuote),
+                CopyLinkUriOutput(point, FakeAppleMapsDisplayLink, coordinateConverter, uriQuote),
+                CopyLinkUriOutput(point, FakeAppleMapsNavigationLink, coordinateConverter, uriQuote),
+                CopyLinkUriOutput(point, FakeGoogleMapsDisplayLink, coordinateConverter, uriQuote),
+                CopyLinkUriOutput(point, FakeGoogleMapsNavigationLink, coordinateConverter, uriQuote),
+                CopyLinkUriOutput(point, FakeOpenStreetMapDisplayLink, coordinateConverter, uriQuote),
+                CopyLinkUriOutput(point, FakeOpenStreetMapNavigationLink, coordinateConverter, uriQuote),
             ),
-            outputRepository.getPointCopyOutputs(defaultFakeLinks),
+            outputRepository.getPointCopyOutputs(point, defaultFakeLinks),
         )
     }
 
@@ -126,7 +137,10 @@ class OutputRepositoryTest {
                     packageName = PackageNames.TEST,
                     outputs = listOf(
                         OpenDisplayGeoUriOutput(
-                            UriActivity(PackageNames.TEST, UriScheme.GEO), coordinateConverter, uriQuote
+                            point,
+                            UriActivity(PackageNames.TEST, UriScheme.GEO),
+                            coordinateConverter,
+                            uriQuote,
                         ),
                     ),
                 ),
@@ -134,7 +148,10 @@ class OutputRepositoryTest {
                     packageName = PackageNames.GOOGLE_MAPS,
                     outputs = listOf(
                         OpenDisplayGeoUriOutput(
-                            UriActivity(PackageNames.GOOGLE_MAPS, UriScheme.GEO), coordinateConverter, uriQuote
+                            point,
+                            UriActivity(PackageNames.GOOGLE_MAPS, UriScheme.GEO),
+                            coordinateConverter,
+                            uriQuote,
                         ),
                     ),
                 ),
@@ -142,7 +159,20 @@ class OutputRepositoryTest {
                     packageName = PackageNames.CARTES_IGN,
                     outputs = listOf(
                         OpenDisplayCartesIGNUrlOutput(
-                            UriActivity(PackageNames.CARTES_IGN, UriScheme.CARTES_IGN), coordinateConverter, uriQuote
+                            point,
+                            UriActivity(PackageNames.CARTES_IGN, UriScheme.CARTES_IGN),
+                            coordinateConverter,
+                            uriQuote,
+                        ),
+                    ),
+                ),
+                AppOutputs(
+                    packageName = PackageNames.IGO,
+                    outputs = listOf(
+                        OpenIgoOutput(
+                            point,
+                            IgoActivity(PackageNames.IGO),
+                            coordinateConverter,
                         ),
                     ),
                 ),
@@ -150,7 +180,10 @@ class OutputRepositoryTest {
                     packageName = PackageNames.MAGIC_EARTH,
                     outputs = listOf(
                         OpenDisplayMagicEarthUriOutput(
-                            UriActivity(PackageNames.MAGIC_EARTH, UriScheme.MAGIC_EARTH), coordinateConverter, uriQuote
+                            point,
+                            UriActivity(PackageNames.MAGIC_EARTH, UriScheme.MAGIC_EARTH),
+                            coordinateConverter,
+                            uriQuote,
                         ),
                     ),
                 ),
@@ -158,7 +191,10 @@ class OutputRepositoryTest {
                     packageName = PackageNames.SIGNAL,
                     outputs = listOf(
                         SendPointOutput(
-                            TextActivity(PackageNames.SIGNAL, MimeType.TEXT_PLAIN), coordinateConverter, uriQuote
+                            point,
+                            TextActivity(PackageNames.SIGNAL, MimeType.TEXT_PLAIN),
+                            coordinateConverter,
+                            uriQuote,
                         ),
                     ),
                 ),
@@ -166,12 +202,16 @@ class OutputRepositoryTest {
                     packageName = PackageNames.TOMTOM,
                     outputs = listOf(
                         OpenRouteOnePointGpxOutput(
-                            FileActivity(PackageNames.TOMTOM, FileType.GPX_ONE_POINT), coordinateConverter, log
+                            point,
+                            FileActivity(PackageNames.TOMTOM, FileType.GPX_ONE_POINT),
+                            coordinateConverter,
+                            log,
                         ),
                     ),
                 ),
             ),
             outputRepository.getPointOpenOutputs(
+                point,
                 listOf(
                     UriActivity(PackageNames.TEST, UriScheme.GEO),
                     FileActivity(
@@ -182,6 +222,7 @@ class OutputRepositoryTest {
                     UriActivity(PackageNames.GOOGLE_MAPS, UriScheme.GOOGLE_NAVIGATION),
                     UriActivity(PackageNames.GOOGLE_MAPS, UriScheme.GOOGLE_STREET_VIEW),
                     UriActivity(PackageNames.CARTES_IGN, UriScheme.CARTES_IGN),
+                    IgoActivity(PackageNames.IGO),
                     UriActivity(PackageNames.MAGIC_EARTH, UriScheme.MAGIC_EARTH),
                     TextActivity(PackageNames.SIGNAL, MimeType.TEXT_PLAIN),
                     FileActivity(PackageNames.TOMTOM, FileType.GPX_ONE_POINT),
@@ -199,7 +240,10 @@ class OutputRepositoryTest {
                     packageName = PackageNames.TEST,
                     outputs = listOf(
                         OpenDisplayGeoUriOutput(
-                            UriActivity(PackageNames.TEST, UriScheme.GEO), coordinateConverter, uriQuote
+                            point,
+                            UriActivity(PackageNames.TEST, UriScheme.GEO),
+                            coordinateConverter,
+                            uriQuote,
                         ),
                     ),
                 ),
@@ -207,12 +251,16 @@ class OutputRepositoryTest {
                     packageName = PackageNames.TOMTOM,
                     outputs = listOf(
                         OpenRouteOnePointGpxOutput(
-                            FileActivity(PackageNames.TOMTOM, FileType.GPX_ONE_POINT), coordinateConverter, log
+                            point,
+                            FileActivity(PackageNames.TOMTOM, FileType.GPX_ONE_POINT),
+                            coordinateConverter,
+                            log,
                         ),
                     ),
                 ),
             ),
             outputRepository.getPointOpenOutputs(
+                point,
                 listOf(
                     UriActivity(PackageNames.TEST, UriScheme.GEO),
                     UriActivity(PackageNames.GOOGLE_MAPS, UriScheme.GEO),
@@ -228,35 +276,35 @@ class OutputRepositoryTest {
     }
 
     @Test
-    fun pointSaveOutputs_returnsHardCodedOutputs() {
+    fun getPointSaveOutputs_returnsHardCodedOutputs() {
         assertEquals(
             listOf(
-                SavePointGpxOutput(coordinateConverter),
-                SavePointToContactOutput(coordinateConverter),
+                SavePointGpxOutput(point, coordinateConverter),
+                SavePointToContactOutput(point, coordinateConverter),
             ),
-            outputRepository.pointSaveOutputs,
+            outputRepository.getPointSaveOutputs(point),
         )
     }
 
     @Test
-    fun pointsSaveOutputs_returnsHardCodedOutputs() {
+    fun getPointsSaveOutputs_returnsHardCodedOutputs() {
         assertEquals(
             listOf(
-                SaveRouteGpxOutput(coordinateConverter),
-                SavePointsGpxOutput(coordinateConverter),
+                SaveRouteGpxOutput(points, coordinateConverter),
+                SavePointsGpxOutput(points, coordinateConverter),
             ),
-            outputRepository.pointsSaveOutputs,
+            outputRepository.getPointsSaveOutputs(points),
         )
     }
 
     @Test
-    fun pointsShareOutputs_returnsHardCodedOutputs() {
+    fun getPointsShareOutputs_returnsHardCodedOutputs() {
         assertEquals(
             listOf(
-                ShareRouteGpxOutput(coordinateConverter),
-                SharePointsGpxOutput(coordinateConverter),
+                ShareRouteGpxOutput(points, coordinateConverter),
+                SharePointsGpxOutput(points, coordinateConverter),
             ),
-            outputRepository.pointsShareOutputs,
+            outputRepository.getPointsShareOutputs(points),
         )
     }
 
@@ -269,7 +317,10 @@ class OutputRepositoryTest {
                         packageName = PackageNames.TEST,
                         outputs = listOf(
                             OpenDisplayGeoUriOutput(
-                                UriActivity(PackageNames.TEST, UriScheme.GEO), coordinateConverter, uriQuote
+                                point,
+                                UriActivity(PackageNames.TEST, UriScheme.GEO),
+                                coordinateConverter,
+                                uriQuote,
                             ),
                         )
                     ),
@@ -277,23 +328,34 @@ class OutputRepositoryTest {
                         packageName = PackageNames.GOOGLE_MAPS,
                         outputs = listOf(
                             OpenDisplayGeoUriOutput(
-                                UriActivity(PackageNames.GOOGLE_MAPS, UriScheme.GEO), coordinateConverter, uriQuote
+                                point,
+                                UriActivity(PackageNames.GOOGLE_MAPS, UriScheme.GEO),
+                                coordinateConverter,
+                                uriQuote,
                             ),
                             OpenNavigationGoogleUriOutput(
+                                point,
                                 UriActivity(PackageNames.GOOGLE_MAPS, UriScheme.GOOGLE_NAVIGATION),
                                 coordinateConverter,
                                 uriQuote,
                             ),
                             OpenStreetViewGoogleUriOutput(
+                                point,
                                 UriActivity(PackageNames.GOOGLE_MAPS, UriScheme.GOOGLE_STREET_VIEW),
                                 coordinateConverter,
                                 uriQuote,
                             ),
                             OpenRouteGpxOutput(
-                                FileActivity(PackageNames.GOOGLE_MAPS, FileType.GPX), coordinateConverter, log
+                                points,
+                                FileActivity(PackageNames.GOOGLE_MAPS, FileType.GPX),
+                                coordinateConverter,
+                                log,
                             ),
                             OpenPointsGpxOutput(
-                                FileActivity(PackageNames.GOOGLE_MAPS, FileType.GPX), coordinateConverter, log
+                                points,
+                                FileActivity(PackageNames.GOOGLE_MAPS, FileType.GPX),
+                                coordinateConverter,
+                                log
                             ),
                         )
                     ),
@@ -301,6 +363,7 @@ class OutputRepositoryTest {
                         packageName = PackageNames.CARTES_IGN,
                         outputs = listOf(
                             OpenDisplayCartesIGNUrlOutput(
+                                point,
                                 UriActivity(PackageNames.CARTES_IGN, UriScheme.CARTES_IGN),
                                 coordinateConverter,
                                 uriQuote,
@@ -308,14 +371,26 @@ class OutputRepositoryTest {
                         )
                     ),
                     AppOutputs(
+                        packageName = PackageNames.IGO,
+                        outputs = listOf(
+                            OpenIgoOutput(
+                                point,
+                                IgoActivity(PackageNames.IGO),
+                                coordinateConverter,
+                            ),
+                        )
+                    ),
+                    AppOutputs(
                         packageName = PackageNames.MAGIC_EARTH,
                         outputs = listOf(
                             OpenDisplayMagicEarthUriOutput(
+                                point,
                                 UriActivity(PackageNames.MAGIC_EARTH, UriScheme.MAGIC_EARTH),
                                 coordinateConverter,
                                 uriQuote,
                             ),
                             OpenNavigationMagicEarthUriOutput(
+                                point,
                                 UriActivity(PackageNames.MAGIC_EARTH, UriScheme.MAGIC_EARTH),
                                 coordinateConverter,
                                 uriQuote,
@@ -326,6 +401,7 @@ class OutputRepositoryTest {
                         packageName = PackageNames.TOMTOM,
                         outputs = listOf(
                             OpenRouteOnePointGpxOutput(
+                                point,
                                 FileActivity(PackageNames.TOMTOM, fileType = FileType.GPX_ONE_POINT),
                                 coordinateConverter,
                                 log,
@@ -338,9 +414,14 @@ class OutputRepositoryTest {
                         packageName = PackageNames.SIGNAL,
                         outputs = listOf(
                             SendPointOutput(
-                                TextActivity(PackageNames.SIGNAL, MimeType.TEXT_PLAIN, isMessagingApp = true),
+                                point,
+                                TextActivity(
+                                    PackageNames.SIGNAL,
+                                    MimeType.TEXT_PLAIN,
+                                    category = AppCategory.MESSAGING,
+                                ),
                                 coordinateConverter,
-                                uriQuote
+                                uriQuote,
                             ),
                         )
                     ),
@@ -349,28 +430,42 @@ class OutputRepositoryTest {
                     packageName = PackageNames.GOOGLE_MAPS,
                     outputs = listOf(
                         OpenDisplayGeoUriOutput(
-                            UriActivity(PackageNames.GOOGLE_MAPS, UriScheme.GEO), coordinateConverter, uriQuote
+                            point,
+                            UriActivity(PackageNames.GOOGLE_MAPS, UriScheme.GEO),
+                            coordinateConverter,
+                            uriQuote,
                         ),
                         OpenNavigationGoogleUriOutput(
+                            point,
                             UriActivity(PackageNames.GOOGLE_MAPS, UriScheme.GOOGLE_NAVIGATION),
                             coordinateConverter,
                             uriQuote,
                         ),
                         OpenStreetViewGoogleUriOutput(
+                            point,
                             UriActivity(PackageNames.GOOGLE_MAPS, UriScheme.GOOGLE_STREET_VIEW),
                             coordinateConverter,
                             uriQuote,
                         ),
                         OpenRouteGpxOutput(
-                            FileActivity(PackageNames.GOOGLE_MAPS, FileType.GPX), coordinateConverter, log
+                            points,
+                            FileActivity(PackageNames.GOOGLE_MAPS, FileType.GPX),
+                            coordinateConverter,
+                            log,
                         ),
                         OpenPointsGpxOutput(
-                            FileActivity(PackageNames.GOOGLE_MAPS, FileType.GPX), coordinateConverter, log
+                            points,
+                            FileActivity(PackageNames.GOOGLE_MAPS, FileType.GPX),
+                            coordinateConverter,
+                            log,
                         ),
                     )
                 ),
             ),
             outputRepository.getAppsOutputs(
+                point,
+                points,
+                source,
                 listOf(
                     UriActivity(PackageNames.TEST, UriScheme.GEO),
                     UriActivity(PackageNames.GOOGLE_MAPS, UriScheme.GEO),
@@ -378,8 +473,9 @@ class OutputRepositoryTest {
                     UriActivity(PackageNames.GOOGLE_MAPS, UriScheme.GOOGLE_STREET_VIEW),
                     FileActivity(PackageNames.GOOGLE_MAPS, FileType.GPX),
                     UriActivity(PackageNames.CARTES_IGN, UriScheme.CARTES_IGN),
+                    IgoActivity(PackageNames.IGO),
                     UriActivity(PackageNames.MAGIC_EARTH, UriScheme.MAGIC_EARTH),
-                    TextActivity(PackageNames.SIGNAL, MimeType.TEXT_PLAIN, isMessagingApp = true),
+                    TextActivity(PackageNames.SIGNAL, MimeType.TEXT_PLAIN, category = AppCategory.MESSAGING),
                     FileActivity(PackageNames.TOMTOM, FileType.GPX_ONE_POINT),
                 ),
                 emptySet(),
@@ -396,9 +492,10 @@ class OutputRepositoryTest {
                         packageName = PackageNames.MY_BMW_ROW,
                         outputs = listOf(
                             SendPointOutput(
+                                point,
                                 TextActivity(PackageNames.MY_BMW_ROW, MimeType.TEXT_PLAIN),
                                 coordinateConverter,
-                                uriQuote
+                                uriQuote,
                             ),
                         )
                     ),
@@ -408,7 +505,12 @@ class OutputRepositoryTest {
                         packageName = PackageNames.SIGNAL,
                         outputs = listOf(
                             SendPointOutput(
-                                TextActivity(PackageNames.SIGNAL, MimeType.TEXT_PLAIN, isMessagingApp = true),
+                                point,
+                                TextActivity(
+                                    PackageNames.SIGNAL,
+                                    MimeType.TEXT_PLAIN,
+                                    category = AppCategory.MESSAGING
+                                ),
                                 coordinateConverter,
                                 uriQuote,
                             ),
@@ -417,9 +519,12 @@ class OutputRepositoryTest {
                 ),
             ),
             outputRepository.getAppsOutputs(
+                point,
+                points,
+                source,
                 listOf(
                     TextActivity(PackageNames.MY_BMW_ROW, MimeType.TEXT_PLAIN),
-                    TextActivity(PackageNames.SIGNAL, MimeType.TEXT_PLAIN, isMessagingApp = true),
+                    TextActivity(PackageNames.SIGNAL, MimeType.TEXT_PLAIN, category = AppCategory.MESSAGING),
                 ),
                 emptySet(),
             ),
@@ -435,6 +540,7 @@ class OutputRepositoryTest {
                         packageName = PackageNames.TEST,
                         outputs = listOf(
                             OpenDisplayGeoUriOutput(
+                                point,
                                 UriActivity(PackageNames.TEST, UriScheme.GEO),
                                 coordinateConverter,
                                 uriQuote,
@@ -445,6 +551,7 @@ class OutputRepositoryTest {
                         packageName = PackageNames.TOMTOM,
                         outputs = listOf(
                             OpenRouteOnePointGpxOutput(
+                                point,
                                 FileActivity(PackageNames.TOMTOM, FileType.GPX_ONE_POINT),
                                 coordinateConverter,
                                 log,
@@ -454,6 +561,9 @@ class OutputRepositoryTest {
                 ),
             ),
             outputRepository.getAppsOutputs(
+                point,
+                points,
+                source,
                 listOf(
                     UriActivity(PackageNames.TEST, UriScheme.GEO),
                     UriActivity(PackageNames.GOOGLE_MAPS, UriScheme.GEO),
@@ -475,43 +585,43 @@ class OutputRepositoryTest {
                 LinkOutputs(
                     group = "Apple Maps",
                     outputs = listOf(
-                        ShareLinkUriOutput(FakeAppleMapsDisplayLink, coordinateConverter, uriQuote),
-                        ShareLinkUriOutput(FakeAppleMapsNavigationLink, coordinateConverter, uriQuote),
-                        CopyLinkUriOutput(FakeAppleMapsDisplayLink, coordinateConverter, uriQuote),
-                        CopyLinkUriOutput(FakeAppleMapsNavigationLink, coordinateConverter, uriQuote),
+                        ShareLinkUriOutput(point, FakeAppleMapsDisplayLink, coordinateConverter, uriQuote),
+                        ShareLinkUriOutput(point, FakeAppleMapsNavigationLink, coordinateConverter, uriQuote),
+                        CopyLinkUriOutput(point, FakeAppleMapsDisplayLink, coordinateConverter, uriQuote),
+                        CopyLinkUriOutput(point, FakeAppleMapsNavigationLink, coordinateConverter, uriQuote),
                     ),
                 ),
                 LinkOutputs(
                     group = "Google Maps",
                     outputs = listOf(
-                        ShareLinkUriOutput(FakeGoogleMapsDisplayLink, coordinateConverter, uriQuote),
-                        ShareLinkUriOutput(FakeGoogleMapsNavigationLink, coordinateConverter, uriQuote),
-                        ShareLinkUriOutput(FakeGoogleMapsStreetViewLink, coordinateConverter, uriQuote),
-                        CopyLinkUriOutput(FakeGoogleMapsDisplayLink, coordinateConverter, uriQuote),
-                        CopyLinkUriOutput(FakeGoogleMapsNavigationLink, coordinateConverter, uriQuote),
-                        CopyLinkUriOutput(FakeGoogleMapsStreetViewLink, coordinateConverter, uriQuote),
+                        ShareLinkUriOutput(point, FakeGoogleMapsDisplayLink, coordinateConverter, uriQuote),
+                        ShareLinkUriOutput(point, FakeGoogleMapsNavigationLink, coordinateConverter, uriQuote),
+                        ShareLinkUriOutput(point, FakeGoogleMapsStreetViewLink, coordinateConverter, uriQuote),
+                        CopyLinkUriOutput(point, FakeGoogleMapsDisplayLink, coordinateConverter, uriQuote),
+                        CopyLinkUriOutput(point, FakeGoogleMapsNavigationLink, coordinateConverter, uriQuote),
+                        CopyLinkUriOutput(point, FakeGoogleMapsStreetViewLink, coordinateConverter, uriQuote),
                     ),
                 ),
                 LinkOutputs(
                     group = "Magic Earth",
                     outputs = listOf(
-                        ShareLinkUriOutput(FakeMagicEarthDisplayLink, coordinateConverter, uriQuote),
-                        ShareLinkUriOutput(FakeMagicEarthNavigationLink, coordinateConverter, uriQuote),
-                        CopyLinkUriOutput(FakeMagicEarthDisplayLink, coordinateConverter, uriQuote),
-                        CopyLinkUriOutput(FakeMagicEarthNavigationLink, coordinateConverter, uriQuote),
+                        ShareLinkUriOutput(point, FakeMagicEarthDisplayLink, coordinateConverter, uriQuote),
+                        ShareLinkUriOutput(point, FakeMagicEarthNavigationLink, coordinateConverter, uriQuote),
+                        CopyLinkUriOutput(point, FakeMagicEarthDisplayLink, coordinateConverter, uriQuote),
+                        CopyLinkUriOutput(point, FakeMagicEarthNavigationLink, coordinateConverter, uriQuote),
                     ),
                 ),
                 LinkOutputs(
                     group = "OpenStreetMap",
                     outputs = listOf(
-                        ShareLinkUriOutput(FakeOpenStreetMapDisplayLink, coordinateConverter, uriQuote),
-                        ShareLinkUriOutput(FakeOpenStreetMapNavigationLink, coordinateConverter, uriQuote),
-                        CopyLinkUriOutput(FakeOpenStreetMapDisplayLink, coordinateConverter, uriQuote),
-                        CopyLinkUriOutput(FakeOpenStreetMapNavigationLink, coordinateConverter, uriQuote),
+                        ShareLinkUriOutput(point, FakeOpenStreetMapDisplayLink, coordinateConverter, uriQuote),
+                        ShareLinkUriOutput(point, FakeOpenStreetMapNavigationLink, coordinateConverter, uriQuote),
+                        CopyLinkUriOutput(point, FakeOpenStreetMapDisplayLink, coordinateConverter, uriQuote),
+                        CopyLinkUriOutput(point, FakeOpenStreetMapNavigationLink, coordinateConverter, uriQuote),
                     ),
                 ),
             ),
-            outputRepository.getLinksOutputs(defaultFakeLinks),
+            outputRepository.getLinksOutputs(point, defaultFakeLinks),
         )
     }
 
@@ -540,21 +650,22 @@ class OutputRepositoryTest {
                 LinkOutputs(
                     group = "first",
                     outputs = listOf(
-                        ShareLinkUriOutput(linkInFirstGroupWithoutExplicitGroup, coordinateConverter, uriQuote),
-                        ShareLinkUriOutput(linkInFirstGroup, coordinateConverter, uriQuote),
-                        CopyLinkUriOutput(linkInFirstGroupWithoutExplicitGroup, coordinateConverter, uriQuote),
-                        CopyLinkUriOutput(linkInFirstGroup, coordinateConverter, uriQuote),
+                        ShareLinkUriOutput(point, linkInFirstGroupWithoutExplicitGroup, coordinateConverter, uriQuote),
+                        ShareLinkUriOutput(point, linkInFirstGroup, coordinateConverter, uriQuote),
+                        CopyLinkUriOutput(point, linkInFirstGroupWithoutExplicitGroup, coordinateConverter, uriQuote),
+                        CopyLinkUriOutput(point, linkInFirstGroup, coordinateConverter, uriQuote),
                     ),
                 ),
                 LinkOutputs(
                     group = "second",
                     outputs = listOf(
-                        ShareLinkUriOutput(linkInSecondGroup, coordinateConverter, uriQuote),
-                        CopyLinkUriOutput(linkInSecondGroup, coordinateConverter, uriQuote),
+                        ShareLinkUriOutput(point, linkInSecondGroup, coordinateConverter, uriQuote),
+                        CopyLinkUriOutput(point, linkInSecondGroup, coordinateConverter, uriQuote),
                     ),
                 )
             ),
             outputRepository.getLinksOutputs(
+                point,
                 listOf(
                     linkInFirstGroupWithoutExplicitGroup,
                     linkInFirstGroup,
@@ -568,31 +679,31 @@ class OutputRepositoryTest {
     fun getPointChipsOutputs_returnsOutputsForLinksThatHaveChipEnabled() {
         assertEquals(
             listOf(
-                CopyGeoUriOutput(coordinateConverter, uriQuote),
-                CopyLinkUriOutput(FakeGoogleMapsDisplayLink, coordinateConverter, uriQuote),
-                CopyLinkUriOutput(FakeOpenStreetMapDisplayLink, coordinateConverter, uriQuote),
+                CopyGeoUriOutput(point, coordinateConverter, uriQuote),
+                CopyLinkUriOutput(point, FakeGoogleMapsDisplayLink, coordinateConverter, uriQuote),
+                CopyLinkUriOutput(point, FakeOpenStreetMapDisplayLink, coordinateConverter, uriQuote),
             ),
-            outputRepository.getPointChipsOutputs(defaultFakeLinks),
+            outputRepository.getPointChipsOutputs(point, defaultFakeLinks),
         )
     }
 
     @Test
-    fun pointsChipsOutputs_returnsHardCodedOutputs() {
+    fun getPointsChipsOutputs_returnsHardCodedOutputs() {
         assertEquals(
             listOf(
-                ShareRouteGpxOutput(coordinateConverter),
-                SaveRouteGpxOutput(coordinateConverter),
-                SavePointsGpxOutput(coordinateConverter),
+                ShareRouteGpxOutput(points, coordinateConverter),
+                SaveRouteGpxOutput(points, coordinateConverter),
+                SavePointsGpxOutput(points, coordinateConverter),
             ),
-            outputRepository.pointsChipsOutputs,
+            outputRepository.getPointsChipsOutputs(points),
         )
     }
 
     @Test
-    fun sourceCopyOutput_returnsHardCodedOutput() {
+    fun getSourceCopyOutput_returnsHardCodedOutput() {
         assertEquals(
-            CopyStringOutput,
-            outputRepository.sourceCopyOutput,
+            CopyStringOutput(source),
+            outputRepository.getSourceCopyOutput(source),
         )
     }
 
@@ -604,7 +715,8 @@ class OutputRepositoryTest {
                     packageName = PackageNames.OSMAND_PLUS,
                     outputs = listOf(
                         OpenUnknownUriOutput(
-                            UriActivity(packageName = PackageNames.OSMAND_PLUS, uriScheme = UriScheme.GEO)
+                            source,
+                            UriActivity(packageName = PackageNames.OSMAND_PLUS, uriScheme = UriScheme.GEO),
                         ),
                     ),
                 ),
@@ -612,12 +724,14 @@ class OutputRepositoryTest {
                     packageName = PackageNames.CONVERSATIONS,
                     outputs = listOf(
                         SendStringOutput(
+                            source,
                             TextActivity(packageName = PackageNames.CONVERSATIONS, mimeType = MimeType.TEXT_PLAIN),
                         ),
                     ),
                 ),
             ),
             outputRepository.getSourceAppsOutputs(
+                source,
                 listOf(
                     UriActivity(packageName = PackageNames.OSMAND_PLUS, uriScheme = UriScheme.GEO),
                     TextActivity(packageName = PackageNames.CONVERSATIONS, mimeType = MimeType.TEXT_PLAIN),
@@ -635,73 +749,84 @@ class OutputRepositoryTest {
                     NoopOutput,
                 ),
                 listOf(
-                    CopyCoordsDecOutput(coordinateConverter, uriQuote),
-                    CopyCoordsDegMinSecOutput(coordinateConverter, uriQuote),
-                    CopyNameOutput(uriQuote),
-                    CopyGeoUriOutput(coordinateConverter, uriQuote),
-                    ShareDisplayGeoUriOutput(coordinateConverter, uriQuote),
-                    ShareNavigationGoogleUriOutput(coordinateConverter, uriQuote),
-                    ShareStreetViewGoogleUriOutput(coordinateConverter, uriQuote),
-                    SavePointGpxOutput(coordinateConverter),
-                    SavePointToContactOutput(coordinateConverter),
+                    CopyCoordsDecOutput(point, coordinateConverter),
+                    CopyCoordsDegMinSecOutput(point, coordinateConverter),
+                    CopyNameOutput(point),
+                    CopyGeoUriOutput(point, coordinateConverter, uriQuote),
+                    ShareDisplayGeoUriOutput(point, coordinateConverter, uriQuote),
+                    ShareNavigationGoogleUriOutput(point, coordinateConverter, uriQuote),
+                    ShareStreetViewGoogleUriOutput(point, coordinateConverter, uriQuote),
+                    SavePointGpxOutput(point, coordinateConverter),
+                    SavePointToContactOutput(point, coordinateConverter),
                 ),
                 listOf(
-                    ShareRouteGpxOutput(coordinateConverter),
-                    SharePointsGpxOutput(coordinateConverter),
-                    SaveRouteGpxOutput(coordinateConverter),
-                    SavePointsGpxOutput(coordinateConverter),
+                    ShareRouteGpxOutput(points, coordinateConverter),
+                    SharePointsGpxOutput(points, coordinateConverter),
+                    SaveRouteGpxOutput(points, coordinateConverter),
+                    SavePointsGpxOutput(points, coordinateConverter),
                 ),
                 listOf(
                     OpenDisplayCartesIGNUrlOutput(
+                        point,
                         UriActivity(PackageNames.CARTES_IGN, UriScheme.CARTES_IGN),
                         coordinateConverter,
                         uriQuote,
                     ),
                     OpenDisplayMagicEarthUriOutput(
+                        point,
                         UriActivity(PackageNames.MAGIC_EARTH, UriScheme.MAGIC_EARTH),
                         coordinateConverter,
                         uriQuote,
                     ),
                     OpenNavigationMagicEarthUriOutput(
+                        point,
                         UriActivity(PackageNames.MAGIC_EARTH, UriScheme.MAGIC_EARTH),
                         coordinateConverter,
                         uriQuote,
                     ),
+                    OpenIgoOutput(
+                        point,
+                        IgoActivity(PackageNames.IGO),
+                        coordinateConverter,
+                    ),
                     SendPointOutput(
+                        point,
                         TextActivity(PackageNames.SIGNAL, MimeType.TEXT_PLAIN),
                         coordinateConverter,
                         uriQuote,
                     ),
                     OpenRouteOnePointGpxOutput(
+                        point,
                         FileActivity(PackageNames.TOMTOM, FileType.GPX_ONE_POINT),
                         coordinateConverter,
                         log,
                     ),
                     OpenDisplayGeoUriOutput(
+                        point,
                         UriActivity(PackageNames.TEST, UriScheme.GEO),
                         coordinateConverter,
                         uriQuote
                     ),
                 ),
                 listOf(
-                    ShareLinkUriOutput(FakeAppleMapsDisplayLink, coordinateConverter, uriQuote),
-                    ShareLinkUriOutput(FakeAppleMapsNavigationLink, coordinateConverter, uriQuote),
-                    CopyLinkUriOutput(FakeAppleMapsDisplayLink, coordinateConverter, uriQuote),
-                    CopyLinkUriOutput(FakeAppleMapsNavigationLink, coordinateConverter, uriQuote),
-                    ShareLinkUriOutput(FakeGoogleMapsDisplayLink, coordinateConverter, uriQuote),
-                    ShareLinkUriOutput(FakeGoogleMapsNavigationLink, coordinateConverter, uriQuote),
-                    ShareLinkUriOutput(FakeGoogleMapsStreetViewLink, coordinateConverter, uriQuote),
-                    CopyLinkUriOutput(FakeGoogleMapsDisplayLink, coordinateConverter, uriQuote),
-                    CopyLinkUriOutput(FakeGoogleMapsNavigationLink, coordinateConverter, uriQuote),
-                    CopyLinkUriOutput(FakeGoogleMapsStreetViewLink, coordinateConverter, uriQuote),
-                    ShareLinkUriOutput(FakeMagicEarthDisplayLink, coordinateConverter, uriQuote),
-                    ShareLinkUriOutput(FakeMagicEarthNavigationLink, coordinateConverter, uriQuote),
-                    CopyLinkUriOutput(FakeMagicEarthDisplayLink, coordinateConverter, uriQuote),
-                    CopyLinkUriOutput(FakeMagicEarthNavigationLink, coordinateConverter, uriQuote),
-                    ShareLinkUriOutput(FakeOpenStreetMapDisplayLink, coordinateConverter, uriQuote),
-                    ShareLinkUriOutput(FakeOpenStreetMapNavigationLink, coordinateConverter, uriQuote),
-                    CopyLinkUriOutput(FakeOpenStreetMapDisplayLink, coordinateConverter, uriQuote),
-                    CopyLinkUriOutput(FakeOpenStreetMapNavigationLink, coordinateConverter, uriQuote),
+                    ShareLinkUriOutput(point, FakeAppleMapsDisplayLink, coordinateConverter, uriQuote),
+                    ShareLinkUriOutput(point, FakeAppleMapsNavigationLink, coordinateConverter, uriQuote),
+                    CopyLinkUriOutput(point, FakeAppleMapsDisplayLink, coordinateConverter, uriQuote),
+                    CopyLinkUriOutput(point, FakeAppleMapsNavigationLink, coordinateConverter, uriQuote),
+                    ShareLinkUriOutput(point, FakeGoogleMapsDisplayLink, coordinateConverter, uriQuote),
+                    ShareLinkUriOutput(point, FakeGoogleMapsNavigationLink, coordinateConverter, uriQuote),
+                    ShareLinkUriOutput(point, FakeGoogleMapsStreetViewLink, coordinateConverter, uriQuote),
+                    CopyLinkUriOutput(point, FakeGoogleMapsDisplayLink, coordinateConverter, uriQuote),
+                    CopyLinkUriOutput(point, FakeGoogleMapsNavigationLink, coordinateConverter, uriQuote),
+                    CopyLinkUriOutput(point, FakeGoogleMapsStreetViewLink, coordinateConverter, uriQuote),
+                    ShareLinkUriOutput(point, FakeMagicEarthDisplayLink, coordinateConverter, uriQuote),
+                    ShareLinkUriOutput(point, FakeMagicEarthNavigationLink, coordinateConverter, uriQuote),
+                    CopyLinkUriOutput(point, FakeMagicEarthDisplayLink, coordinateConverter, uriQuote),
+                    CopyLinkUriOutput(point, FakeMagicEarthNavigationLink, coordinateConverter, uriQuote),
+                    ShareLinkUriOutput(point, FakeOpenStreetMapDisplayLink, coordinateConverter, uriQuote),
+                    ShareLinkUriOutput(point, FakeOpenStreetMapNavigationLink, coordinateConverter, uriQuote),
+                    CopyLinkUriOutput(point, FakeOpenStreetMapDisplayLink, coordinateConverter, uriQuote),
+                    CopyLinkUriOutput(point, FakeOpenStreetMapNavigationLink, coordinateConverter, uriQuote),
                 ),
             ),
             listOf(
@@ -729,6 +854,7 @@ class OutputRepositoryTest {
                     OpenDisplayCartesIGNUrlAutomation(PackageNames.CARTES_IGN),
                     OpenDisplayMagicEarthUriAutomation(PackageNames.MAGIC_EARTH),
                     OpenNavigationMagicEarthUriAutomation(PackageNames.MAGIC_EARTH),
+                    OpenIgoAutomation(PackageNames.IGO),
                     SendPointAutomation(PackageNames.SIGNAL),
                     OpenRouteOnePointGpxAutomation(PackageNames.TOMTOM),
                     OpenDisplayGeoUriAutomation(PackageNames.TEST),
@@ -756,10 +882,12 @@ class OutputRepositoryTest {
             ).map { group ->
                 group.map { automation ->
                     when (automation) {
-                        is BasicAutomation -> automation.toOutput(coordinateConverter, uriQuote)
-                        is ActivityAutomation -> automation.toOutput(coordinateConverter, log)
-                        is LinkAutomation -> defaultFakeLinks.findByUUID(automation.linkUUID)?.let { link ->
-                            automation.toOutput(coordinateConverter, link)
+                        is ActivityPointAutomation -> automation.toOutput(point, coordinateConverter)
+                        is ActivityPointsAutomation -> automation.toOutput(points, coordinateConverter)
+                        is BasicPointAutomation -> automation.toOutput(point, coordinateConverter)
+                        is BasicPointsAutomation -> automation.toOutput(points, coordinateConverter)
+                        is LinkPointAutomation -> defaultFakeLinks.findByUUID(automation.linkUUID)?.let { link ->
+                            automation.toOutput(point, coordinateConverter, link)
                         }
                     }
                 }
@@ -771,41 +899,45 @@ class OutputRepositoryTest {
     fun toOutput_convertsAllOldAutomationsToOutputs() = runTest {
         assertEquals(
             listOf(
-                CopyLinkUriOutput(FakeAppleMapsNavigationLink, coordinateConverter, uriQuote),
-                CopyLinkUriOutput(FakeAppleMapsDisplayLink, coordinateConverter, uriQuote),
-                CopyCoordsDecOutput(coordinateConverter, uriQuote),
-                CopyCoordsDegMinSecOutput(coordinateConverter, uriQuote),
-                CopyGeoUriOutput(coordinateConverter, uriQuote),
-                CopyLinkUriOutput(FakeGoogleMapsNavigationLink, coordinateConverter, uriQuote),
-                CopyLinkUriOutput(FakeGoogleMapsStreetViewLink, coordinateConverter, uriQuote),
-                CopyLinkUriOutput(FakeGoogleMapsDisplayLink, coordinateConverter, uriQuote),
-                CopyLinkUriOutput(FakeMagicEarthNavigationLink, coordinateConverter, uriQuote),
-                CopyLinkUriOutput(FakeMagicEarthDisplayLink, coordinateConverter, uriQuote),
+                CopyLinkUriOutput(point, FakeAppleMapsNavigationLink, coordinateConverter, uriQuote),
+                CopyLinkUriOutput(point, FakeAppleMapsDisplayLink, coordinateConverter, uriQuote),
+                CopyCoordsDecOutput(point, coordinateConverter),
+                CopyCoordsDegMinSecOutput(point, coordinateConverter),
+                CopyGeoUriOutput(point, coordinateConverter, uriQuote),
+                CopyLinkUriOutput(point, FakeGoogleMapsNavigationLink, coordinateConverter, uriQuote),
+                CopyLinkUriOutput(point, FakeGoogleMapsStreetViewLink, coordinateConverter, uriQuote),
+                CopyLinkUriOutput(point, FakeGoogleMapsDisplayLink, coordinateConverter, uriQuote),
+                CopyLinkUriOutput(point, FakeMagicEarthNavigationLink, coordinateConverter, uriQuote),
+                CopyLinkUriOutput(point, FakeMagicEarthDisplayLink, coordinateConverter, uriQuote),
                 NoopOutput,
-                OpenDisplayGeoUriOutput(UriActivity(PackageNames.TEST, UriScheme.GEO), coordinateConverter, uriQuote),
+                OpenDisplayGeoUriOutput(point, UriActivity(PackageNames.TEST, UriScheme.GEO), coordinateConverter, uriQuote),
                 OpenNavigationGoogleUriOutput(
+                    point,
                     UriActivity(PackageNames.TEST, UriScheme.GOOGLE_NAVIGATION),
                     coordinateConverter,
                     uriQuote,
                 ),
                 OpenStreetViewGoogleUriOutput(
+                    point,
                     UriActivity(PackageNames.TEST, UriScheme.GOOGLE_STREET_VIEW),
                     coordinateConverter,
                     uriQuote,
                 ),
                 OpenRouteOnePointGpxOutput(
+                    point,
                     FileActivity(PackageNames.TEST, FileType.GPX_ONE_POINT),
                     coordinateConverter,
                     log,
                 ),
                 OpenNavigationMagicEarthUriOutput(
+                    point,
                     UriActivity(PackageNames.TEST, UriScheme.MAGIC_EARTH),
                     coordinateConverter,
                     uriQuote,
                 ),
-                SavePointsGpxOutput(coordinateConverter),
-                ShareDisplayGeoUriOutput(coordinateConverter, uriQuote),
-                ShareRouteGpxOutput(coordinateConverter),
+                SavePointsGpxOutput(points, coordinateConverter),
+                ShareDisplayGeoUriOutput(point, coordinateConverter, uriQuote),
+                ShareRouteGpxOutput(points, coordinateConverter),
             ),
             listOf(
                 CopyLinkUriAutomation(UUID.fromString(InitialLinks.APPLE_MAPS_NAVIGATION_UUID)),
@@ -829,9 +961,11 @@ class OutputRepositoryTest {
                 ShareRouteGpxAutomation,
             ).map { automation ->
                 when (automation) {
-                    is BasicAutomation -> automation.toOutput(coordinateConverter, uriQuote)
-                    is ActivityAutomation -> automation.toOutput(coordinateConverter, log)
-                    is LinkAutomation ->
+                    is ActivityPointAutomation -> automation.toOutput(point, coordinateConverter)
+                    is ActivityPointsAutomation -> automation.toOutput(points, coordinateConverter)
+                    is BasicPointAutomation -> automation.toOutput(point, coordinateConverter)
+                    is BasicPointsAutomation -> automation.toOutput(points, coordinateConverter)
+                    is LinkPointAutomation ->
                         when (automation.linkUUID) {
                             UUID.fromString(InitialLinks.APPLE_MAPS_DISPLAY_UUID) -> FakeAppleMapsDisplayLink
                             UUID.fromString(InitialLinks.APPLE_MAPS_NAVIGATION_UUID) -> FakeAppleMapsNavigationLink
@@ -842,7 +976,7 @@ class OutputRepositoryTest {
                             UUID.fromString("ee4f961c-44b0-4cb6-baad-1ed28edb8ec7") -> FakeMagicEarthNavigationLink
                             else -> null
                         }?.let { link ->
-                            automation.toOutput(coordinateConverter, link)
+                            automation.toOutput(point, coordinateConverter, link)
                         }
                 }
             },

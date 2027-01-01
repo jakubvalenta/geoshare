@@ -26,6 +26,7 @@ suspend fun PackageManager.queryActivities(
     ),
 ): List<AppActivity> = withContext(Dispatchers.Default) {
     buildList {
+        // geo: URI
         for (packageName in queryPackageNames(Intent(Intent.ACTION_VIEW, "geo:".toUri()))) {
             when (packageName) {
                 // Replace geo: URIs with HTTPs URLs for Cartes IGN, because it doesn't support geo: URIs well
@@ -35,6 +36,8 @@ suspend fun PackageManager.queryActivities(
                 else -> add(UriActivity(packageName, UriScheme.GEO))
             }
         }
+
+        // google.navigation: URI
         for (packageName in queryPackageNames(Intent(Intent.ACTION_VIEW, "google.navigation:".toUri()))) {
             when (packageName) {
                 // Exclude google.navigation: URIs from Magic Earth, because it doesn't support these URIs well
@@ -42,12 +45,27 @@ suspend fun PackageManager.queryActivities(
                 else -> add(UriActivity(packageName, UriScheme.GOOGLE_NAVIGATION))
             }
         }
+
+        // google.streetview: URI
         for (packageName in queryPackageNames(Intent(Intent.ACTION_VIEW, "google.streetview:".toUri()))) {
             add(UriActivity(packageName, UriScheme.GOOGLE_STREET_VIEW))
         }
+
+        // Igo
+        for (packageName in queryPackageNames(
+            Intent("com.navngo.igo.javaclient.NAVIGATE_TO").apply {
+                type = "vnd.navngo.igo.item/address"
+            },
+        )) {
+            add(IgoActivity(packageName))
+        }
+
+        // Magic Earth URI
         for (packageName in queryPackageNames(Intent(Intent.ACTION_VIEW, "magicearth:".toUri()))) {
             add(UriActivity(packageName, UriScheme.MAGIC_EARTH))
         }
+
+        // TomTom
         for (packageName in queryPackageNames(
             Intent(Intent.ACTION_VIEW).apply {
                 setDataAndType("content:".toUri(), "application/gpx+xml")
@@ -59,14 +77,16 @@ suspend fun PackageManager.queryActivities(
                 add(FileActivity(packageName, FileType.GPX))
             }
         }
+
+        // Send plain text (e.g. messaging apps, MyBMW, Mini)
         for (packageName in queryPackageNames(
             Intent(Intent.ACTION_SEND).apply {
-                type = "text/plain"
+                type = MimeType.TEXT_PLAIN.value
             },
         )) {
             // Allow only selected apps, so that the app list is not flooded with apps no one will use
             when (packageName) {
-                in allowedMessagingApps -> add(TextActivity(packageName, MimeType.TEXT_PLAIN, isMessagingApp = true))
+                in allowedMessagingApps -> add(TextActivity(packageName, MimeType.TEXT_PLAIN, AppCategory.MESSAGING))
                 in allowedTextReceiverApps -> add(TextActivity(packageName, MimeType.TEXT_PLAIN))
             }
         }
@@ -88,7 +108,7 @@ fun PackageManager.queryActivitiesForUri(uriString: String): List<AppActivity> =
         } else {
             queryPackageNames(
                 Intent(Intent.ACTION_SEND).apply {
-                    type = "text/plain"
+                    type = MimeType.TEXT_PLAIN.value
                 },
                 flags = PackageManager.MATCH_ALL,
             )

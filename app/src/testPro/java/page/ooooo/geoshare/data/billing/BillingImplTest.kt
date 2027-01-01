@@ -1660,7 +1660,7 @@ class BillingImplTest {
         }
 
     @Test
-    fun showInAppMessages_waitsForConnection_andWhenResponseIsNotActionNeeded_doesNothing() = runTest {
+    fun showInAppMessages_waitsForConnection_andWhenResponseIsNoActionNeeded_doesNothing() = runTest {
         val purchaseTimeValue = System.currentTimeMillis()
         val purchasedProductIds = listOf(
             "spam_lifetime",

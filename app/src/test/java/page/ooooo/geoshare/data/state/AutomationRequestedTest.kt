@@ -23,7 +23,6 @@ import page.ooooo.geoshare.data.di.FakeGoogleMapsDisplayLink
 import page.ooooo.geoshare.data.di.FakeLinkRepository
 import page.ooooo.geoshare.data.di.FakeUserPreferenceRepository
 import page.ooooo.geoshare.data.geo.CoordinateConverter
-import page.ooooo.geoshare.data.geo.Source
 import page.ooooo.geoshare.data.geo.WGS84Point
 import page.ooooo.geoshare.data.log.FakeLog
 import page.ooooo.geoshare.data.outputs.CopyCoordsDecOutput
@@ -47,7 +46,8 @@ class AutomationRequestedTest {
     private val coordinateConverter: CoordinateConverter = mock()
     private val linkRepository: LinkRepository = FakeLinkRepository()
     private val log = FakeLog
-    private val points = persistentListOf(WGS84Point(1.0, 2.0, source = Source.GENERATED))
+    private val point = WGS84Point.Kilimanjaro
+    private val points = persistentListOf(point)
     private val uriQuote = FakeUriQuote
 
     @Test
@@ -57,7 +57,7 @@ class AutomationRequestedTest {
         val userPreferenceRepository = FakeUserPreferenceRepository(
             UserPreferenceValues(automation = automation)
         )
-        val stateContext = ActionStateContext(
+        val stateContext = OutputStateContext(
             billing = mock(),
             context = context,
             coordinateConverter = coordinateConverter,
@@ -75,7 +75,7 @@ class AutomationRequestedTest {
         val userPreferenceRepository = FakeUserPreferenceRepository(
             UserPreferenceValues(automation = automation)
         )
-        val stateContext = ActionStateContext(
+        val stateContext = OutputStateContext(
             billing = mock(),
             context = context,
             coordinateConverter = coordinateConverter,
@@ -94,7 +94,7 @@ class AutomationRequestedTest {
         val userPreferenceRepository = FakeUserPreferenceRepository(
             UserPreferenceValues(automation = automation)
         )
-        val stateContext = ActionStateContext(
+        val stateContext = OutputStateContext(
             billing = billing,
             context = context,
             coordinateConverter = coordinateConverter,
@@ -117,7 +117,7 @@ class AutomationRequestedTest {
                 cachedPurchase = CachedPurchase(productId = "spam", token = "spam_purchased"),
             )
         )
-        val stateContext = ActionStateContext(
+        val stateContext = OutputStateContext(
             billing = billing,
             context = context,
             coordinateConverter = coordinateConverter,
@@ -134,9 +134,9 @@ class AutomationRequestedTest {
     }
 
     @Test
-    fun transition_whenBillingStatusIsLoadingAndCachedProductIsAKnownProduct_returnsActionReady() = runTest {
+    fun transition_whenBillingStatusIsLoadingAndCachedProductIsAKnownProduct_returnsOutputReady() = runTest {
         val automation = CopyCoordsDecAutomation
-        val action = CopyCoordsDecOutput(coordinateConverter, uriQuote).toAction(points.last())
+        val output = CopyCoordsDecOutput(point, coordinateConverter)
         val billing = FakeBilling(context)
         val userPreferenceRepository = FakeUserPreferenceRepository(
             UserPreferenceValues(
@@ -144,7 +144,7 @@ class AutomationRequestedTest {
                 cachedPurchase = CachedPurchase(productId = "fake_one_time", token = "test_purchased"),
             )
         )
-        val stateContext = ActionStateContext(
+        val stateContext = OutputStateContext(
             billing = billing,
             context = context,
             coordinateConverter = coordinateConverter,
@@ -154,7 +154,7 @@ class AutomationRequestedTest {
         )
         val state = AutomationRequested(points)
         assertEquals(
-            ActionReady(action, isAutomation = true),
+            OutputReady(output, isAutomation = true),
             state.transition(stateContext),
         )
         assertEquals(
@@ -179,7 +179,7 @@ class AutomationRequestedTest {
         val userPreferenceRepository = FakeUserPreferenceRepository(
             UserPreferenceValues(automation = automation)
         )
-        val stateContext = ActionStateContext(
+        val stateContext = OutputStateContext(
             billing = billing,
             context = context,
             coordinateConverter = coordinateConverter,
@@ -196,9 +196,9 @@ class AutomationRequestedTest {
     }
 
     @Test
-    fun transition_whenBillingStatusContainsAutomationFeature_returnsActionReady() = runTest {
+    fun transition_whenBillingStatusContainsAutomationFeature_returnsOutputReady() = runTest {
         val automation = CopyCoordsDecAutomation
-        val action = CopyCoordsDecOutput(coordinateConverter, uriQuote).toAction(points.last())
+        val output = CopyCoordsDecOutput(point, coordinateConverter)
         val billing = FakeBilling(
             context,
             initialStatus = BillingStatus.Purchased(
@@ -211,7 +211,7 @@ class AutomationRequestedTest {
         val userPreferenceRepository = FakeUserPreferenceRepository(
             UserPreferenceValues(automation = automation)
         )
-        val stateContext = ActionStateContext(
+        val stateContext = OutputStateContext(
             billing = billing,
             context = context,
             coordinateConverter = coordinateConverter,
@@ -221,7 +221,7 @@ class AutomationRequestedTest {
         )
         val state = AutomationRequested(points)
         assertEquals(
-            ActionReady(action, isAutomation = true),
+            OutputReady(output, isAutomation = true),
             state.transition(stateContext),
         )
         assertEquals(
@@ -231,14 +231,14 @@ class AutomationRequestedTest {
     }
 
     @Test
-    fun transition_whenBillingStatusIsLoadingAndItBecomesPurchasedWithinTimeout_returnsActionReady() = runTest {
+    fun transition_whenBillingStatusIsLoadingAndItBecomesPurchasedWithinTimeout_returnsOutputReady() = runTest {
         val automation = CopyCoordsDecAutomation
-        val action = CopyCoordsDecOutput(coordinateConverter, uriQuote).toAction(points.last())
+        val output = CopyCoordsDecOutput(point, coordinateConverter)
         val billing = FakeBilling(context)
         val userPreferenceRepository = FakeUserPreferenceRepository(
             UserPreferenceValues(automation = automation)
         )
-        val stateContext = ActionStateContext(
+        val stateContext = OutputStateContext(
             billing = billing,
             context = context,
             coordinateConverter = coordinateConverter,
@@ -261,7 +261,7 @@ class AutomationRequestedTest {
         )
         advanceUntilIdle()
         assertEquals(
-            ActionReady(action, isAutomation = true),
+            OutputReady(output, isAutomation = true),
             res.await(),
         )
         assertEquals(
@@ -280,7 +280,7 @@ class AutomationRequestedTest {
         val userPreferenceRepository = FakeUserPreferenceRepository(
             UserPreferenceValues(automation = automation)
         )
-        val stateContext = ActionStateContext(
+        val stateContext = OutputStateContext(
             billing = billing,
             context = context,
             coordinateConverter = coordinateConverter,
@@ -313,7 +313,7 @@ class AutomationRequestedTest {
         val userPreferenceRepository = FakeUserPreferenceRepository(
             UserPreferenceValues(automation = automation)
         )
-        val stateContext = ActionStateContext(
+        val stateContext = OutputStateContext(
             billing = billing,
             context = context,
             coordinateConverter = coordinateConverter,
@@ -340,9 +340,9 @@ class AutomationRequestedTest {
     }
 
     @Test
-    fun transition_whenUserPreferenceAutomationIsCopyCoords_returnsActionReady() = runTest {
+    fun transition_whenUserPreferenceAutomationIsCopyCoords_returnsOutputReady() = runTest {
         val automation = CopyCoordsDecAutomation
-        val action = CopyCoordsDecOutput(coordinateConverter, uriQuote).toAction(points.last())
+        val output = CopyCoordsDecOutput(point, coordinateConverter)
         val billing = FakeBilling(
             context,
             initialStatus = BillingStatus.Purchased(
@@ -355,7 +355,7 @@ class AutomationRequestedTest {
         val userPreferenceRepository = FakeUserPreferenceRepository(
             UserPreferenceValues(automation = automation)
         )
-        val stateContext = ActionStateContext(
+        val stateContext = OutputStateContext(
             billing = billing,
             context = context,
             coordinateConverter = coordinateConverter,
@@ -365,20 +365,20 @@ class AutomationRequestedTest {
         )
         val state = AutomationRequested(points)
         assertEquals(
-            ActionReady(action, isAutomation = true),
+            OutputReady(output, isAutomation = true),
             state.transition(stateContext),
         )
     }
 
     @Test
-    fun transition_whenUserPreferenceAutomationIsOpenApp_returnsActionWaiting() = runTest {
+    fun transition_whenUserPreferenceAutomationIsOpenApp_returnsAutomationWaiting() = runTest {
         val automation = OpenDisplayGeoUriAutomation(PackageNames.GOOGLE_MAPS)
         val output = OpenDisplayGeoUriOutput(
+            point,
             UriActivity(PackageNames.GOOGLE_MAPS, UriScheme.GEO),
             coordinateConverter,
             uriQuote,
         )
-        val action = output.toAction(points.last())
         val delay = 2.seconds
         val billing = FakeBilling(
             context,
@@ -392,7 +392,7 @@ class AutomationRequestedTest {
         val userPreferenceRepository = FakeUserPreferenceRepository(
             UserPreferenceValues(automation = automation, automationDelay = delay)
         )
-        val stateContext = ActionStateContext(
+        val stateContext = OutputStateContext(
             billing = billing,
             context = context,
             coordinateConverter = coordinateConverter,
@@ -402,16 +402,15 @@ class AutomationRequestedTest {
         )
         val state = AutomationRequested(points)
         assertEquals(
-            ActionWaiting(action, output, isAutomation = true, delay = delay),
+            AutomationWaiting(output, delay = delay),
             state.transition(stateContext),
         )
     }
 
     @Test
-    fun transition_whenUserPreferenceAutomationIsOpenLink_returnsActionWaiting() = runTest {
+    fun transition_whenUserPreferenceAutomationIsOpenLink_returnsAutomationWaiting() = runTest {
         val automation = ShareLinkUriAutomation(FakeGoogleMapsDisplayLink.uuid)
-        val output = ShareLinkUriOutput(FakeGoogleMapsDisplayLink, coordinateConverter, uriQuote)
-        val action = output.toAction(points.last())
+        val output = ShareLinkUriOutput(point, FakeGoogleMapsDisplayLink, coordinateConverter, uriQuote)
         val delay = 2.seconds
         val billing = FakeBilling(
             context,
@@ -425,7 +424,7 @@ class AutomationRequestedTest {
         val userPreferenceRepository = FakeUserPreferenceRepository(
             UserPreferenceValues(automation = automation, automationDelay = delay)
         )
-        val stateContext = ActionStateContext(
+        val stateContext = OutputStateContext(
             billing = billing,
             context = context,
             coordinateConverter = coordinateConverter,
@@ -435,7 +434,7 @@ class AutomationRequestedTest {
         )
         val state = AutomationRequested(points)
         assertEquals(
-            ActionWaiting(action, output, isAutomation = true, delay = delay),
+            AutomationWaiting(output, delay = delay),
             state.transition(stateContext),
         )
     }
@@ -456,7 +455,7 @@ class AutomationRequestedTest {
         val userPreferenceRepository = FakeUserPreferenceRepository(
             UserPreferenceValues(automation = automation, automationDelay = delay)
         )
-        val stateContext = ActionStateContext(
+        val stateContext = OutputStateContext(
             billing = billing,
             context = context,
             coordinateConverter = coordinateConverter,
@@ -469,10 +468,9 @@ class AutomationRequestedTest {
     }
 
     @Test
-    fun transition_whenUserPreferenceAutomationIsSaveGpx_returnsActionWaiting() = runTest {
+    fun transition_whenUserPreferenceAutomationIsSaveGpx_returnsAutomationWaiting() = runTest {
         val automation = SavePointsGpxAutomation
-        val output = SavePointsGpxOutput(coordinateConverter)
-        val action = output.toAction(points)
+        val output = SavePointsGpxOutput(points, coordinateConverter)
         val delay = 2.seconds
         val billing = FakeBilling(
             context,
@@ -486,7 +484,7 @@ class AutomationRequestedTest {
         val userPreferenceRepository = FakeUserPreferenceRepository(
             UserPreferenceValues(automation = automation, automationDelay = delay)
         )
-        val stateContext = ActionStateContext(
+        val stateContext = OutputStateContext(
             billing = billing,
             context = context,
             coordinateConverter = coordinateConverter,
@@ -496,20 +494,20 @@ class AutomationRequestedTest {
         )
         val state = AutomationRequested(points)
         assertEquals(
-            ActionWaiting(action, output, isAutomation = true, delay = delay),
+            AutomationWaiting(output, delay = delay),
             state.transition(stateContext),
         )
     }
 
     @Test
-    fun transition_whenUserPreferenceAutomationIsShare_returnsActionWaiting() = runTest {
+    fun transition_whenUserPreferenceAutomationIsShare_returnsAutomationWaiting() = runTest {
         val automation = OpenDisplayGeoUriAutomation(PackageNames.GOOGLE_MAPS)
         val output = OpenDisplayGeoUriOutput(
+            point,
             UriActivity(PackageNames.GOOGLE_MAPS, UriScheme.GEO),
             coordinateConverter,
             uriQuote,
         )
-        val action = output.toAction(points.last())
         val delay = 2.seconds
         val billing = FakeBilling(
             context,
@@ -523,7 +521,7 @@ class AutomationRequestedTest {
         val userPreferenceRepository = FakeUserPreferenceRepository(
             UserPreferenceValues(automation = automation, automationDelay = delay)
         )
-        val stateContext = ActionStateContext(
+        val stateContext = OutputStateContext(
             billing = billing,
             context = context,
             coordinateConverter = coordinateConverter,
@@ -533,7 +531,7 @@ class AutomationRequestedTest {
         )
         val state = AutomationRequested(points)
         assertEquals(
-            ActionWaiting(action, output, isAutomation = true, delay = delay),
+            AutomationWaiting(output, delay = delay),
             state.transition(stateContext),
         )
     }

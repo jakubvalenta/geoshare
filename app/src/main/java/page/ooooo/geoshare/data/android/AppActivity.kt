@@ -1,8 +1,9 @@
 package page.ooooo.geoshare.data.android
 
-import android.content.Context
-import page.ooooo.geoshare.data.log.Log
-import java.io.File
+enum class AppCategory {
+    MAP,
+    MESSAGING,
+}
 
 enum class FileType {
     GPX,
@@ -19,34 +20,36 @@ enum class UriScheme {
 }
 
 enum class MimeType(val value: String) {
-    TEXT_PLAIN("text/plain")
+    TEXT_PLAIN("text/plain"),
 }
 
 sealed interface AppActivity {
     val packageName: String
+    val category: AppCategory
 }
 
-data class FileActivity(override val packageName: String, val fileType: FileType) : AppActivity {
-    fun launch(context: Context, file: File, log: Log): Boolean =
-        context.openFileInApp(file, packageName, log)
-}
+data class FileActivity(
+    override val packageName: String,
+    val fileType: FileType,
+    override val category: AppCategory = AppCategory.MAP,
+) : AppActivity
+
+data class IgoActivity(
+    override val packageName: String,
+    override val category: AppCategory = AppCategory.MAP,
+) : AppActivity
 
 data class TextActivity(
     override val packageName: String,
     val mimeType: MimeType,
-    val isMessagingApp: Boolean = false,
-) : AppActivity {
-    fun launch(context: Context, text: String): Boolean =
-        context.sendTextViaApp(text, packageName, mimeType)
-}
+    override val category: AppCategory = AppCategory.MAP,
+) : AppActivity
 
-data class UriActivity(override val packageName: String, val uriScheme: UriScheme) : AppActivity {
-    fun launch(context: Context, uriString: String): Boolean =
-        context.openUriInApp(uriString, packageName)
-}
-
-fun AppActivity.isMessagingApp(): Boolean =
-    (this as? TextActivity)?.isMessagingApp == true
+data class UriActivity(
+    override val packageName: String,
+    val uriScheme: UriScheme,
+    override val category: AppCategory = AppCategory.MAP,
+) : AppActivity
 
 fun Iterable<AppActivity>.getPackageNames(): Set<String> =
     map { it.packageName }.toSet()
@@ -55,9 +58,10 @@ fun Iterable<AppActivity>.sorted(): List<AppActivity> =
     sortedWith(
         compareBy<AppActivity> { activity ->
             when (activity) {
-                is FileActivity -> 2
-                is TextActivity -> 1
-                is UriActivity -> 0
+                is FileActivity -> 3
+                is IgoActivity -> 0
+                is TextActivity -> 2
+                is UriActivity -> 1
             }
         }
             .thenBy { activity ->
@@ -66,6 +70,8 @@ fun Iterable<AppActivity>.sorted(): List<AppActivity> =
                         FileType.GPX -> 0
                         FileType.GPX_ONE_POINT -> 1
                     }
+
+                    is IgoActivity -> null
 
                     is TextActivity -> null
 

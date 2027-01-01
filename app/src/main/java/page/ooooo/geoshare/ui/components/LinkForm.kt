@@ -34,6 +34,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -56,7 +57,6 @@ import page.ooooo.geoshare.data.di.FakeGoogleMapsStreetViewLink
 import page.ooooo.geoshare.data.formatters.UriFormatter
 import page.ooooo.geoshare.data.geo.CoordinateConverter
 import page.ooooo.geoshare.data.geo.Geometries
-import page.ooooo.geoshare.data.geo.NaivePoint
 import page.ooooo.geoshare.data.geo.Srs
 import page.ooooo.geoshare.data.geo.WGS84Point
 import page.ooooo.geoshare.data.outputs.CopyLinkUriOutput
@@ -96,7 +96,12 @@ fun LinkForm(
 ) {
     val appDetails: AppDetails = emptyMap() // Link outputs never require app details
     val context = LocalContext.current
+    val resources = LocalResources.current
     val spacing = LocalSpacing.current
+    val testPoint1 = WGS84Point.Kilimanjaro
+    val testPoint1Name = stringResource(R.string.links_form_test_world)
+    val testPoint2 = WGS84Point.ForbiddenCity
+    val testPoint2Name = stringResource(R.string.links_form_test_china)
 
     var expanded by retain { mutableStateOf(initialExpanded) }
     val appEnabled by appEnabled.collectAsStateWithLifecycle()
@@ -173,39 +178,34 @@ fun LinkForm(
             },
             isError = coordsUriTemplate.isEmpty(),
         )
-        listOf(
-            WGS84Point.Kilimanjaro to stringResource(R.string.links_form_test_world),
-            WGS84Point.ForbiddenCity to stringResource(R.string.links_form_test_china),
-        ).let { testPointsWithName ->
-            ScrollableChips(Modifier.padding(top = spacing.tiny)) {
-                testPointsWithName.forEach { (point, name) ->
-                    StyledChip(
-                        onClick = {
-                            UriFormatter.formatUriString(
-                                coordinateConverter.toSrs(point, srs).copy(name = name),
-                                coordsUriTemplate,
-                                nameUriTemplate,
-                            )?.let {
-                                context.openUriInDefaultApp(it)
-                            }
-                        },
-                        label = {
-                            Row(
-                                horizontalArrangement = Arrangement.spacedBy(4.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                Text(name)
-                                Icon(
-                                    painterResource(R.drawable.arrow_outward_24px),
-                                    contentDescription = null,
-                                    Modifier.size(16.dp),
-                                )
-                            }
-                        },
-                        enabled = enabled,
-                        contentPadding = PaddingValues(start = 8.dp, end = 2.dp),
-                    )
-                }
+        ScrollableChips(Modifier.padding(top = spacing.tiny)) {
+            listOf(testPoint1 to testPoint1Name, testPoint2 to testPoint2Name).forEach { (point, name) ->
+                StyledChip(
+                    onClick = {
+                        UriFormatter.formatUriString(
+                            coordinateConverter.toSrs(point, srs).copy(name = name),
+                            coordsUriTemplate,
+                            nameUriTemplate,
+                        )?.let {
+                            context.openUriInDefaultApp(it)
+                        }
+                    },
+                    label = {
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(name)
+                            Icon(
+                                painterResource(R.drawable.arrow_outward_24px),
+                                contentDescription = null,
+                                Modifier.size(16.dp),
+                            )
+                        }
+                    },
+                    enabled = enabled,
+                    contentPadding = PaddingValues(start = 8.dp, end = 2.dp),
+                )
             }
         }
         Column(
@@ -221,9 +221,10 @@ fun LinkForm(
                 modifier = Modifier.testTag("geoShareLinkFormAppEnabled"),
                 enabled = enabled,
             ) {
+                val output = ShareLinkUriOutput(testPoint1, link, coordinateConverter, uriQuote)
                 AppEnabledBox(
                     label = link.groupOrName,
-                    icon = ShareLinkUriOutput(link, coordinateConverter, uriQuote).getIcon(appDetails),
+                    icon = output.getLargeIcon(appDetails),
                 )
             }
             HorizontalDivider()
@@ -234,11 +235,11 @@ fun LinkForm(
                 modifier = Modifier.testTag("geoShareLinkFormSheetEnabled"),
                 enabled = enabled,
             ) {
-                val copyOutput = CopyLinkUriOutput(link, coordinateConverter, uriQuote)
+                val output = CopyLinkUriOutput(testPoint1, link, coordinateConverter, uriQuote)
                 SheetEnabledBox(
-                    headlineText = copyOutput.label(appDetails),
-                    supportingText = copyOutput.getDescription(WGS84Point(NaivePoint.example)),
-                    icon = copyOutput.getIcon(appDetails),
+                    headlineText = output.getLabel(appDetails, resources),
+                    supportingText = output.getDescription(),
+                    icon = output.getLargeIcon(appDetails),
                 )
             }
             HorizontalDivider()
@@ -249,10 +250,10 @@ fun LinkForm(
                 modifier = Modifier.testTag("geoShareLinkFormChipEnabled"),
                 enabled = enabled,
             ) {
-                val copyOutput = CopyLinkUriOutput(link, coordinateConverter, uriQuote)
+                val output = CopyLinkUriOutput(testPoint1, link, coordinateConverter, uriQuote)
                 ChipEnabledBox(
-                    label = copyOutput.label(appDetails),
-                    icon = link.icon,
+                    label = output.getLabel(appDetails, resources),
+                    icon = output.getLargeIcon(appDetails),
                     onClick = { onSetChipEnabled(!chipEnabled) },
                 )
             }
@@ -362,13 +363,13 @@ fun LinkForm(
                             shape = ShapeDefaults.Large,
                             color = MaterialTheme.colorScheme.surfaceContainerHighest,
                         ) {
-                            val shareOutput = ShareLinkUriOutput(link.copy(type = value), coordinateConverter, uriQuote)
+                            val shareOutput = ShareLinkUriOutput(testPoint1, link.copy(type = value), coordinateConverter, uriQuote)
                             DropdownMenuItem(
-                                text = { Text(shareOutput.label(appDetails)) },
+                                text = { Text(shareOutput.getLabel(appDetails, resources)) },
                                 onClick = { onSetType(value) },
                                 leadingIcon = {
                                     IconFromDescriptor(
-                                        shareOutput.getMenuIcon(appDetails),
+                                        shareOutput.smallIcon,
                                         contentDescription = null,
                                     )
                                 },
@@ -465,7 +466,7 @@ private fun SheetEnabledBox(headlineText: String, supportingText: String?, icon:
 }
 
 @Composable
-private fun ChipEnabledBox(label: String, icon: IconDescriptor, onClick: () -> Unit) {
+private fun ChipEnabledBox(label: String, icon: IconDescriptor?, onClick: () -> Unit) {
     val spacing = LocalSpacing.current
 
     Surface(
@@ -478,7 +479,7 @@ private fun ChipEnabledBox(label: String, icon: IconDescriptor, onClick: () -> U
             StyledChip(
                 label = { Text(label) },
                 modifier = Modifier.widthIn(min = 150.dp),
-                icon = { IconFromDescriptor(icon, contentDescription = null) },
+                icon = icon?.let { { IconFromDescriptor(it, contentDescription = null) } },
                 onClick = onClick,
             )
         }

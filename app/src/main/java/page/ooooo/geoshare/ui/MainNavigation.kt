@@ -89,7 +89,6 @@ fun MainNavigation(
         }
         composable<MainRoute> {
             MainScreen(
-                onFinish = onFinish,
                 onNavigateToAboutScreen = { navController.navigate(AboutRoute) },
                 onNavigateToBillingScreen = { navController.navigate(BillingRoute) },
                 onNavigateToFaqScreen = { itemId -> navController.navigate(FaqRoute(itemId)) },
@@ -98,6 +97,10 @@ fun MainNavigation(
                 onNavigateToUserPreferencesScreen = { groupId -> navController.navigate(UserPreferencesRoute(groupId)) },
                 billingViewModel = billingViewModel,
                 mainViewModel = mainViewModel,
+            )
+            MainOutputLauncher(
+                onFinish = onFinish,
+                mainViewModel = mainViewModel
             )
         }
         composable<InputsRoute> { backStackEntry ->

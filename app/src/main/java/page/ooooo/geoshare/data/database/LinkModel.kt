@@ -1,7 +1,5 @@
 package page.ooooo.geoshare.data.database
 
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Search
 import androidx.room.ColumnInfo
 import androidx.room.Dao
 import androidx.room.Delete
@@ -12,13 +10,7 @@ import androidx.room.Query
 import androidx.room.Update
 import kotlinx.coroutines.flow.Flow
 import kotlinx.serialization.Serializable
-import page.ooooo.geoshare.R
-import page.ooooo.geoshare.data.extensions.firstGraphemeOrNull
 import page.ooooo.geoshare.data.geo.Srs
-import page.ooooo.geoshare.data.outputs.CharacterIconDescriptor
-import page.ooooo.geoshare.data.outputs.IconDescriptor
-import page.ooooo.geoshare.data.outputs.ImageVectorIconDescriptor
-import page.ooooo.geoshare.data.outputs.ResourceIconDescriptor
 import java.util.UUID
 
 @Suppress("GrazieInspectionRunner", "SpellCheckingInspection")
@@ -41,22 +33,8 @@ data class Link(
     @Serializable(with = UUIDSerializer::class)
     val uuid: UUID = UUID.randomUUID(),
 ) {
-    val groupOrName: String
-        get() = group.ifEmpty { name }
-
-    val enabled: Boolean
-        get() = appEnabled || sheetEnabled || chipEnabled
-
-    val menuIcon: IconDescriptor
-        get() = when (type) {
-            LinkType.DISPLAY -> ResourceIconDescriptor(R.drawable.location_on_24px)
-            LinkType.NAVIGATION -> ResourceIconDescriptor(R.drawable.navigation_24px)
-            LinkType.SEARCH -> ImageVectorIconDescriptor(Icons.Default.Search)
-            LinkType.STREET_VIEW -> ResourceIconDescriptor(R.drawable.streetview_24px)
-        }
-
-    val icon: IconDescriptor
-        get() = CharacterIconDescriptor(name.firstGraphemeOrNull())
+    val groupOrName: String get() = group.ifEmpty { name }
+    val enabled: Boolean get() = appEnabled || sheetEnabled || chipEnabled
 }
 
 @Dao

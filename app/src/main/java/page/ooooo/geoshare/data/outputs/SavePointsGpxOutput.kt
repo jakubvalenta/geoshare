@@ -1,19 +1,38 @@
 package page.ooooo.geoshare.data.outputs
 
+import android.content.Context
 import android.content.res.Resources
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.res.stringResource
+import android.net.Uri
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import page.ooooo.geoshare.R
 import page.ooooo.geoshare.data.android.AppDetails
+import page.ooooo.geoshare.data.android.writeToContentProvider
 import page.ooooo.geoshare.data.formatters.GpxFormatter
 import page.ooooo.geoshare.data.geo.CoordinateConverter
 import page.ooooo.geoshare.data.geo.Points
 import javax.inject.Inject
 
 class SavePointsGpxOutput @Inject constructor(
+    override val value: Points,
     private val coordinateConverter: CoordinateConverter,
-) : SavePointsFileOutput {
-    override val id = "SavePointsGpxOutput"
+) : FileOutput<Points> {
+    override val id = "SavePointsGpxOutput(value=$value)"
+    override val category = OutputCategory.SAVE_FILE
+    override val smallIcon = ResourceIconDescriptor(R.drawable.download_24px)
+
+    fun write(value: Points, writer: Appendable) {
+        GpxFormatter.writeGpxPoints(coordinateConverter.toWGS84(value), writer)
+    }
+
+    override suspend fun execute(uri: Uri, context: Context) = withContext(Dispatchers.IO) {
+        context.writeToContentProvider(uri) {
+            write(value, this)
+        }
+            .toOutputResult()
+    }
+
+    override val mimeType = "text/xml"
 
     override fun getFilename(resources: Resources) =
         resources.getString(
@@ -22,20 +41,14 @@ class SavePointsGpxOutput @Inject constructor(
             getTimestamp(),
         )
 
-    override val mimeType = "text/xml"
-
-    override fun write(value: Points, writer: Appendable) {
-        GpxFormatter.writeGpxPoints(coordinateConverter.toWGS84(value), writer)
-    }
-
-    @Composable
-    override fun label(appDetails: AppDetails) =
-        stringResource(R.string.conversion_succeeded_save_gpx)
+    override fun getLabel(appDetails: AppDetails, resources: Resources) =
+        resources.getString(R.string.conversion_succeeded_save_gpx)
 
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
         if (javaClass != other?.javaClass) return false
-        return other is SavePointsGpxOutput
+        other as SavePointsGpxOutput
+        return value == other.value
     }
 
     override fun hashCode() = javaClass.hashCode()

@@ -1,34 +1,22 @@
 package page.ooooo.geoshare.data.outputs
 
-import android.content.ClipData
-import android.content.ClipboardManager
 import android.content.Context
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.res.stringResource
-import androidx.core.content.getSystemService
+import android.content.res.Resources
 import page.ooooo.geoshare.R
 import page.ooooo.geoshare.data.android.AppDetails
+import page.ooooo.geoshare.data.android.copyToClipboard
 
-object CopyStringOutput : StringOutput, Output.HasSuccessText {
-    override val id = "CopyStringOutput"
+data class CopyStringOutput(override val value: String) : BasicOutput<String> {
+    override val id = "CopyStringOutput(value=$value)"
+    override val category = OutputCategory.COPY_LINK
+    override val smallIcon = ResourceIconDescriptor(R.drawable.content_copy_24px)
 
-    override suspend fun execute(value: String, context: Context) =
-        context.getSystemService<ClipboardManager>()
-            ?.setPrimaryClip(ClipData.newPlainText(null, value))
-            ?.let { true }
-            .toActionResult()
+    override suspend fun execute(context: Context) =
+        context.copyToClipboard(value).toOutputResult()
 
-    @Composable
-    override fun label(appDetails: AppDetails) =
-        stringResource(R.string.conversion_succeeded_skip)
+    override fun getLabel(appDetails: AppDetails, resources: Resources) =
+        resources.getString(R.string.conversion_succeeded_skip)
 
-    override fun getDescription(value: String) =
+    override fun getDescription() =
         value
-
-    override fun getMenuIcon(appDetails: AppDetails) =
-        ResourceIconDescriptor(R.drawable.content_copy_24px)
-
-    @Composable
-    override fun successText(appDetails: AppDetails) =
-        stringResource(R.string.copying_finished)
 }

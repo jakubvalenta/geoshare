@@ -9,45 +9,40 @@ import kotlin.io.path.createTempDirectory
 
 class FileToolsTest {
     @Test
-    fun deleteAllAndWriteFile_whenParentDirIsNotWritable_returnsNull() {
+    fun writeFile_whenParentDirIsNotWritable_returnsNull() {
         val parentDir = createTempDirectory(
             null,
             PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString("r--------")),
         ).toFile()
-        val res = File(parentDir, "my_dir").deleteAllAndWriteFile("new_file.txt") {
+        val res = File(parentDir, "my_dir").writeFile("new_file.txt") {
             append("new_content")
         }
         assertNull(res)
     }
 
     @Test
-    fun deleteAllAndWriteFile_whenParentDirIsWritable_deletesExistingFilesAndWritesNewFile() {
+    fun writeFile_whenParentDirIsWritable_writesNewFile() {
         val parentDir = createTempDirectory().toFile()
 
-        // Write old files
+        // Write old file
         val childDir = File(parentDir, "my_dir")
         childDir.mkdirs()
         val oldFile = File(childDir, "old_file.txt")
         oldFile.writeText("old_content")
 
-        // Assert old file was written
-        assertEquals(
-            listOf("my_dir/old_file.txt"),
-            childDir.listFiles()?.map { it.relativeTo(parentDir).path },
-        )
-
-        val res = File(parentDir, "my_dir").deleteAllAndWriteFile("new_file.txt") {
+        val res = File(parentDir, "my_dir").writeFile("new_file.txt") {
             append("new_content")
         }
 
         // Assert return value
         assertEquals("new_content", res?.readText())
 
-        // Assert old file was deleted and new file was written
+        // Assert old file was not changed
         assertEquals(
-            listOf("my_dir/new_file.txt"),
-            childDir.listFiles()?.map { it.relativeTo(parentDir).path },
+            "old_content",
+            File(childDir, "old_file.txt").readText(),
         )
+        // Assert new file was written
         assertEquals(
             "new_content",
             File(childDir, "new_file.txt").readText(),

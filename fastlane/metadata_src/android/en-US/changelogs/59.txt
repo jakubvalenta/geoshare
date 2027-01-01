@@ -1,3 +1,4 @@
+- Added support for opening the Igo app.
 - Added a cache of coordinates from recently opened map links.
 - Fixed Google Maps directions links with HTTP protocol.
 - Fixed the remembering of app state after rotating screen.

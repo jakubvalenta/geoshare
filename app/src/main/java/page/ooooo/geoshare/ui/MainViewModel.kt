@@ -15,6 +15,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.BufferOverflow
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -27,9 +28,9 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.firstOrNull
-import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -51,47 +52,42 @@ import page.ooooo.geoshare.data.geo.Point
 import page.ooooo.geoshare.data.geo.Points
 import page.ooooo.geoshare.data.geo.WGS84Point
 import page.ooooo.geoshare.data.log.Log
-import page.ooooo.geoshare.data.outputs.Action
-import page.ooooo.geoshare.data.outputs.ActionResult
-import page.ooooo.geoshare.data.outputs.LocationAction
+import page.ooooo.geoshare.data.outputs.LocationActivityOutput
 import page.ooooo.geoshare.data.outputs.Output
+import page.ooooo.geoshare.data.outputs.OutputResult
 import page.ooooo.geoshare.data.preferences.FinishPreference
 import page.ooooo.geoshare.data.preferences.shouldAppFinish
-import page.ooooo.geoshare.data.state.ActionAutomationFailed
-import page.ooooo.geoshare.data.state.ActionAutomationSucceeded
-import page.ooooo.geoshare.data.state.ActionCompleted
-import page.ooooo.geoshare.data.state.ActionFailed
-import page.ooooo.geoshare.data.state.ActionRan
-import page.ooooo.geoshare.data.state.ActionReady
-import page.ooooo.geoshare.data.state.ActionState
-import page.ooooo.geoshare.data.state.ActionStateContext
-import page.ooooo.geoshare.data.state.ActionSucceeded
-import page.ooooo.geoshare.data.state.ActionWaiting
-import page.ooooo.geoshare.data.state.ActivityFinishingRequested
+import page.ooooo.geoshare.data.state.ActivityOutputReady
+import page.ooooo.geoshare.data.state.AppFinishRequested
 import page.ooooo.geoshare.data.state.AutomationRequested
-import page.ooooo.geoshare.data.state.BasicActionReady
+import page.ooooo.geoshare.data.state.BasicOutputReady
 import page.ooooo.geoshare.data.state.ConversionFailed
 import page.ooooo.geoshare.data.state.ConversionState
 import page.ooooo.geoshare.data.state.ConversionStateContext
 import page.ooooo.geoshare.data.state.ConversionSucceeded
 import page.ooooo.geoshare.data.state.ExtendedStateLog
 import page.ooooo.geoshare.data.state.ExtendedStateLogItem
-import page.ooooo.geoshare.data.state.FileActionReady
+import page.ooooo.geoshare.data.state.FileOutputReady
 import page.ooooo.geoshare.data.state.FileUriRequested
-import page.ooooo.geoshare.data.state.LocationActionReady
-import page.ooooo.geoshare.data.state.LocationFindingFailed
+import page.ooooo.geoshare.data.state.LocationActivityOutputReady
 import page.ooooo.geoshare.data.state.LocationPermissionReceived
 import page.ooooo.geoshare.data.state.LocationRationaleConfirmed
-import page.ooooo.geoshare.data.state.LocationRationaleRequested
 import page.ooooo.geoshare.data.state.LocationRationaleShown
 import page.ooooo.geoshare.data.state.LocationReceived
+import page.ooooo.geoshare.data.state.ManualConversionState
+import page.ooooo.geoshare.data.state.ManualOutputState
+import page.ooooo.geoshare.data.state.OutputCompleted
+import page.ooooo.geoshare.data.state.OutputException
+import page.ooooo.geoshare.data.state.OutputMessage
+import page.ooooo.geoshare.data.state.OutputReady
+import page.ooooo.geoshare.data.state.OutputState
+import page.ooooo.geoshare.data.state.OutputStateContext
 import page.ooooo.geoshare.data.state.SourceReceived
 import page.ooooo.geoshare.data.state.StateLog
 import page.ooooo.geoshare.data.state.append
 import page.ooooo.geoshare.data.state.transitionRecursively
 import javax.inject.Inject
 import kotlin.time.ComparableTimeMark
-import kotlin.time.Duration
 
 data class ResultAppsState(
     val appsOutputs: AppsOutputs = AppsOutputs(),
@@ -122,7 +118,7 @@ sealed interface ResultSheetState {
         val point: Point,
         val pointIndex: Int,
         val pointCount: Int,
-        val appsOutputs: List<AppOutputs<Output<Point>>>,
+        val appsOutputs: List<AppOutputs<Output<*>>>,
     ) : ResultSheetState
 
     class PointSave(
@@ -150,21 +146,11 @@ sealed interface ResultSheetState {
     ) : ResultSheetState
 }
 
-sealed interface ResultTitleState {
-    class ActionWaiting(val delay: Duration, val output: Output.HasAutomationDelay) : ResultTitleState
-    class ActionSucceeded(val output: Output.HasSuccessText) : ResultTitleState
-    class ActionFailed(val output: Output.HasErrorText) : ResultTitleState
-    class ActionAutomationSucceeded(val output: Output.HasAutomationSuccessText) : ResultTitleState
-    class ActionAutomationFailed(val output: Output.HasAutomationErrorText) : ResultTitleState
-    data object LocationFindingFailed : ResultTitleState
-    data object LocationPermissionReceived : ResultTitleState
-}
-
 @OptIn(SavedStateHandleSaveableApi::class)
 @HiltViewModel
 class MainViewModel @Inject constructor(
     @ApplicationContext private val context: Context,
-    private val actionStateContext: ActionStateContext,
+    private val outputStateContext: OutputStateContext,
     private val appRepository: AppRepository,
     private val conversionStateContext: ConversionStateContext,
     private val inputRepository: InputRepository,
@@ -214,7 +200,7 @@ class MainViewModel @Inject constructor(
     val conversionState: StateFlow<ConversionState> = _conversionState.asStateFlow()
     private var conversionJob: Job? = null
     private val conversionExceptionHandler = CoroutineExceptionHandler { _, tr ->
-        log.e(TAG, "Exception when transitioning state", tr)
+        log.e(TAG, "Exception when transitioning conversion state", tr)
         val newState = ConversionFailed(
             source.text.toString(),
             conversionStateContext.resources.getString(R.string.conversion_failed_reason_exception),
@@ -246,14 +232,14 @@ class MainViewModel @Inject constructor(
         transitionConversion(clearLog = true) { SourceReceived(newSource) }
     }
 
-    fun grant(doNotAsk: Boolean) {
-        (_conversionState.value as? ConversionState.HasPermission)?.apply {
+    fun grantConversion(doNotAsk: Boolean) {
+        (_conversionState.value as? ManualConversionState.HasPermission)?.apply {
             transitionConversion { grant(conversionStateContext, doNotAsk) }
         }
     }
 
-    fun deny(doNotAsk: Boolean) {
-        (_conversionState.value as? ConversionState.HasPermission)?.apply {
+    fun denyConversion(doNotAsk: Boolean) {
+        (_conversionState.value as? ManualConversionState.HasPermission)?.apply {
             transitionConversion { deny(conversionStateContext, doNotAsk) }
         }
     }
@@ -283,26 +269,30 @@ class MainViewModel @Inject constructor(
         .map { it.firstOrNull()?.start }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
-    // Action
+    // Output
 
-    private var _actionState: MutableStateFlow<ActionState> = MutableStateFlow(ActionState.Initial)
-    val actionState: StateFlow<ActionState> = _actionState.asStateFlow()
-    private var actionJob: Job? = null
-    private val actionExceptionHandler = CoroutineExceptionHandler { _, tr ->
-        log.e(TAG, "Exception when transitioning state", tr)
-        val newState = ActionCompleted(ActionResult.FAILED)
-        _actionState.value = newState
+    private var _outputState: MutableStateFlow<OutputState> = MutableStateFlow(OutputState.Initial)
+    val manualOutputState: StateFlow<ManualOutputState> = _outputState
+        .filterIsInstance<ManualOutputState>()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), OutputState.Initial)
+    private var outputJob: Job? = null
+    private val outputExceptionHandler = CoroutineExceptionHandler { _, tr ->
+        log.e(TAG, "Exception when transitioning output state", tr)
+        val newState = OutputException(
+            text = conversionStateContext.resources.getString(R.string.conversion_failed_reason_exception),
+        )
+        _outputState.value = newState
     }
 
-    private fun transitionAction(newState: (suspend () -> ActionState)) {
-        actionJob?.cancel()
-        actionJob = viewModelScope.launch(actionExceptionHandler) {
+    private fun transitionOutput(newState: (suspend () -> OutputState)) {
+        outputJob?.cancel()
+        outputJob = viewModelScope.launch(outputExceptionHandler) {
             val newState = newState()
-            _actionState.value = newState
-            log.d(TAG, "Set action state to $newState")
-            newState.transitionRecursively(actionStateContext) { newState ->
-                log.d(TAG, "Transitioned action state to $newState")
-                _actionState.value = newState as ActionState
+            _outputState.value = newState
+            log.d(TAG, "Set output state to $newState")
+            newState.transitionRecursively(outputStateContext) { newState ->
+                log.d(TAG, "Transitioned output state to $newState")
+                _outputState.value = newState as OutputState
             }
         }
     }
@@ -312,120 +302,156 @@ class MainViewModel @Inject constructor(
         _conversionState
             .filterIsInstance<ConversionSucceeded>()
             .onEach { conversionState ->
-                transitionAction { AutomationRequested(conversionState.points) }
+                transitionOutput { AutomationRequested(conversionState.points) }
             }
             .launchIn(viewModelScope)
     }
 
     init {
-        // Finish activity when action completes and conversion is not in progress
-        _actionState
-            .filterIsInstance<ActionCompleted>()
-            .onEach { actionState ->
+        // Finish activity when output completes and conversion is not in progress
+        _outputState
+            .filterIsInstance<OutputCompleted>()
+            .onEach { outputState ->
                 if (_conversionState.value is ConversionState.HasResult) {
                     val finish = userPreferenceRepository.values.map { it.finish }.firstOrNull()
                         ?: FinishPreference.default
-                    if (finish.shouldAppFinish(actionState.actionResult)) {
-                        transitionAction { ActivityFinishingRequested }
+                    if (finish.shouldAppFinish(outputState.result)) {
+                        transitionOutput { AppFinishRequested }
                     }
                 }
             }
             .launchIn(viewModelScope)
     }
 
-    // Any action
+    // Any output
 
-    fun startAction(action: Action<*>) {
-        transitionAction { ActionReady(action, isAutomation = false) }
+    fun startOutput(output: Output<*>) {
+        transitionOutput { OutputReady(output, isAutomation = false) }
     }
 
-    fun grantAction(doNotAsk: Boolean) {
-        (_actionState.value as? ActionState.HasPermission)?.apply {
-            transitionAction { grant(actionStateContext, doNotAsk) }
+    fun grantOutput(doNotAsk: Boolean) {
+        (_outputState.value as? ManualOutputState.HasPermission)?.apply {
+            transitionOutput { grant(outputStateContext, doNotAsk) }
         }
     }
 
-    fun denyAction(doNotAsk: Boolean) {
-        (_actionState.value as? ActionState.HasPermission)?.apply {
-            transitionAction { deny(actionStateContext, doNotAsk) }
+    fun denyOutput(doNotAsk: Boolean) {
+        (_outputState.value as? ManualOutputState.HasPermission)?.apply {
+            transitionOutput { deny(outputStateContext, doNotAsk) }
         }
     }
 
-    fun cancelAction() {
-        actionJob?.cancel()
+    fun cancelOutput() {
+        outputJob?.cancel()
     }
 
-    // Basic action
+    // Activity output
 
     /**
-     * Provide activity [context] from the UI to the action, because the application context available in ViewModel
+     * Provide activity [context] from the UI to the output, because the application context available in ViewModel
      * cannot be used to start another activity in the same task.
      */
-    fun executeBasicAction(context: Context) {
-        (_actionState.value as? BasicActionReady)?.apply {
-            transitionAction { execute(context) }
+    fun executeActivityOutput(context: Context) {
+        (_outputState.value as? ActivityOutputReady)?.apply {
+            transitionOutput { execute(context) }
         }
     }
 
-    // File action
+    // Basic output
+
+    /**
+     * See [executeActivityOutput]
+     */
+    fun executeBasicOutput(context: Context) {
+        (_outputState.value as? BasicOutputReady)?.apply {
+            transitionOutput { execute(context) }
+        }
+    }
+
+    // File output
 
     fun receiveFileUri(uri: Uri) {
-        (_actionState.value as? FileUriRequested)?.apply {
-            transitionAction { FileActionReady(action, isAutomation, uri) }
+        (_outputState.value as? FileUriRequested)?.apply {
+            transitionOutput { FileOutputReady(output, isAutomation, uri) }
         }
     }
 
     /**
-     * See [executeBasicAction]
+     * See [executeActivityOutput]
      */
-    fun executeFileAction(context: Context) {
-        (_actionState.value as? FileActionReady)?.apply {
-            transitionAction { execute(context) }
+    fun executeFileOutput(context: Context) {
+        (_outputState.value as? FileOutputReady)?.apply {
+            transitionOutput { execute(context) }
         }
     }
 
     fun cancelFileUriRequest() {
-        (_actionState.value as? FileUriRequested)?.apply {
-            transitionAction { ActionCompleted(ActionResult.FAILED) }
+        (_outputState.value as? FileUriRequested)?.apply {
+            transitionOutput { OutputCompleted(output, OutputResult.FAILED, isAutomation) }
         }
     }
 
-    // Location action
+    // Location output
 
-    fun showLocationRationale(action: LocationAction<*>, isAutomation: Boolean) {
-        transitionAction { LocationRationaleShown(action, isAutomation) }
+    fun showLocationRationale(output: LocationActivityOutput<*>, isAutomation: Boolean) {
+        transitionOutput { LocationRationaleShown(output, isAutomation) }
     }
 
-    fun skipLocationRationale(action: LocationAction<*>, isAutomation: Boolean) {
-        transitionAction { LocationPermissionReceived(action, isAutomation) }
+    fun skipLocationRationale(output: LocationActivityOutput<*>, isAutomation: Boolean) {
+        transitionOutput { LocationPermissionReceived(output, isAutomation) }
     }
 
     fun receiveLocationPermission() {
-        (_actionState.value as? LocationRationaleConfirmed)?.apply {
-            transitionAction { LocationPermissionReceived(action, isAutomation) }
+        (_outputState.value as? LocationRationaleConfirmed)?.apply {
+            transitionOutput { LocationPermissionReceived(output, isAutomation) }
         }
     }
 
-    fun receiveLocation(action: LocationAction<*>, isAutomation: Boolean, location: Point?) {
-        transitionAction { LocationReceived(action, isAutomation, location) }
+    fun receiveLocation(output: LocationActivityOutput<*>, isAutomation: Boolean, location: Point?) {
+        transitionOutput { LocationReceived(output, isAutomation, location) }
     }
 
     /**
-     * See [executeBasicAction]
+     * See [executeActivityOutput]
      */
-    fun executeLocationAction(context: Context) {
-        (_actionState.value as? LocationActionReady)?.apply {
-            transitionAction { execute(context) }
+    fun executeLocationActivityOutput(context: Context) {
+        (_outputState.value as? LocationActivityOutputReady)?.apply {
+            transitionOutput { execute(context) }
         }
     }
 
     fun cancelLocationFinding() {
-        (_actionState.value as? LocationPermissionReceived)?.apply {
-            transitionAction { ActionCompleted(ActionResult.FAILED) }
+        (_outputState.value as? LocationPermissionReceived)?.apply {
+            transitionOutput { OutputCompleted(output, OutputResult.FAILED, isAutomation) }
         }
     }
 
+    // Output message
+
+    private val _outputMessage: MutableStateFlow<OutputMessage?> = MutableStateFlow(null)
+    val outputMessage: StateFlow<OutputMessage?> = _outputMessage.asStateFlow()
+
+    init {
+        // Show output message
+        _outputState
+            .onEach { outputState ->
+                _outputMessage.value = (outputState as? OutputState.HasMessage)?.getMessage(outputStateContext)
+            }
+            .launchIn(viewModelScope)
+    }
+
+    fun dismissOutputMessage() {
+        _outputMessage.value = null
+    }
+
     // Result
+
+    private val points: Flow<Points> = conversionState
+        .filterIsInstance<ConversionState.HasResult>()
+        .map { conversionState -> conversionState.points }
+        .distinctUntilChanged()
+    private val lastPoint: Flow<Point> = points
+        .mapNotNull { points -> points.lastOrNull() }
 
     val appDetails: StateFlow<AppDetails> =
         appRepository.appDetails
@@ -437,18 +463,32 @@ class MainViewModel @Inject constructor(
             )
 
     val resultAppsState: StateFlow<ResultAppsState> =
-        appRepository.activities
-            .filterNotNull()
-            .combine(
-                userPreferenceRepository.values
-                    .map { it.hiddenApps }
-                    .distinctUntilChanged()
-            ) { activities, hiddenApps ->
-                ResultAppsState(
-                    appsOutputs = outputRepository.getAppsOutputs(activities, hiddenApps),
-                    shareOutputs = outputRepository.shareOutputs,
-                )
-            }
+        combine(
+            conversionState
+                .filterIsInstance<ConversionState.HasSource>()
+                .map { conversionState -> conversionState.source }
+                .distinctUntilChanged(),
+            points
+                .mapNotNull { points ->
+                    val lastPoint = points.lastOrNull()
+                    if (lastPoint != null) {
+                        lastPoint to points
+                    } else {
+                        null
+                    }
+                }
+                .distinctUntilChanged(),
+            appRepository.activities
+                .filterNotNull(),
+            userPreferenceRepository.values
+                .map { it.hiddenApps }
+                .distinctUntilChanged()
+        ) { source, (point, points), activities, hiddenApps ->
+            ResultAppsState(
+                appsOutputs = outputRepository.getAppsOutputs(point, points, source, activities, hiddenApps),
+                shareOutputs = outputRepository.getShareOutputs(point, points),
+            )
+        }
             .stateIn(
                 viewModelScope,
                 SharingStarted.WhileSubscribed(5000),
@@ -456,10 +496,12 @@ class MainViewModel @Inject constructor(
             )
 
     val resultCoordinatesState: StateFlow<ResultCoordinatesState> =
-        linkRepository.all
-            .map { links ->
-                ResultCoordinatesState(chipsOutputs = outputRepository.getPointChipsOutputs(links))
-            }
+        combine(
+            lastPoint,
+            linkRepository.all,
+        ) { point, links ->
+            ResultCoordinatesState(chipsOutputs = outputRepository.getPointChipsOutputs(point, links))
+        }
             .stateIn(
                 viewModelScope,
                 SharingStarted.WhileSubscribed(5000),
@@ -467,7 +509,10 @@ class MainViewModel @Inject constructor(
             )
 
     val resultPointsState: StateFlow<ResultPointsState> =
-        flow { emit(ResultPointsState(chipsOutputs = outputRepository.pointsChipsOutputs)) }
+        points
+            .map { points ->
+                ResultPointsState(chipsOutputs = outputRepository.getPointsChipsOutputs(points))
+            }
             .stateIn(
                 viewModelScope,
                 SharingStarted.WhileSubscribed(5000),
@@ -475,45 +520,16 @@ class MainViewModel @Inject constructor(
             )
 
     val resultLinksState: StateFlow<ResultLinksState> =
-        linkRepository.all
-            .map { links -> ResultLinksState(outputRepository.getLinksOutputs(links)) }
+        combine(
+            lastPoint,
+            linkRepository.all,
+        ) { point, links ->
+            ResultLinksState(outputRepository.getLinksOutputs(point, links))
+        }
             .stateIn(
                 viewModelScope,
                 SharingStarted.WhileSubscribed(5000),
                 ResultLinksState(),
-            )
-
-    val resultTitleState: StateFlow<ResultTitleState?> =
-        actionState
-            .map { actionState ->
-                when (actionState) {
-                    ActionState.Initial -> null
-                    ActivityFinishingRequested -> null
-                    is ActionAutomationFailed -> ResultTitleState.ActionAutomationFailed(actionState.output)
-                    is ActionAutomationSucceeded -> ResultTitleState.ActionAutomationSucceeded(actionState.output)
-                    is ActionCompleted -> null
-                    is ActionFailed -> ResultTitleState.ActionFailed(actionState.output)
-                    is ActionRan -> null
-                    is ActionReady -> null
-                    is ActionSucceeded -> ResultTitleState.ActionSucceeded(actionState.output)
-                    is ActionWaiting -> ResultTitleState.ActionWaiting(actionState.delay, actionState.output)
-                    is AutomationRequested -> null
-                    is BasicActionReady -> null
-                    is FileActionReady -> null
-                    is FileUriRequested -> null
-                    is LocationActionReady -> null
-                    is LocationFindingFailed -> ResultTitleState.LocationFindingFailed
-                    is LocationPermissionReceived -> ResultTitleState.LocationPermissionReceived
-                    is LocationRationaleConfirmed -> null
-                    is LocationRationaleRequested -> null
-                    is LocationRationaleShown -> null
-                    is LocationReceived -> null
-                }
-            }
-            .stateIn(
-                viewModelScope,
-                SharingStarted.WhileSubscribed(5000),
-                null,
             )
 
     private var resultSheetJob: Job? = null
@@ -522,7 +538,7 @@ class MainViewModel @Inject constructor(
     val resultSheetState: StateFlow<ResultSheetState?> = _resultSheetState.asStateFlow()
 
     fun copyPoint(point: Point, pointCount: Int, pointIndex: Int) {
-        cancelAction()
+        cancelOutput()
         resultSheetJob?.cancel()
         resultSheetJob = viewModelScope.launch {
             val links = linkRepository.all.firstOrNull() ?: emptyList()
@@ -530,13 +546,13 @@ class MainViewModel @Inject constructor(
                 point = point,
                 pointIndex = pointIndex,
                 pointCount = pointCount,
-                outputs = outputRepository.getPointCopyOutputs(links),
+                outputs = outputRepository.getPointCopyOutputs(point, links),
             )
         }
     }
 
     fun openPoint(point: Point, pointCount: Int, pointIndex: Int) {
-        cancelAction()
+        cancelOutput()
         resultSheetJob?.cancel()
         resultSheetJob = viewModelScope.launch {
             val activities = appRepository.activities.filterNotNull().firstOrNull() ?: emptyList()
@@ -545,58 +561,58 @@ class MainViewModel @Inject constructor(
                 point = point,
                 pointIndex = pointIndex,
                 pointCount = pointCount,
-                appsOutputs = outputRepository.getPointOpenOutputs(activities, hiddenApps),
+                appsOutputs = outputRepository.getPointOpenOutputs(point, activities, hiddenApps),
             )
         }
     }
 
     fun savePoint(point: Point, pointCount: Int, pointIndex: Int) {
-        cancelAction()
+        cancelOutput()
         resultSheetJob?.cancel()
         resultSheetJob = viewModelScope.launch {
             _resultSheetState.value = ResultSheetState.PointSave(
                 point = point,
                 pointIndex = pointIndex,
                 pointCount = pointCount,
-                outputs = outputRepository.pointSaveOutputs,
+                outputs = outputRepository.getPointSaveOutputs(point),
             )
         }
     }
 
     fun savePoints(points: Points) {
-        cancelAction()
+        cancelOutput()
         resultSheetJob?.cancel()
         resultSheetJob = viewModelScope.launch {
             _resultSheetState.value = ResultSheetState.PointsSave(
                 points = points,
-                outputs = outputRepository.pointsSaveOutputs,
+                outputs = outputRepository.getPointsSaveOutputs(points),
             )
         }
     }
 
     fun sharePoints(points: Points) {
-        cancelAction()
+        cancelOutput()
         resultSheetJob?.cancel()
         resultSheetJob = viewModelScope.launch {
             _resultSheetState.value = ResultSheetState.PointsShare(
                 points = points,
-                outputs = outputRepository.pointsShareOutputs,
+                outputs = outputRepository.getPointsShareOutputs(points),
             )
         }
     }
 
     fun shareSource(source: String) {
-        // Notice that sharing source does not cancel action
+        // Notice that sharing source does not cancel output
         resultSheetJob?.cancel()
         resultSheetJob = viewModelScope.launch {
             // First load only activities and outputs
             val activitiesForUri = appRepository.queryActivitiesForUri(source)
-            val appsOutputs = outputRepository.getSourceAppsOutputs(activitiesForUri)
+            val appsOutputs = outputRepository.getSourceAppsOutputs(source, activitiesForUri)
             _resultSheetState.value = ResultSheetState.SourceShare(
                 source = source,
                 appDetailsForSource = emptyMap(),
                 appsOutputs = appsOutputs,
-                copyOutput = outputRepository.sourceCopyOutput,
+                copyOutput = outputRepository.getSourceCopyOutput(source),
             )
             // Then load app details
             val appDetailsForSource = appRepository.queryAppDetails(activitiesForUri)
@@ -604,7 +620,7 @@ class MainViewModel @Inject constructor(
                 source = source,
                 appDetailsForSource = appDetailsForSource,
                 appsOutputs = appsOutputs,
-                copyOutput = outputRepository.sourceCopyOutput,
+                copyOutput = outputRepository.getSourceCopyOutput(source),
             )
         }
     }

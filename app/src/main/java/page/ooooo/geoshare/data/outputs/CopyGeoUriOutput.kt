@@ -1,9 +1,10 @@
 package page.ooooo.geoshare.data.outputs
 
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.res.stringResource
+import android.content.Context
+import android.content.res.Resources
 import page.ooooo.geoshare.R
 import page.ooooo.geoshare.data.android.AppDetails
+import page.ooooo.geoshare.data.android.copyToClipboard
 import page.ooooo.geoshare.data.formatters.GeoUriFormatter
 import page.ooooo.geoshare.data.geo.CoordinateConverter
 import page.ooooo.geoshare.data.geo.Point
@@ -11,32 +12,31 @@ import page.ooooo.geoshare.data.uri.UriQuote
 import javax.inject.Inject
 
 class CopyGeoUriOutput @Inject constructor(
+    override val value: Point,
     private val coordinateConverter: CoordinateConverter,
-    override val uriQuote: UriQuote,
-) : CopyPointTextOutput {
-    override val id = "CopyGeoUriOutput"
+    private val uriQuote: UriQuote,
+) : BasicOutput<Point> {
+    override val id = "CopyGeoUriOutput(value=$value)"
+    override val category = OutputCategory.COPY_LINK
+    override val smallIcon = ResourceIconDescriptor(R.drawable.language_24px)
 
-    override fun getText(value: Point) =
+    fun getText(value: Point) =
         GeoUriFormatter.formatGeoUriString(coordinateConverter.toWGS84(value), uriQuote = uriQuote)
 
-    @Composable
-    override fun label(appDetails: AppDetails) =
-        stringResource(R.string.conversion_succeeded_copy_link, stringResource(R.string.converter_geo_name))
+    override suspend fun execute(context: Context) =
+        context.copyToClipboard(getText(value)).toOutputResult()
 
-    override fun getIcon(appDetails: AppDetails) =
-        ResourceIconDescriptor(R.drawable.language_24px)
+    override fun getLabel(appDetails: AppDetails, resources: Resources) =
+        resources.getString(R.string.conversion_succeeded_copy_link, resources.getString(R.string.converter_geo_name))
 
-    override fun getMenuIcon(appDetails: AppDetails) =
-        ResourceIconDescriptor(R.drawable.location_on_24px)
-
-    @Composable
-    override fun automationSuccessText(appDetails: AppDetails) =
-        stringResource(R.string.conversion_automation_copy_link_succeeded)
+    override fun getDescription() =
+        getText(value)
 
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
         if (javaClass != other?.javaClass) return false
-        return other is CopyGeoUriOutput
+        other as CopyGeoUriOutput
+        return value == other.value
     }
 
     override fun hashCode() = javaClass.hashCode()

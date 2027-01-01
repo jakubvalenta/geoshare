@@ -107,7 +107,7 @@ class ScreenshotsEmulatorFreeBehaviorTest {
         goBackToMainForm()
         setMainInput()
         submitMainForm()
-        onElement { viewIdResourceName == "geoShareResultAutomationCounter" }
+        onElement { viewIdResourceName == "geoShareResultMessageWaiting" }
         quickWaitForStableInActiveWindow()
         saveScreenshot("main_strings/automation_share_waiting")
         runBlocking {
@@ -121,7 +121,7 @@ class ScreenshotsEmulatorFreeBehaviorTest {
         goBackToMainForm()
         setMainInput()
         submitMainForm()
-        onElement { viewIdResourceName == "geoShareResultAutomationCounter" }
+        onElement { viewIdResourceName == "geoShareResultMessageWaiting" }
         quickWaitForStableInActiveWindow()
         saveScreenshot("main_strings/automation_share_gpx_route_waiting")
         runBlocking {

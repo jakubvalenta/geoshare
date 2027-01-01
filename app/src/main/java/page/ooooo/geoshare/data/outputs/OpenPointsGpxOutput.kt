@@ -1,40 +1,47 @@
 package page.ooooo.geoshare.data.outputs
 
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.res.stringResource
+import android.content.Context
+import android.content.res.Resources
 import page.ooooo.geoshare.R
 import page.ooooo.geoshare.data.android.AppDetails
 import page.ooooo.geoshare.data.android.FileActivity
+import page.ooooo.geoshare.data.android.openFileInApp
 import page.ooooo.geoshare.data.formatters.GpxFormatter
 import page.ooooo.geoshare.data.geo.CoordinateConverter
 import page.ooooo.geoshare.data.geo.Points
 import page.ooooo.geoshare.data.log.Log
+import java.io.File
 import javax.inject.Inject
 
 class OpenPointsGpxOutput @Inject constructor(
+    override val value: Points,
     override val activity: FileActivity,
     private val coordinateConverter: CoordinateConverter,
-    override val log: Log,
-) : OpenPointsFileOutput {
-    override val id = "OpenPointsGpxOutput(activity=$activity)"
+    private val log: Log,
+) : ActivityOutput<Points> {
+    override val id = "OpenPointsGpxOutput(value=$value, activity=$activity)"
+    override val category = OutputCategory.OPEN_APP
+    override val smallIcon = ResourceIconDescriptor(R.drawable.route_24px)
 
-    override fun write(value: Points, writer: Appendable) {
+    fun write(value: Points, writer: Appendable) {
         GpxFormatter.writeGpxPoints(coordinateConverter.toWGS84(value), writer)
     }
 
-    @Composable
-    override fun label(appDetails: AppDetails) =
-        stringResource(R.string.output_gpx_points_open)
+    override suspend fun execute(context: Context) =
+        File(context.filesDir, "points").run {
+            deleteRecursively()
+            writeFile("${System.currentTimeMillis()}.gpx") { write(value, this) }
+                ?.let { file -> context.openFileInApp(file, activity.packageName, log) }
+        }.toOutputResult(openedApp = true)
 
-    @Composable
-    override fun automationLabel(appDetails: AppDetails) =
-        stringResource(R.string.output_gpx_points_open_in, appDetails[activity.packageName]?.label.orEmpty())
+    override fun getLabel(appDetails: AppDetails, resources: Resources) =
+        resources.getString(R.string.output_gpx_points_open)
 
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
         if (javaClass != other?.javaClass) return false
         other as OpenPointsGpxOutput
-        return activity == other.activity
+        return value == other.value && activity == other.activity
     }
 
     override fun hashCode() = activity.hashCode()

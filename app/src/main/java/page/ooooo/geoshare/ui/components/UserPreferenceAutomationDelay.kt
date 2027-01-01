@@ -11,7 +11,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Devices
@@ -25,22 +24,18 @@ import page.ooooo.geoshare.data.billing.AutomationFeature
 import page.ooooo.geoshare.data.billing.BillingProduct
 import page.ooooo.geoshare.data.billing.BillingStatus
 import page.ooooo.geoshare.data.billing.Feature
-import page.ooooo.geoshare.data.geo.CoordinateConverter
-import page.ooooo.geoshare.data.geo.Geometries
-import page.ooooo.geoshare.data.outputs.Output
+import page.ooooo.geoshare.data.preferences.Automation
 import page.ooooo.geoshare.data.preferences.AutomationDelayPreference
+import page.ooooo.geoshare.data.preferences.AutomationOption
 import page.ooooo.geoshare.data.preferences.SavePointsGpxAutomation
 import page.ooooo.geoshare.data.preferences.UserPreferenceValues
-import page.ooooo.geoshare.data.toOutput
-import page.ooooo.geoshare.ui.AutomationOption
-import page.ooooo.geoshare.ui.SelectedAutomationOptionState
 import page.ooooo.geoshare.ui.theme.AppTheme
 import kotlin.time.Duration
 import kotlin.time.DurationUnit
 
 @Composable
 fun UserPreferenceAutomationDelayListItem(
-    state: StateFlow<SelectedAutomationOptionState>,
+    selectedAutomationOption: StateFlow<AutomationOption>,
     index: Int,
     count: Int,
     billingFeatures: List<Feature>,
@@ -50,11 +45,11 @@ fun UserPreferenceAutomationDelayListItem(
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
-    val state by state.collectAsStateWithLifecycle()
+    val selectedAutomationOption by selectedAutomationOption.collectAsStateWithLifecycle()
 
     val enabled = billingStatus is BillingStatus.Purchased &&
         AutomationFeature in billingFeatures &&
-        state.option.output is Output.HasAutomationDelay
+        selectedAutomationOption.automation is Automation.HasDelay
 
     SegmentedListItem(
         selected = selected,
@@ -129,18 +124,8 @@ private fun ListItemPreview() {
     AppTheme {
         Surface {
             Column(verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)) {
-                val context = LocalContext.current
-                val geometries = Geometries(context)
-                val coordinateConverter = CoordinateConverter(geometries)
                 UserPreferenceAutomationDelayListItem(
-                    state = MutableStateFlow(
-                        SelectedAutomationOptionState(
-                            option = AutomationOption(
-                                automation = SavePointsGpxAutomation,
-                                output = SavePointsGpxAutomation.toOutput(coordinateConverter),
-                            )
-                        )
-                    ),
+                    selectedAutomationOption = MutableStateFlow(AutomationOption(SavePointsGpxAutomation)),
                     index = 0,
                     count = 1,
                     billingFeatures = listOf(AutomationFeature),
@@ -165,18 +150,8 @@ private fun DarkListItemPreview() {
     AppTheme {
         Surface {
             Column(verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)) {
-                val context = LocalContext.current
-                val geometries = Geometries(context)
-                val coordinateConverter = CoordinateConverter(geometries)
                 UserPreferenceAutomationDelayListItem(
-                    state = MutableStateFlow(
-                        SelectedAutomationOptionState(
-                            option = AutomationOption(
-                                automation = SavePointsGpxAutomation,
-                                output = SavePointsGpxAutomation.toOutput(coordinateConverter),
-                            )
-                        )
-                    ),
+                    selectedAutomationOption = MutableStateFlow(AutomationOption(SavePointsGpxAutomation)),
                     index = 0,
                     count = 1,
                     billingFeatures = listOf(AutomationFeature),

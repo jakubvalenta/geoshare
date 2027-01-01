@@ -42,7 +42,9 @@ import page.ooooo.geoshare.data.database.Link
 import page.ooooo.geoshare.data.database.Server
 import page.ooooo.geoshare.data.di.defaultFakeLinks
 import page.ooooo.geoshare.data.di.defaultFakeUserPreferences
+import page.ooooo.geoshare.data.preferences.AutomationOption
 import page.ooooo.geoshare.data.preferences.DynamicColorPreference
+import page.ooooo.geoshare.data.preferences.NoopAutomation
 import page.ooooo.geoshare.data.preferences.Permission
 import page.ooooo.geoshare.data.preferences.UserPreferenceValues
 import page.ooooo.geoshare.ui.components.LargeTopAppBarPane
@@ -107,7 +109,7 @@ fun UserPreferenceScreen(
     UserPreferenceScreen(
         initialGroupId = initialGroupId,
         appDetails = viewModel.appDetails,
-        automationOptions = viewModel.automationOptions,
+        automationOptionGroups = viewModel.automationOptionGroups,
         billingAppNameResId = billingAppNameResId,
         billingFeatures = billingFeatures,
         billingStatus = billingStatus,
@@ -136,13 +138,13 @@ fun UserPreferenceScreen(
 private fun UserPreferenceScreen(
     initialGroupId: UserPreferenceGroupId?,
     appDetails: StateFlow<AppDetails>,
-    automationOptions: StateFlow<AutomationOptionsState>,
+    automationOptionGroups: StateFlow<List<List<AutomationOption>>>,
     billingAppNameResId: Int,
     billingFeatures: List<Feature>,
     billingStatus: BillingStatus,
     hiddenAppsOptions: StateFlow<HiddenAppsOptionsState>,
     links: StateFlow<List<Link>>,
-    selectedAutomationOption: StateFlow<SelectedAutomationOptionState>,
+    selectedAutomationOption: StateFlow<AutomationOption>,
     selectedHiddenApps: StateFlow<SelectedHiddenAppsState>,
     selectedServers: StateFlow<SelectedServers>,
     servers: StateFlow<List<Server>>,
@@ -208,7 +210,7 @@ private fun UserPreferenceScreen(
                 UserPreferenceDetailPane(
                     currentGroupId = currentGroupId,
                     appDetails = appDetails,
-                    automationOptions = automationOptions,
+                    automationOptionGroups = automationOptionGroups,
                     billingAppNameResId = billingAppNameResId,
                     billingFeatures = billingFeatures,
                     billingStatus = billingStatus,
@@ -248,7 +250,7 @@ private fun UserPreferenceListPane(
     billingFeatures: List<Feature>,
     billingStatus: BillingStatus,
     links: StateFlow<List<Link>>,
-    selectedAutomationOption: StateFlow<SelectedAutomationOptionState>,
+    selectedAutomationOption: StateFlow<AutomationOption>,
     selectedHiddenApps: StateFlow<SelectedHiddenAppsState>,
     values: StateFlow<UserPreferenceValues>,
     onBack: () -> Unit,
@@ -322,7 +324,7 @@ private fun UserPreferenceListPane(
             ) {
                 UserPreferenceAutomationListItem(
                     appDetails = appDetails,
-                    state = selectedAutomationOption,
+                    selectedAutomationOption = selectedAutomationOption,
                     index = 0,
                     count = 2,
                     billingFeatures = billingFeatures,
@@ -332,7 +334,7 @@ private fun UserPreferenceListPane(
                     onClick = { onNavigateToGroup(UserPreferenceGroupId.AUTOMATION) },
                 )
                 UserPreferenceAutomationDelayListItem(
-                    state = selectedAutomationOption,
+                    selectedAutomationOption = selectedAutomationOption,
                     index = 1,
                     count = 2,
                     billingFeatures = billingFeatures,
@@ -447,7 +449,7 @@ private fun UserPreferenceListPane(
 private fun UserPreferenceDetailPane(
     currentGroupId: UserPreferenceGroupId,
     appDetails: StateFlow<AppDetails>,
-    automationOptions: StateFlow<AutomationOptionsState>,
+    automationOptionGroups: StateFlow<List<List<AutomationOption>>>,
     billingAppNameResId: Int,
     billingFeatures: List<Feature>,
     billingStatus: BillingStatus,
@@ -478,7 +480,7 @@ private fun UserPreferenceDetailPane(
 
         UserPreferenceGroupId.AUTOMATION -> UserPreferenceAutomationControls(
             appDetails = appDetails,
-            state = automationOptions,
+            automationOptionGroups = automationOptionGroups,
             billingAppNameResId = billingAppNameResId,
             billingFeatures = billingFeatures,
             billingStatus = billingStatus,
@@ -584,12 +586,12 @@ private fun DefaultPreview() {
                 UserPreferenceScreen(
                     initialGroupId = null,
                     appDetails = MutableStateFlow(emptyMap()),
-                    automationOptions = MutableStateFlow(AutomationOptionsState()),
+                    automationOptionGroups = MutableStateFlow(emptyList()),
                     billingAppNameResId = R.string.app_name_pro,
                     billingFeatures = listOf(AutomationFeature, CustomLinkFeature),
                     billingStatus = BillingStatus.Loading,
                     hiddenAppsOptions = MutableStateFlow(HiddenAppsOptionsState()),
-                    selectedAutomationOption = MutableStateFlow(SelectedAutomationOptionState()),
+                    selectedAutomationOption = MutableStateFlow(AutomationOption(NoopAutomation)),
                     selectedHiddenApps = MutableStateFlow(SelectedHiddenAppsState()),
                     links = MutableStateFlow(defaultFakeLinks),
                     selectedServers = MutableStateFlow(SelectedServers()),
@@ -624,12 +626,12 @@ private fun DarkPreview() {
                 UserPreferenceScreen(
                     initialGroupId = null,
                     appDetails = MutableStateFlow(emptyMap()),
-                    automationOptions = MutableStateFlow(AutomationOptionsState()),
+                    automationOptionGroups = MutableStateFlow(emptyList()),
                     billingAppNameResId = R.string.app_name_pro,
                     billingFeatures = listOf(AutomationFeature, CustomLinkFeature),
                     billingStatus = BillingStatus.Loading,
                     hiddenAppsOptions = MutableStateFlow(HiddenAppsOptionsState()),
-                    selectedAutomationOption = MutableStateFlow(SelectedAutomationOptionState()),
+                    selectedAutomationOption = MutableStateFlow(AutomationOption(NoopAutomation)),
                     selectedHiddenApps = MutableStateFlow(SelectedHiddenAppsState()),
                     links = MutableStateFlow(defaultFakeLinks),
                     selectedServers = MutableStateFlow(SelectedServers()),
@@ -660,12 +662,12 @@ private fun TabletPreview() {
                 UserPreferenceScreen(
                     initialGroupId = null,
                     appDetails = MutableStateFlow(emptyMap()),
-                    automationOptions = MutableStateFlow(AutomationOptionsState()),
+                    automationOptionGroups = MutableStateFlow(emptyList()),
                     billingAppNameResId = R.string.app_name_pro,
                     billingFeatures = listOf(AutomationFeature, CustomLinkFeature),
                     billingStatus = BillingStatus.Loading,
                     hiddenAppsOptions = MutableStateFlow(HiddenAppsOptionsState()),
-                    selectedAutomationOption = MutableStateFlow(SelectedAutomationOptionState()),
+                    selectedAutomationOption = MutableStateFlow(AutomationOption(NoopAutomation)),
                     selectedHiddenApps = MutableStateFlow(SelectedHiddenAppsState()),
                     links = MutableStateFlow(defaultFakeLinks),
                     selectedServers = MutableStateFlow(SelectedServers()),

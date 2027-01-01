@@ -1,6 +1,5 @@
 package page.ooooo.geoshare.data.state
 
-import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -9,7 +8,6 @@ import page.ooooo.geoshare.data.android.FileActivity
 import page.ooooo.geoshare.data.android.FileType
 import page.ooooo.geoshare.data.android.PackageNames
 import page.ooooo.geoshare.data.geo.CoordinateConverter
-import page.ooooo.geoshare.data.geo.Source
 import page.ooooo.geoshare.data.geo.WGS84Point
 import page.ooooo.geoshare.data.log.FakeLog
 import page.ooooo.geoshare.data.outputs.OpenRouteOnePointGpxOutput
@@ -17,18 +15,18 @@ import page.ooooo.geoshare.data.outputs.OpenRouteOnePointGpxOutput
 class LocationRationaleRequestedTest {
     private val coordinateConverter: CoordinateConverter = mock()
     private val log = FakeLog
-    private val points = persistentListOf(WGS84Point(1.0, 2.0, source = Source.GENERATED))
+    private val point = WGS84Point.Kilimanjaro
     private val output = OpenRouteOnePointGpxOutput(
+        point,
         FileActivity(PackageNames.TOMTOM, FileType.GPX_ONE_POINT),
         coordinateConverter,
         log,
     )
-    private val action = output.toAction(points.last())
-    private val actionStateContext: ActionStateContext = mock()
+    private val outputStateContext: OutputStateContext = mock()
 
     @Test
     fun transition_returnsNull() = runTest {
-        val state = LocationRationaleRequested(action, isAutomation = false)
-        assertNull(state.transition(actionStateContext))
+        val state = LocationRationaleRequested(output, isAutomation = false)
+        assertNull(state.transition(outputStateContext))
     }
 }

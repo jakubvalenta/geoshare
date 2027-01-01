@@ -31,9 +31,7 @@ import page.ooooo.geoshare.data.geo.CoordinateConverter
 import page.ooooo.geoshare.data.geo.Geometries
 import page.ooooo.geoshare.data.geo.WGS84Point
 import page.ooooo.geoshare.data.log.DefaultLog
-import page.ooooo.geoshare.data.outputs.Action
-import page.ooooo.geoshare.data.outputs.isEnabled
-import page.ooooo.geoshare.data.outputs.toAction
+import page.ooooo.geoshare.data.outputs.Output
 import page.ooooo.geoshare.data.preferences.HelpMessage
 import page.ooooo.geoshare.data.preferences.isDismissed
 import page.ooooo.geoshare.data.uri.DefaultUriQuote
@@ -51,7 +49,7 @@ fun HelpShareSourceMessage(
     sourceComesFromIntent: StateFlow<Boolean>,
     modifier: Modifier = Modifier,
     onDismissHelpMessage: (helpMessage: HelpMessage) -> Unit,
-    onExecute: (action: Action<*>) -> Unit,
+    onExecute: (output: Output<*>) -> Unit,
 ) {
     val sourceComesFromIntent by sourceComesFromIntent.collectAsStateWithLifecycle()
 
@@ -75,13 +73,9 @@ fun HelpShareSourceMessage(
                 }
             },
             onAction = {
-                val examplePoint = WGS84Point.Kilimanjaro
-                val examplePoints = persistentListOf(examplePoint)
-                val exampleSource = ""
-                val exampleOutput = state.appsOutputs.exampleAppOutputs?.outputs
-                    ?.firstOrNull { it.isEnabled(examplePoint, examplePoints, exampleSource) }
+                val exampleOutput = state.appsOutputs.exampleAppOutputs?.outputs?.firstOrNull { it.isEnabled() }
                 if (exampleOutput != null) {
-                    onExecute(exampleOutput.toAction(examplePoint, examplePoints, exampleSource))
+                    onExecute(exampleOutput)
                 }
             },
             onDismissRequest = { onDismissHelpMessage(helpMessage) },
@@ -131,11 +125,14 @@ private fun DefaultPreview() {
             log = log,
             uriQuote = uriQuote,
         )
+        val points = persistentListOf(WGS84Point.Kilimanjaro)
         HelpShareSourceMessage(
             appDetails = MutableStateFlow(getFakeAppDetails(context)),
             state = MutableStateFlow(
                 ResultAppsState(
-                    appsOutputs = outputRepository.getAppsOutputs(fakeActivities, emptySet())
+                    appsOutputs = outputRepository.getAppsOutputs(
+                        points.last(), points, "", fakeActivities, emptySet()
+                    )
                 )
             ),
             dismissedHelpMessages = MutableStateFlow(emptySet()),
@@ -160,11 +157,14 @@ private fun DarkPreview() {
             log = log,
             uriQuote = uriQuote,
         )
+        val points = persistentListOf(WGS84Point.Kilimanjaro)
         HelpShareSourceMessage(
             appDetails = MutableStateFlow(getFakeAppDetails(context)),
             state = MutableStateFlow(
                 ResultAppsState(
-                    appsOutputs = outputRepository.getAppsOutputs(fakeActivities, emptySet())
+                    appsOutputs = outputRepository.getAppsOutputs(
+                        points.last(), points, "", fakeActivities, emptySet()
+                    )
                 )
             ),
             dismissedHelpMessages = MutableStateFlow(emptySet()),

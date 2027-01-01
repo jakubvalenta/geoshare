@@ -77,7 +77,7 @@ class ScreenshotsPhysicalDeviceFreeBehaviorTest {
         waitForStableInActiveWindow() // Wait, otherwise tapping the location permission grant button does nothing
         grantSystemPermission()
         onMainScrollablePane().scrollToTop()
-        onElement { viewIdResourceName == "geoShareResultSmallLoadingIndicatorMessage" }
+        onElement { viewIdResourceName == "geoShareResultMessageLoading" }
         quickWaitForStableInActiveWindow()
         saveScreenshot("main_strings/conversion_result_location_loading_indicator")
 

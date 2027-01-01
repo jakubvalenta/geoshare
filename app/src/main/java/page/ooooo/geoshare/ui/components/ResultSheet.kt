@@ -16,6 +16,7 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
@@ -44,7 +45,6 @@ import page.ooooo.geoshare.data.geo.Geometries
 import page.ooooo.geoshare.data.geo.NaivePoint
 import page.ooooo.geoshare.data.geo.WGS84Point
 import page.ooooo.geoshare.data.log.DefaultLog
-import page.ooooo.geoshare.data.outputs.Action
 import page.ooooo.geoshare.data.outputs.DrawableIconDescriptor
 import page.ooooo.geoshare.data.outputs.OpenUnknownUriOutput
 import page.ooooo.geoshare.data.outputs.Output
@@ -62,108 +62,116 @@ fun ResultSheet(
     state: StateFlow<ResultSheetState?>,
     initialSheetValue: SheetValue = SheetValue.Hidden,
     onDismissRequest: () -> Unit,
-    onExecute: (action: Action<*>) -> Unit,
+    onExecute: (output: Output<*>) -> Unit,
 ) {
     val state by state.collectAsStateWithLifecycle()
 
-    when (state) {
-        is ResultSheetState.PointCopy -> (state as? ResultSheetState.PointCopy)?.run {
-            ResultSheet(
-                initialSheetValue = initialSheetValue,
-                onDismissRequest = onDismissRequest,
-            ) { onHide ->
-                ResultSheetDefaultContent(
-                    appDetails = appDetails,
-                    value = point,
-                    outputs = outputs,
-                    title = pointTitle(point, pointCount, pointIndex),
-                    onHide = onHide,
-                    onExecute = onExecute,
-                )
-            }
-        }
+    ResultSheet(
+        appDetails = appDetails,
+        state = state,
+        initialSheetValue = initialSheetValue,
+        onDismissRequest = onDismissRequest,
+        onExecute = onExecute,
+    )
+}
 
-        is ResultSheetState.PointOpen -> (state as? ResultSheetState.PointOpen)?.run {
-            ResultSheet(
-                initialSheetValue = initialSheetValue,
-                onDismissRequest = onDismissRequest,
-            ) { onHide ->
-                ResultSheetOpenPointContent(
-                    appDetails = appDetails,
-                    appsOutputs = appsOutputs,
-                    value = point,
-                    title = pointTitle(point, pointCount, pointIndex),
-                    onHide = onHide,
-                    onExecute = onExecute,
-                )
-            }
-        }
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ResultSheet(
+    appDetails: StateFlow<AppDetails>,
+    state: ResultSheetState?,
+    initialSheetValue: SheetValue = SheetValue.Hidden,
+    onDismissRequest: () -> Unit,
+    onExecute: (output: Output<*>) -> Unit,
+) {
+    with(state) {
+        when (this) {
+            is ResultSheetState.PointCopy ->
+                ResultSheet(
+                    initialSheetValue = initialSheetValue,
+                    onDismissRequest = onDismissRequest,
+                ) { onHide ->
+                    ResultSheetDefaultContent(
+                        appDetails = appDetails,
+                        outputs = outputs,
+                        title = pointTitle(point, pointCount, pointIndex),
+                        onHide = onHide,
+                        onExecute = onExecute,
+                    )
+                }
 
-        is ResultSheetState.PointSave -> (state as? ResultSheetState.PointSave)?.run {
-            ResultSheet(
-                initialSheetValue = initialSheetValue,
-                onDismissRequest = onDismissRequest,
-            ) { onHide ->
-                ResultSheetDefaultContent(
-                    appDetails = appDetails,
-                    value = point,
-                    outputs = outputs,
-                    title = pointTitle(point, pointCount, pointIndex),
-                    onHide = onHide,
-                    onExecute = onExecute,
-                )
-            }
-        }
+            is ResultSheetState.PointOpen ->
+                ResultSheet(
+                    initialSheetValue = initialSheetValue,
+                    onDismissRequest = onDismissRequest,
+                ) { onHide ->
+                    ResultSheetOpenPointContent(
+                        appDetails = appDetails,
+                        appsOutputs = appsOutputs,
+                        title = pointTitle(point, pointCount, pointIndex),
+                        onHide = onHide,
+                        onExecute = onExecute,
+                    )
+                }
 
-        is ResultSheetState.PointsSave -> (state as? ResultSheetState.PointsSave)?.run {
-            ResultSheet(
-                initialSheetValue = initialSheetValue,
-                onDismissRequest = onDismissRequest,
-            ) { onHide ->
-                ResultSheetDefaultContent(
-                    appDetails = appDetails,
-                    value = points,
-                    outputs = outputs,
-                    title = stringResource(R.string.conversion_succeeded_point_all, points.size),
-                    onHide = onHide,
-                    onExecute = onExecute,
-                )
-            }
-        }
+            is ResultSheetState.PointSave ->
+                ResultSheet(
+                    initialSheetValue = initialSheetValue,
+                    onDismissRequest = onDismissRequest,
+                ) { onHide ->
+                    ResultSheetDefaultContent(
+                        appDetails = appDetails,
+                        outputs = outputs,
+                        title = pointTitle(point, pointCount, pointIndex),
+                        onHide = onHide,
+                        onExecute = onExecute,
+                    )
+                }
 
-        is ResultSheetState.PointsShare -> (state as? ResultSheetState.PointsShare)?.run {
-            ResultSheet(
-                initialSheetValue = initialSheetValue,
-                onDismissRequest = onDismissRequest,
-            ) { onHide ->
-                ResultSheetDefaultContent(
-                    appDetails = appDetails,
-                    value = points,
-                    outputs = outputs,
-                    title = stringResource(R.string.conversion_succeeded_point_all, points.size),
-                    onHide = onHide,
-                    onExecute = onExecute,
-                )
-            }
-        }
+            is ResultSheetState.PointsSave ->
+                ResultSheet(
+                    initialSheetValue = initialSheetValue,
+                    onDismissRequest = onDismissRequest,
+                ) { onHide ->
+                    ResultSheetDefaultContent(
+                        appDetails = appDetails,
+                        outputs = outputs,
+                        title = stringResource(R.string.conversion_succeeded_point_all, points.size),
+                        onHide = onHide,
+                        onExecute = onExecute,
+                    )
+                }
 
-        is ResultSheetState.SourceShare -> (state as? ResultSheetState.SourceShare)?.run {
-            ResultSheet(
-                initialSheetValue = initialSheetValue,
-                onDismissRequest = onDismissRequest,
-            ) { onHide ->
-                ResultSheetSourceContent(
-                    appDetailsForSource = appDetailsForSource,
-                    appsOutputs = appsOutputs,
-                    copyOutput = copyOutput,
-                    value = source,
-                    onHide = onHide,
-                    onExecute = onExecute,
-                )
-            }
-        }
+            is ResultSheetState.PointsShare ->
+                ResultSheet(
+                    initialSheetValue = initialSheetValue,
+                    onDismissRequest = onDismissRequest,
+                ) { onHide ->
+                    ResultSheetDefaultContent(
+                        appDetails = appDetails,
+                        outputs = outputs,
+                        title = stringResource(R.string.conversion_succeeded_point_all, points.size),
+                        onHide = onHide,
+                        onExecute = onExecute,
+                    )
+                }
 
-        null -> {}
+            is ResultSheetState.SourceShare ->
+                ResultSheet(
+                    initialSheetValue = initialSheetValue,
+                    onDismissRequest = onDismissRequest,
+                ) { onHide ->
+                    ResultSheetSourceContent(
+                        appDetailsForSource = appDetailsForSource,
+                        appsOutputs = appsOutputs,
+                        copyOutput = copyOutput,
+                        onHide = onHide,
+                        onExecute = onExecute,
+                    )
+                }
+
+            null -> {}
+        }
     }
 }
 
@@ -204,55 +212,55 @@ private fun <T> ResultSheetDefaultContent(
     appDetails: StateFlow<AppDetails>,
     outputs: List<Output<T>>,
     title: String?,
-    value: T,
-    onExecute: (action: Action<*>) -> Unit,
+    onExecute: (output: Output<*>) -> Unit,
     onHide: () -> Unit,
 ) {
+    val resources = LocalResources.current
+
     val appDetails by appDetails.collectAsStateWithLifecycle()
 
     SheetSection(title = title) {
         outputs.zipWithNextFirstNull { prevOutput, output ->
-            val enabled = output.isEnabled(value)
+            val enabled = output.isEnabled()
             SheetListItem(
-                headlineText = output.label(appDetails),
+                headlineText = output.getLabel(appDetails, resources),
                 enabled = enabled,
                 onClick = {
                     onHide()
-                    onExecute(output.toAction(value))
+                    onExecute(output)
                 },
                 supportingText = if (enabled) {
-                    output.getDescription(value)
+                    output.getDescription()
                 } else {
                     stringResource(R.string.not_available)
                 },
-                icon = output.getIcon(appDetails),
-                prevIcon = prevOutput?.getIcon(appDetails),
+                icon = output.getLargeIcon(appDetails),
+                prevIcon = prevOutput?.getLargeIcon(appDetails),
             )
         }
     }
 }
 
 @Composable
-private fun <T> ResultSheetOpenPointContent(
+private fun ResultSheetOpenPointContent(
     appDetails: StateFlow<AppDetails>,
-    appsOutputs: List<AppOutputs<Output<T>>>,
+    appsOutputs: List<AppOutputs<Output<*>>>,
     title: String?,
-    value: T,
-    onExecute: (action: Action<*>) -> Unit,
+    onExecute: (output: Output<*>) -> Unit,
     onHide: () -> Unit,
 ) {
     val appDetails by appDetails.collectAsStateWithLifecycle()
 
     SheetSection(title = title) {
         appsOutputs.forEach { appOutputs ->
-            val defaultOutput = appOutputs.outputs.firstOrNull { it.isEnabled(value) } ?: return@forEach
+            val defaultOutput = appOutputs.outputs.firstOrNull { it.isEnabled() } ?: return@forEach
             SheetListItem(
                 headlineText = appDetails[appOutputs.packageName]?.label.orEmpty(),
                 modifier = Modifier.testTag("geoSharePointOpenSheetItem_${defaultOutput.id}"),
-                enabled = defaultOutput.isEnabled(value),
+                enabled = defaultOutput.isEnabled(),
                 onClick = {
                     onHide()
-                    onExecute(defaultOutput.toAction(value))
+                    onExecute(defaultOutput)
                 },
                 icon = appDetails[appOutputs.packageName]?.icon?.let { DrawableIconDescriptor(it) }
                     ?: PlaceholderIconDescriptor,
@@ -266,16 +274,15 @@ private fun ResultSheetSourceContent(
     appDetailsForSource: AppDetails,
     appsOutputs: List<AppOutputs<Output<String>>>,
     copyOutput: Output<String>,
-    value: String,
     onHide: () -> Unit,
-    onExecute: (action: Action<*>) -> Unit,
+    onExecute: (output: Output<*>) -> Unit,
 ) {
     SheetSection(title = stringResource(R.string.conversion_succeeded_skip)) {
         OneLineSheetListItem(
-            headlineText = copyOutput.getDescription(value).orEmpty(),
+            headlineText = copyOutput.getDescription().orEmpty(),
             onClick = {
                 onHide()
-                onExecute(copyOutput.toAction(value))
+                onExecute(copyOutput)
             },
             icon = ResourceIconDescriptor(R.drawable.content_copy_24px),
         )
@@ -285,16 +292,16 @@ private fun ResultSheetSourceContent(
             appsOutputs
                 .sortedBy { appOutputs -> appDetailsForSource[appOutputs.packageName]?.label }
                 .forEach { appOutputs ->
-                    val defaultOutput = appOutputs.outputs.firstOrNull { it.isEnabled(value) } ?: return@forEach
+                    val defaultOutput = appOutputs.outputs.firstOrNull { it.isEnabled() } ?: return@forEach
                     key(defaultOutput.id) {
                         SheetListItem(
                             headlineText = appDetailsForSource[appOutputs.packageName]?.label.orEmpty(),
                             modifier = Modifier.testTag("geoShareResultSheetItem_${defaultOutput.id}"),
                             onClick = {
                                 onHide()
-                                onExecute(defaultOutput.toAction(value))
+                                onExecute(defaultOutput)
                             },
-                            icon = defaultOutput.getIcon(appDetailsForSource) ?: PlaceholderIconDescriptor,
+                            icon = defaultOutput.getLargeIcon(appDetailsForSource) ?: PlaceholderIconDescriptor,
                         )
                     }
                 }
@@ -321,14 +328,15 @@ private fun CopyPointPreview() {
                 log = log,
                 uriQuote = uriQuote,
             )
+            val point = WGS84Point(NaivePoint.example)
             ResultSheet(
                 appDetails = MutableStateFlow(emptyMap()),
                 state = MutableStateFlow(
                     ResultSheetState.PointCopy(
-                        point = WGS84Point(NaivePoint.example),
+                        point = point,
                         pointIndex = 0,
                         pointCount = 2,
-                        outputs = outputRepository.getPointCopyOutputs(defaultFakeLinks),
+                        outputs = outputRepository.getPointCopyOutputs(point, defaultFakeLinks),
                     )
                 ),
                 initialSheetValue = SheetValue.Expanded,
@@ -356,14 +364,15 @@ private fun DarkCopyPointPreview() {
                 log = log,
                 uriQuote = uriQuote,
             )
+            val point = WGS84Point(NaivePoint.example)
             ResultSheet(
                 appDetails = MutableStateFlow(emptyMap()),
                 state = MutableStateFlow(
                     ResultSheetState.PointCopy(
-                        point = WGS84Point(NaivePoint.example),
+                        point = point,
                         pointIndex = 0,
                         pointCount = 2,
-                        outputs = outputRepository.getPointCopyOutputs(defaultFakeLinks),
+                        outputs = outputRepository.getPointCopyOutputs(point, defaultFakeLinks),
                     )
                 ),
                 initialSheetValue = SheetValue.Expanded,
@@ -398,14 +407,15 @@ private fun OpenPointPreview() {
                     PackageNames.OSMAND_PLUS,
                 )
             }
+            val point = WGS84Point(NaivePoint.example)
             ResultSheet(
                 appDetails = MutableStateFlow(getFakeAppDetails(context)),
                 state = MutableStateFlow(
                     ResultSheetState.PointOpen(
-                        point = WGS84Point(NaivePoint.example),
+                        point = point,
                         pointIndex = 2,
                         pointCount = 3,
-                        appsOutputs = outputRepository.getPointOpenOutputs(activities, emptySet()),
+                        appsOutputs = outputRepository.getPointOpenOutputs(point, activities, emptySet())
                     )
                 ),
                 initialSheetValue = SheetValue.Expanded,
@@ -440,14 +450,15 @@ private fun OpenPointLoadingPreview() {
                     PackageNames.OSMAND_PLUS,
                 )
             }
+            val point = WGS84Point(NaivePoint.example)
             ResultSheet(
                 appDetails = MutableStateFlow(emptyMap()),
                 state = MutableStateFlow(
                     ResultSheetState.PointOpen(
-                        point = WGS84Point(NaivePoint.example),
+                        point = point,
                         pointIndex = 2,
                         pointCount = 3,
-                        appsOutputs = outputRepository.getPointOpenOutputs(activities, emptySet()),
+                        appsOutputs = outputRepository.getPointOpenOutputs(point, activities, emptySet()),
                     )
                 ),
                 initialSheetValue = SheetValue.Expanded,
@@ -475,14 +486,15 @@ private fun SavePointPreview() {
                 log = log,
                 uriQuote = uriQuote,
             )
+            val point = WGS84Point(NaivePoint.example)
             ResultSheet(
                 appDetails = MutableStateFlow(emptyMap()),
                 state = MutableStateFlow(
                     ResultSheetState.PointSave(
-                        point = WGS84Point(NaivePoint.example),
+                        point = point,
                         pointIndex = 2,
                         pointCount = 3,
-                        outputs = outputRepository.pointSaveOutputs,
+                        outputs = outputRepository.getPointSaveOutputs(point),
                     )
                 ),
                 initialSheetValue = SheetValue.Expanded,
@@ -510,16 +522,17 @@ private fun SavePointsPreview() {
                 log = log,
                 uriQuote = uriQuote,
             )
+            val points = persistentListOf(
+                WGS84Point(NaivePoint.genRandomPoint()),
+                WGS84Point(NaivePoint.genRandomPoint()),
+                WGS84Point(NaivePoint.example),
+            )
             ResultSheet(
                 appDetails = MutableStateFlow(emptyMap()),
                 state = MutableStateFlow(
                     ResultSheetState.PointsSave(
-                        points = persistentListOf(
-                            WGS84Point(NaivePoint.genRandomPoint()),
-                            WGS84Point(NaivePoint.genRandomPoint()),
-                            WGS84Point(NaivePoint.example),
-                        ),
-                        outputs = outputRepository.pointsSaveOutputs,
+                        points = points,
+                        outputs = outputRepository.getPointsSaveOutputs(points),
                     )
                 ),
                 initialSheetValue = SheetValue.Expanded,
@@ -547,16 +560,17 @@ private fun SharePointsPreview() {
                 log = log,
                 uriQuote = uriQuote,
             )
+            val points = persistentListOf(
+                WGS84Point(NaivePoint.genRandomPoint()),
+                WGS84Point(NaivePoint.genRandomPoint()),
+                WGS84Point(NaivePoint.example),
+            )
             ResultSheet(
                 appDetails = MutableStateFlow(emptyMap()),
                 state = MutableStateFlow(
                     ResultSheetState.PointsShare(
-                        points = persistentListOf(
-                            WGS84Point(NaivePoint.genRandomPoint()),
-                            WGS84Point(NaivePoint.genRandomPoint()),
-                            WGS84Point(NaivePoint.example),
-                        ),
-                        outputs = outputRepository.pointsShareOutputs,
+                        points = points,
+                        outputs = outputRepository.getPointsShareOutputs(points),
                     )
                 ),
                 initialSheetValue = SheetValue.Expanded,
@@ -596,7 +610,8 @@ private fun ShareSourcePreview() {
                                 packageName = PackageNames.OSMAND_PLUS,
                                 outputs = listOf(
                                     OpenUnknownUriOutput(
-                                        UriActivity(packageName = PackageNames.OSMAND_PLUS, uriScheme = UriScheme.GEO)
+                                        source,
+                                        UriActivity(packageName = PackageNames.OSMAND_PLUS, uriScheme = UriScheme.GEO),
                                     ),
                                 ),
                             ),
@@ -604,15 +619,16 @@ private fun ShareSourcePreview() {
                                 packageName = PackageNames.CONVERSATIONS,
                                 outputs = listOf(
                                     SendStringOutput(
+                                        source,
                                         TextActivity(
                                             packageName = PackageNames.CONVERSATIONS,
                                             mimeType = MimeType.TEXT_PLAIN,
-                                        )
+                                        ),
                                     ),
                                 ),
                             ),
                         ),
-                        copyOutput = outputRepository.sourceCopyOutput,
+                        copyOutput = outputRepository.getSourceCopyOutput(source),
                     )
                 ),
                 initialSheetValue = SheetValue.Expanded,
@@ -652,7 +668,8 @@ private fun ShareSourceLoadingPreview() {
                                 packageName = PackageNames.OSMAND_PLUS,
                                 outputs = listOf(
                                     OpenUnknownUriOutput(
-                                        UriActivity(packageName = PackageNames.OSMAND_PLUS, uriScheme = UriScheme.GEO)
+                                        source,
+                                        UriActivity(packageName = PackageNames.OSMAND_PLUS, uriScheme = UriScheme.GEO),
                                     ),
                                 ),
                             ),
@@ -660,15 +677,16 @@ private fun ShareSourceLoadingPreview() {
                                 packageName = PackageNames.CONVERSATIONS,
                                 outputs = listOf(
                                     SendStringOutput(
+                                        source,
                                         TextActivity(
                                             packageName = PackageNames.CONVERSATIONS,
                                             mimeType = MimeType.TEXT_PLAIN,
-                                        )
+                                        ),
                                     ),
                                 ),
                             ),
                         ),
-                        copyOutput = outputRepository.sourceCopyOutput,
+                        copyOutput = outputRepository.getSourceCopyOutput(source),
                     )
                 ),
                 initialSheetValue = SheetValue.Expanded,

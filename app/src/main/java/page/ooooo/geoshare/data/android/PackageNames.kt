@@ -2,10 +2,6 @@
 
 package page.ooooo.geoshare.data.android
 
-import page.ooooo.geoshare.data.formatters.GeoUriFlavor
-import page.ooooo.geoshare.data.formatters.GoogleMapsUriFlavor
-import page.ooooo.geoshare.data.geo.Srs
-
 object PackageNames {
     const val ALL_IN_ONE = "net.psyberia.offlinemaps"
     const val AMAP = "com.autonavi.minimap"
@@ -21,6 +17,7 @@ object PackageNames {
     const val GMAPS_WV = "us.spotco.maps"
     const val GOOGLE_MAPS = "com.google.android.apps.maps"
     const val HERE_WEGO = "com.here.app.maps"
+    const val IGO = "jp.pioneer.mbg.avicsync"
     const val KOMOOT = "de.komoot.android"
     const val LOCUS_MAP = "menion.android.locus"
     const val MAGIC_EARTH = "com.generalmagic.magicearth"
@@ -54,62 +51,4 @@ object PackageNames {
         MAGIC_EARTH,
         MAPS_ME,
     )
-
-    fun getGoogleMapsUriFlavor(packageName: String?): GoogleMapsUriFlavor =
-        when (packageName) {
-            MINI_NA,
-            MINI_ROW,
-            MY_BMW_NA,
-            MY_BMW_ROW,
-                -> GoogleMapsUriFlavor.PLACE_PATH
-
-            else -> GoogleMapsUriFlavor.Q_PARAM
-        }
-
-    fun getSrs(packageName: String?): Srs =
-        when (packageName) {
-            AMAP -> Srs.GCJ02_GREATER_CHINA_AND_TAIWAN
-            GOOGLE_MAPS, GMAPS_WV -> Srs.GCJ02_MAINLAND_CHINA
-            // Notice that Baidu Map uses WGS 84 geo: URIs, although all its other links are in BD09MC
-            else -> Srs.WGS84
-        }
-
-    fun getGeoUriFlavor(packageName: String?): GeoUriFlavor =
-        when {
-            packageName == ALL_IN_ONE ||
-                packageName == AMAP ||
-                packageName == HERE_WEGO ||
-                packageName == GOOGLE_MAPS ||
-                packageName == GMAPS_WV ||
-                packageName == MAPS_ME ||
-                packageName == MAPY_COM ||
-                packageName == ORGANIC_MAPS ||
-                packageName == OSMAND ||
-                packageName == OSMAND_PLUS ||
-                packageName == SYGIC ||
-                packageName == VESPUCCI ||
-                packageName?.startsWith(COMAPS_PREFIX) == true ->
-                GeoUriFlavor.Best
-
-            packageName == BAIDU_MAP ->
-                GeoUriFlavor(pin = GeoUriFlavor.PinFlavor.NOT_AVAILABLE, zoom = GeoUriFlavor.ZoomFlavor.ALONE_ONLY)
-
-            packageName?.startsWith(GARMIN_PREFIX) == true ->
-                GeoUriFlavor(
-                    pin = GeoUriFlavor.PinFlavor.COORDS_AND_NAME_IN_Q,
-                    zoom = GeoUriFlavor.ZoomFlavor.NOT_AVAILABLE,
-                )
-
-            packageName == KOMOOT ->
-                GeoUriFlavor(pin = GeoUriFlavor.PinFlavor.COORDS_ONLY_IN_Q, zoom = GeoUriFlavor.ZoomFlavor.ANY)
-
-            packageName == LOCUS_MAP ->
-                GeoUriFlavor(pin = GeoUriFlavor.PinFlavor.NAME_ONLY_IN_Q, zoom = GeoUriFlavor.ZoomFlavor.ANY)
-
-            packageName == OEFFI ->
-                GeoUriFlavor(pin = GeoUriFlavor.PinFlavor.COORDS_ONLY_IN_Q, zoom = GeoUriFlavor.ZoomFlavor.ANY)
-
-            else ->
-                GeoUriFlavor.Safe
-        }
 }

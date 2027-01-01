@@ -1,19 +1,38 @@
 package page.ooooo.geoshare.data.outputs
 
+import android.content.Context
 import android.content.res.Resources
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.res.stringResource
+import android.net.Uri
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import page.ooooo.geoshare.R
 import page.ooooo.geoshare.data.android.AppDetails
+import page.ooooo.geoshare.data.android.writeToContentProvider
 import page.ooooo.geoshare.data.formatters.GpxFormatter
 import page.ooooo.geoshare.data.geo.CoordinateConverter
 import page.ooooo.geoshare.data.geo.Points
 import javax.inject.Inject
 
 class SaveRouteGpxOutput @Inject constructor(
+    override val value: Points,
     private val coordinateConverter: CoordinateConverter,
-) : SavePointsFileOutput {
-    override val id = "SaveRouteGpxOutput"
+) : FileOutput<Points> {
+    override val id = "SaveRouteGpxOutput(value=$value)"
+    override val category = OutputCategory.SAVE_FILE
+    override val smallIcon = ResourceIconDescriptor(R.drawable.download_24px)
+
+    fun write(value: Points, writer: Appendable) {
+        GpxFormatter.writeGpxRoute(coordinateConverter.toWGS84(value), writer)
+    }
+
+    override suspend fun execute(uri: Uri, context: Context) = withContext(Dispatchers.IO) {
+        context.writeToContentProvider(uri) {
+            write(value, this)
+        }
+            .toOutputResult()
+    }
+
+    override val mimeType = "text/xml"
 
     override fun getFilename(resources: Resources) =
         resources.getString(
@@ -22,20 +41,14 @@ class SaveRouteGpxOutput @Inject constructor(
             getTimestamp(),
         )
 
-    override val mimeType = "text/xml"
-
-    override fun write(value: Points, writer: Appendable) {
-        GpxFormatter.writeGpxRoute(coordinateConverter.toWGS84(value), writer)
-    }
-
-    @Composable
-    override fun label(appDetails: AppDetails) =
-        stringResource(R.string.output_gpx_route_save)
+    override fun getLabel(appDetails: AppDetails, resources: Resources) =
+        resources.getString(R.string.output_gpx_route_save)
 
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
         if (javaClass != other?.javaClass) return false
-        return other is SaveRouteGpxOutput
+        other as SaveRouteGpxOutput
+        return value == other.value
     }
 
     override fun hashCode() = javaClass.hashCode()

@@ -3,174 +3,131 @@ package page.ooooo.geoshare.data.outputs
 import android.content.Context
 import android.content.res.Resources
 import android.net.Uri
-import androidx.compose.runtime.Composable
 import page.ooooo.geoshare.data.android.AppActivity
 import page.ooooo.geoshare.data.android.AppDetails
 import page.ooooo.geoshare.data.geo.Point
 import page.ooooo.geoshare.data.geo.Points
 
-sealed interface Output<T> {
+enum class OutputCategory {
+    NOOP,
+    COPY_COORDS,
+    COPY_LINK,
+    COPY_NAME,
+    OPEN_APP,
+    SAVE_FILE,
+    SAVE_TO_CONTACT,
+    SHARE_FILE,
+    SHARE_URI,
+}
+
+enum class OutputResult {
+    SUCCEEDED,
+    SUCCEEDED_AND_OPENED_APP,
+    FAILED,
+}
+
+fun Boolean?.toOutputResult(openedApp: Boolean = false): OutputResult =
+    if (this == true) {
+        if (openedApp) {
+            OutputResult.SUCCEEDED_AND_OPENED_APP
+        } else {
+            OutputResult.SUCCEEDED
+        }
+    } else {
+        OutputResult.FAILED
+    }
+
+/**
+ * Output describes an action that can be executed on a value ([Point] or [Points]).
+ *
+ * Example: copy decimal coordinates, open geo: URI in an app, save GPX file.
+ *
+ * The sub-interfaces [BasicOutput], [ActivityOutput], [FileOutput], [LocationActivityOutput], etc. describe which
+ * additional data is required for the execution. For example [FileOutput] requires a `content:` URI of a file, and
+ * [LocationActivityOutput] requires the current device location.
+ */
+sealed interface Output<V> {
     /**
-     * A unique id of the output and its parameters. Used as a LazyList key, testTag, etc.
+     * A unique id of the output and its parameters. It is used as a LazyList key, testTag, etc.
      */
     val id: String
 
-    fun toAction(value: T): Action<T>
+    /**
+     * The category of the output. It is used to choose success and error messages.
+     */
+    val category: OutputCategory
 
     /**
-     * Returns true if the output can be executed for the given [value] and should be visible in the UI.
+     * The icon of the output when it appears in a context menu.
+     */
+    val smallIcon: IconDescriptor?
+
+    /**
+     * The value to execute the output on, such as a [Point] or [Points].
+     */
+    val value: V
+
+    /**
+     * Returns true if the output can be executed on its value and should thus be visible in the UI.
      */
     @Suppress("SameReturnValue")
-    fun isEnabled(value: T): Boolean = true
+    fun isEnabled(): Boolean = true
 
-    @Composable
-    fun label(appDetails: AppDetails): String
+    fun getLabel(appDetails: AppDetails, resources: Resources): String
 
-    fun getDescription(value: T): String? = null
+    fun getDescription(): String? = null
 
-    fun getMenuIcon(appDetails: AppDetails): IconDescriptor?
-
-    fun getIcon(appDetails: AppDetails): IconDescriptor? = getMenuIcon(appDetails)
-
-    @Composable
-    fun automationLabel(appDetails: AppDetails): String = label(appDetails)
-
-    @Composable
-    fun automationDescription(): String? = null
-
-    interface HasActivity<T : AppActivity> {
-        @Suppress("EmptyMethod")
-        val activity: T
-    }
-
-    interface HasErrorText {
-        @Composable
-        fun errorText(appDetails: AppDetails): String
-    }
-
-    interface HasSuccessText {
-        @Composable
-        fun successText(appDetails: AppDetails): String
-    }
-
-    interface HasAutomationErrorText {
-        @Composable
-        fun automationErrorText(appDetails: AppDetails): String
-    }
-
-    interface HasAutomationSuccessText {
-        @Composable
-        fun automationSuccessText(appDetails: AppDetails): String
-    }
-
-    interface HasAutomationDelay {
-        @Composable
-        fun automationWaitingText(counterSec: Int, appDetails: AppDetails): String
-    }
+    fun getLargeIcon(appDetails: AppDetails): IconDescriptor? = smallIcon
 }
 
-sealed interface PointOutput : Output<Point> {
-    /**
-     * Output that takes a single [Point].
-     *
-     * Example: Copy point coordinates, Open point in an app
-     */
-    sealed interface WithoutLocation : PointOutput {
-        suspend fun execute(value: Point, context: Context): ActionResult
-
-        override fun toAction(value: Point) = BasicAction.WithPoint(value, this)
-    }
-
-    /**
-     * Output that takes a single [Point] and a file writer.
-     *
-     * Example: Save a route from current location to a point as GPX
-     */
-    sealed interface WithFile : PointOutput {
-        fun getFilename(resources: Resources): String
-
-        val mimeType: String
-
-        @Suppress("SameReturnValue")
-        suspend fun execute(uri: Uri, value: Point, context: Context): ActionResult
-
-        override fun toAction(value: Point) = FileAction.WithPoint(value, this)
-    }
-
-    /**
-     * Output that takes a single [Point] and current device location.
-     *
-     * Example: Share a route from current location to a point
-     */
-    sealed interface WithLocation : PointOutput {
-        suspend fun execute(location: Point?, value: Point, context: Context): ActionResult
-
-        override fun toAction(value: Point) = LocationAction.WithPoint(value, this)
-
-        @Composable
-        fun permissionText(): String
-    }
+/**
+ * An [Output] that doesn't require any additional data.
+ *
+ * Example: Copy decimal coordinates
+ */
+interface BasicOutput<V> : Output<V> {
+    suspend fun execute(context: Context): OutputResult
 }
 
-sealed interface PointsOutput : Output<Points> {
-    /**
-     * Output that takes a [Point] list.
-     *
-     * Example: Open GPX route in an app
-     */
-    sealed interface WithoutLocation : PointsOutput {
-        suspend fun execute(value: Points, context: Context): ActionResult
+/**
+ * An [Output] that requires an [AppActivity].
+ *
+ * Example: Open geo: URI in an installed map app
+ */
+interface ActivityOutput<V> : Output<V> {
+    suspend fun execute(context: Context): OutputResult
 
-        override fun toAction(value: Points) = BasicAction.WithPoints(value, this)
-    }
+    val activity: AppActivity
 
-    /**
-     * Output that takes a [Point] list and a file writer.
-     *
-     * Example: Save points as GPX
-     */
-    sealed interface WithFile : PointsOutput {
-        fun getFilename(resources: Resources): String
-
-        val mimeType: String
-
-        @Suppress("SameReturnValue")
-        suspend fun execute(uri: Uri, value: Points, context: Context): ActionResult
-
-        override fun toAction(value: Points) = FileAction.WithPoints(value, this)
-    }
-
-    /**
-     * Output that takes a [Point] list and current device location.
-     *
-     * Example: Share route from current location to last point
-     */
-    sealed interface WithLocation : PointsOutput {
-        suspend fun execute(location: Point?, value: Points, context: Context): ActionResult
-
-        override fun toAction(value: Points) = LocationAction.WithPoints(value, this)
-
-        @Composable
-        fun permissionText(): String
-    }
+    override fun getLargeIcon(appDetails: AppDetails) =
+        appDetails[activity.packageName]?.icon?.let { DrawableIconDescriptor(it) }
 }
 
-sealed interface StringOutput : Output<String> {
-    override fun toAction(value: String) = BasicAction.WithString(value, this)
+/**
+ * An [Output] that requires a `content:` [Uri] of a file.
+ *
+ * Example: Save GPX file
+ */
+interface FileOutput<V> : Output<V> {
+    suspend fun execute(uri: Uri, context: Context): OutputResult
 
-    suspend fun execute(value: String, context: Context): ActionResult
+    val mimeType: String
+
+    fun getFilename(resources: Resources): String
 }
 
-fun Output<*>.toAction(point: Point, points: Points, source: String): Action<*> =
-    when (this) {
-        is PointOutput -> toAction(point)
-        is PointsOutput -> toAction(points)
-        is StringOutput -> toAction(source)
-    }
+/**
+ * An [Output] that requires the current device location as a [Point] and a [AppActivity]
+ *
+ * Example: Open a route from the current location to a point in an installed map app
+ */
+interface LocationActivityOutput<V> : Output<V> {
+    suspend fun execute(location: Point, context: Context): OutputResult
 
-fun Output<*>.isEnabled(point: Point, points: Points, source: String): Boolean =
-    when (this) {
-        is PointOutput -> isEnabled(point)
-        is PointsOutput -> isEnabled(points)
-        is StringOutput -> isEnabled(source)
-    }
+    val activity: AppActivity
+
+    fun getPermissionText(resources: Resources): String
+
+    override fun getLargeIcon(appDetails: AppDetails) =
+        appDetails[activity.packageName]?.icon?.let { DrawableIconDescriptor(it) }
+}

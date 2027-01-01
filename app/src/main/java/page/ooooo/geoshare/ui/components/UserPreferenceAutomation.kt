@@ -16,6 +16,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Devices
 import androidx.compose.ui.tooling.preview.Preview
@@ -34,27 +35,21 @@ import page.ooooo.geoshare.data.billing.Feature
 import page.ooooo.geoshare.data.di.defaultFakeLinks
 import page.ooooo.geoshare.data.di.fakeActivities
 import page.ooooo.geoshare.data.di.getFakeAppDetails
-import page.ooooo.geoshare.data.geo.CoordinateConverter
-import page.ooooo.geoshare.data.geo.Geometries
-import page.ooooo.geoshare.data.log.DefaultLog
-import page.ooooo.geoshare.data.outputs.NoopOutput
-import page.ooooo.geoshare.data.outputs.Output
+import page.ooooo.geoshare.data.preferences.AutomationOption
 import page.ooooo.geoshare.data.preferences.AutomationPreference
 import page.ooooo.geoshare.data.preferences.NoopAutomation
 import page.ooooo.geoshare.data.preferences.SavePointsGpxAutomation
 import page.ooooo.geoshare.data.preferences.UserPreferenceValues
-import page.ooooo.geoshare.data.toOutput
-import page.ooooo.geoshare.ui.AutomationOption
-import page.ooooo.geoshare.ui.AutomationOptionsState
-import page.ooooo.geoshare.ui.SelectedAutomationOptionState
+import page.ooooo.geoshare.data.preferences.getDescription
+import page.ooooo.geoshare.data.preferences.getIcon
+import page.ooooo.geoshare.data.preferences.getLabel
 import page.ooooo.geoshare.ui.theme.AppTheme
 import page.ooooo.geoshare.ui.theme.LocalSpacing
-import page.ooooo.geoshare.ui.toOutput
 
 @Composable
 fun UserPreferenceAutomationListItem(
     appDetails: StateFlow<AppDetails>,
-    state: StateFlow<SelectedAutomationOptionState>,
+    selectedAutomationOption: StateFlow<AutomationOption>,
     index: Int,
     count: Int,
     billingFeatures: List<Feature>,
@@ -64,7 +59,7 @@ fun UserPreferenceAutomationListItem(
     onClick: () -> Unit,
 ) {
     val appDetails by appDetails.collectAsStateWithLifecycle()
-    val state by state.collectAsStateWithLifecycle()
+    val selectedAutomationOption by selectedAutomationOption.collectAsStateWithLifecycle()
 
     val notPurchased = AutomationFeature in billingFeatures &&
         billingStatus !is BillingStatus.Loading &&
@@ -85,7 +80,7 @@ fun UserPreferenceAutomationListItem(
         supportingContent = {
             AutomationPreferenceValue(
                 appDetails = appDetails,
-                output = state.option.output,
+                automationOption = selectedAutomationOption,
                 descriptionEnabled = false,
             )
         },
@@ -101,7 +96,7 @@ fun UserPreferenceAutomationListItem(
 @Composable
 fun UserPreferenceAutomationControls(
     appDetails: StateFlow<AppDetails>,
-    state: StateFlow<AutomationOptionsState>,
+    automationOptionGroups: StateFlow<List<List<AutomationOption>>>,
     billingAppNameResId: Int,
     billingFeatures: List<Feature>,
     billingStatus: BillingStatus,
@@ -112,7 +107,7 @@ fun UserPreferenceAutomationControls(
     wide: Boolean,
 ) {
     val appDetails by appDetails.collectAsStateWithLifecycle()
-    val state by state.collectAsStateWithLifecycle()
+    val automationOptionGroups by automationOptionGroups.collectAsStateWithLifecycle()
 
     val notPurchased = AutomationFeature in billingFeatures &&
         billingStatus !is BillingStatus.Loading &&
@@ -143,11 +138,7 @@ fun UserPreferenceAutomationControls(
                     AutomationPreference.setValue(preferences, option.automation)
                 }
             },
-            optionGroups = state.optionGroups.map { optionGroup ->
-                optionGroup.sortedBy { option ->
-                    (option.output as? Output.HasActivity<*>)?.let { appDetails[it.activity.packageName]?.label }
-                }
-            },
+            optionGroups = automationOptionGroups,
             enabled = enabled,
             itemTestTag = { option ->
                 val serializedString = try {
@@ -160,7 +151,7 @@ fun UserPreferenceAutomationControls(
         ) { option, modifier ->
             AutomationPreferenceValue(
                 appDetails = appDetails,
-                output = option.output,
+                automationOption = option,
                 modifier = modifier,
             )
         }
@@ -170,23 +161,24 @@ fun UserPreferenceAutomationControls(
 @Composable
 private fun AutomationPreferenceValue(
     appDetails: AppDetails,
-    output: Output<*>,
+    automationOption: AutomationOption,
     modifier: Modifier = Modifier,
     descriptionEnabled: Boolean = true,
 ) {
+    val resources = LocalResources.current
+
     Row(
         modifier,
         horizontalArrangement = Arrangement.spacedBy(LocalSpacing.current.tiny),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        val icon = output.getIcon(appDetails)
-        if (icon != null) {
+        automationOption.getIcon(appDetails)?.let { icon ->
             CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurfaceVariant) {
                 IconFromDescriptor(icon, contentDescription = null)
             }
         }
-        val label = output.automationLabel(appDetails)
-        val description = if (descriptionEnabled) output.automationDescription() else null
+        val label = automationOption.getLabel(appDetails, resources).orEmpty()
+        val description = if (descriptionEnabled) automationOption.getDescription(resources) else null
         if (description != null) {
             Column {
                 Text(label)
@@ -202,6 +194,8 @@ private fun AutomationPreferenceValue(
     }
 }
 
+// Previews
+
 @Preview(showBackground = true)
 @Composable
 private fun ListItemPreview() {
@@ -209,18 +203,9 @@ private fun ListItemPreview() {
         Surface {
             Column(verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)) {
                 val context = LocalContext.current
-                val geometries = Geometries(context)
-                val coordinateConverter = CoordinateConverter(geometries)
                 UserPreferenceAutomationListItem(
                     appDetails = MutableStateFlow(getFakeAppDetails(context)),
-                    state = MutableStateFlow(
-                        SelectedAutomationOptionState(
-                            option = AutomationOption(
-                                automation = SavePointsGpxAutomation,
-                                output = SavePointsGpxAutomation.toOutput(coordinateConverter),
-                            )
-                        )
-                    ),
+                    selectedAutomationOption = MutableStateFlow(AutomationOption(SavePointsGpxAutomation)),
                     index = 0,
                     count = 1,
                     billingFeatures = listOf(AutomationFeature),
@@ -245,18 +230,9 @@ private fun DarkListItemPreview() {
         Surface {
             Column(verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)) {
                 val context = LocalContext.current
-                val geometries = Geometries(context)
-                val coordinateConverter = CoordinateConverter(geometries)
                 UserPreferenceAutomationListItem(
                     appDetails = MutableStateFlow(getFakeAppDetails(context)),
-                    state = MutableStateFlow(
-                        SelectedAutomationOptionState(
-                            option = AutomationOption(
-                                automation = SavePointsGpxAutomation,
-                                output = SavePointsGpxAutomation.toOutput(coordinateConverter),
-                            )
-                        )
-                    ),
+                    selectedAutomationOption = MutableStateFlow(AutomationOption(SavePointsGpxAutomation)),
                     index = 0,
                     count = 1,
                     billingFeatures = listOf(AutomationFeature),
@@ -282,9 +258,7 @@ private fun NoneListItemPreview() {
             Column(verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)) {
                 UserPreferenceAutomationListItem(
                     appDetails = MutableStateFlow(emptyMap()),
-                    state = MutableStateFlow(
-                        SelectedAutomationOptionState(option = AutomationOption(NoopAutomation, NoopOutput))
-                    ),
+                    selectedAutomationOption = MutableStateFlow(AutomationOption(NoopAutomation)),
                     index = 0,
                     count = 1,
                     billingFeatures = listOf(AutomationFeature),
@@ -310,9 +284,7 @@ private fun DarkNoneListItemPreview() {
             Column(verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)) {
                 UserPreferenceAutomationListItem(
                     appDetails = MutableStateFlow(emptyMap()),
-                    state = MutableStateFlow(
-                        SelectedAutomationOptionState(option = AutomationOption(NoopAutomation, NoopOutput))
-                    ),
+                    selectedAutomationOption = MutableStateFlow(AutomationOption(NoopAutomation)),
                     index = 0,
                     count = 1,
                     billingFeatures = listOf(AutomationFeature),
@@ -336,24 +308,15 @@ private fun ControlsPreview() {
     AppTheme {
         Surface {
             val context = LocalContext.current
-            val geometries = Geometries(context)
-            val coordinateConverter = CoordinateConverter(geometries)
             val links = defaultFakeLinks
-            val log = DefaultLog
             UserPreferenceAutomationControls(
                 appDetails = MutableStateFlow(getFakeAppDetails(context)),
-                state = MutableStateFlow(
-                    AutomationOptionsState(
-                        optionGroups = AutomationPreference.getOptionGroups(
-                            activities = fakeActivities.filter { it.packageName == PackageNames.OSMAND_PLUS },
-                            hiddenApps = emptySet(),
-                            links = links,
-                        )
-                            .map { group ->
-                                group.map { automation ->
-                                    AutomationOption(automation, automation.toOutput(coordinateConverter, links, log))
-                                }
-                            }
+                automationOptionGroups = MutableStateFlow(
+                    AutomationPreference.getOptionGroups(
+                        activities = fakeActivities.filter { it.packageName == PackageNames.OSMAND_PLUS },
+                        hiddenApps = emptySet(),
+                        links = links,
+                        appDetails = getFakeAppDetails(context),
                     )
                 ),
                 billingAppNameResId = R.string.app_name_pro,
@@ -384,24 +347,15 @@ private fun DarkControlsPreview() {
     AppTheme {
         Surface {
             val context = LocalContext.current
-            val geometries = Geometries(context)
-            val coordinateConverter = CoordinateConverter(geometries)
             val links = defaultFakeLinks
-            val log = DefaultLog
             UserPreferenceAutomationControls(
                 appDetails = MutableStateFlow(getFakeAppDetails(context)),
-                state = MutableStateFlow(
-                    AutomationOptionsState(
-                        optionGroups = AutomationPreference.getOptionGroups(
-                            activities = fakeActivities.filter { it.packageName == PackageNames.OSMAND_PLUS },
-                            hiddenApps = emptySet(),
-                            links = links,
-                        )
-                            .map { group ->
-                                group.map { automation ->
-                                    AutomationOption(automation, automation.toOutput(coordinateConverter, links, log))
-                                }
-                            }
+                automationOptionGroups = MutableStateFlow(
+                    AutomationPreference.getOptionGroups(
+                        activities = fakeActivities.filter { it.packageName == PackageNames.OSMAND_PLUS },
+                        hiddenApps = emptySet(),
+                        links = links,
+                        appDetails = getFakeAppDetails(context),
                     )
                 ),
                 billingAppNameResId = R.string.app_name_pro,
@@ -428,24 +382,15 @@ private fun TabletControlsPreview() {
     AppTheme {
         Surface {
             val context = LocalContext.current
-            val geometries = Geometries(context)
-            val coordinateConverter = CoordinateConverter(geometries)
             val links = defaultFakeLinks
-            val log = DefaultLog
             UserPreferenceAutomationControls(
                 appDetails = MutableStateFlow(getFakeAppDetails(context)),
-                state = MutableStateFlow(
-                    AutomationOptionsState(
-                        optionGroups = AutomationPreference.getOptionGroups(
-                            activities = fakeActivities.filter { it.packageName == PackageNames.OSMAND_PLUS },
-                            hiddenApps = emptySet(),
-                            links = links,
-                        )
-                            .map { group ->
-                                group.map { automation ->
-                                    AutomationOption(automation, automation.toOutput(coordinateConverter, links, log))
-                                }
-                            }
+                automationOptionGroups = MutableStateFlow(
+                    AutomationPreference.getOptionGroups(
+                        activities = fakeActivities.filter { it.packageName == PackageNames.OSMAND_PLUS },
+                        hiddenApps = emptySet(),
+                        links = links,
+                        appDetails = getFakeAppDetails(context),
                     )
                 ),
                 billingAppNameResId = R.string.app_name_pro,
@@ -472,24 +417,15 @@ private fun NotPurchasedControlsPreview() {
     AppTheme {
         Surface {
             val context = LocalContext.current
-            val geometries = Geometries(context)
-            val coordinateConverter = CoordinateConverter(geometries)
             val links = defaultFakeLinks
-            val log = DefaultLog
             UserPreferenceAutomationControls(
                 appDetails = MutableStateFlow(getFakeAppDetails(context)),
-                state = MutableStateFlow(
-                    AutomationOptionsState(
-                        optionGroups = AutomationPreference.getOptionGroups(
-                            activities = fakeActivities.filter { it.packageName == PackageNames.OSMAND_PLUS },
-                            hiddenApps = emptySet(),
-                            links = links,
-                        )
-                            .map { group ->
-                                group.map { automation ->
-                                    AutomationOption(automation, automation.toOutput(coordinateConverter, links, log))
-                                }
-                            }
+                automationOptionGroups = MutableStateFlow(
+                    AutomationPreference.getOptionGroups(
+                        activities = fakeActivities.filter { it.packageName == PackageNames.OSMAND_PLUS },
+                        hiddenApps = emptySet(),
+                        links = links,
+                        appDetails = getFakeAppDetails(context),
                     )
                 ),
                 billingAppNameResId = R.string.app_name_pro,
@@ -511,24 +447,15 @@ private fun DarkNotPurchasedControlsPreview() {
     AppTheme {
         Surface {
             val context = LocalContext.current
-            val geometries = Geometries(context)
-            val coordinateConverter = CoordinateConverter(geometries)
             val links = defaultFakeLinks
-            val log = DefaultLog
             UserPreferenceAutomationControls(
                 appDetails = MutableStateFlow(getFakeAppDetails(context)),
-                state = MutableStateFlow(
-                    AutomationOptionsState(
-                        optionGroups = AutomationPreference.getOptionGroups(
-                            activities = fakeActivities.filter { it.packageName == PackageNames.OSMAND_PLUS },
-                            hiddenApps = emptySet(),
-                            links = links,
-                        )
-                            .map { group ->
-                                group.map { automation ->
-                                    AutomationOption(automation, automation.toOutput(coordinateConverter, links, log))
-                                }
-                            }
+                automationOptionGroups = MutableStateFlow(
+                    AutomationPreference.getOptionGroups(
+                        activities = fakeActivities.filter { it.packageName == PackageNames.OSMAND_PLUS },
+                        hiddenApps = emptySet(),
+                        links = links,
+                        appDetails = getFakeAppDetails(context),
                     )
                 ),
                 billingAppNameResId = R.string.app_name_pro,
@@ -550,24 +477,15 @@ private fun TabletNotPurchasedControlsPreview() {
     AppTheme {
         Surface {
             val context = LocalContext.current
-            val geometries = Geometries(context)
-            val coordinateConverter = CoordinateConverter(geometries)
             val links = defaultFakeLinks
-            val log = DefaultLog
             UserPreferenceAutomationControls(
                 appDetails = MutableStateFlow(getFakeAppDetails(context)),
-                state = MutableStateFlow(
-                    AutomationOptionsState(
-                        optionGroups = AutomationPreference.getOptionGroups(
-                            activities = fakeActivities.filter { it.packageName == PackageNames.OSMAND_PLUS },
-                            hiddenApps = emptySet(),
-                            links = links,
-                        )
-                            .map { group ->
-                                group.map { automation ->
-                                    AutomationOption(automation, automation.toOutput(coordinateConverter, links, log))
-                                }
-                            }
+                automationOptionGroups = MutableStateFlow(
+                    AutomationPreference.getOptionGroups(
+                        activities = fakeActivities.filter { it.packageName == PackageNames.OSMAND_PLUS },
+                        hiddenApps = emptySet(),
+                        links = links,
+                        appDetails = getFakeAppDetails(context),
                     )
                 ),
                 billingAppNameResId = R.string.app_name_pro,
@@ -589,24 +507,15 @@ private fun LoadingControlsPreview() {
     AppTheme {
         Surface {
             val context = LocalContext.current
-            val geometries = Geometries(context)
-            val coordinateConverter = CoordinateConverter(geometries)
             val links = defaultFakeLinks
-            val log = DefaultLog
             UserPreferenceAutomationControls(
                 appDetails = MutableStateFlow(emptyMap()),
-                state = MutableStateFlow(
-                    AutomationOptionsState(
-                        optionGroups = AutomationPreference.getOptionGroups(
-                            activities = fakeActivities.filter { it.packageName == PackageNames.OSMAND_PLUS },
-                            hiddenApps = emptySet(),
-                            links = links,
-                        )
-                            .map { group ->
-                                group.map { automation ->
-                                    AutomationOption(automation, automation.toOutput(coordinateConverter, links, log))
-                                }
-                            }
+                automationOptionGroups = MutableStateFlow(
+                    AutomationPreference.getOptionGroups(
+                        activities = fakeActivities.filter { it.packageName == PackageNames.OSMAND_PLUS },
+                        hiddenApps = emptySet(),
+                        links = links,
+                        appDetails = getFakeAppDetails(context),
                     )
                 ),
                 billingAppNameResId = R.string.app_name_pro,

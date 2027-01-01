@@ -25,6 +25,7 @@ class UrbiInputBehaviorTest : InputBehaviorTest {
         }
 
         // Short link
+        // FIXME Urbi online links seem to have stopped working
         testUri(
             WGS84Point(
                 41.285765, 69.234083,

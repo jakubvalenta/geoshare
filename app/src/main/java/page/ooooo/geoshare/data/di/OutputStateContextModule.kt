@@ -12,23 +12,23 @@ import page.ooooo.geoshare.data.UserPreferenceRepository
 import page.ooooo.geoshare.data.billing.Billing
 import page.ooooo.geoshare.data.geo.CoordinateConverter
 import page.ooooo.geoshare.data.log.Log
-import page.ooooo.geoshare.data.state.ActionStateContext
+import page.ooooo.geoshare.data.state.OutputStateContext
 
 @Module
 @InstallIn(ViewModelComponent::class)
-object ActionStateContextModule {
+object OutputStateContextModule {
 
     @Provides
     @ViewModelScoped
-    fun provideActionStateContext(
+    fun provideOutputStateContext(
         @ApplicationContext context: Context,
         billing: Billing,
         coordinateConverter: CoordinateConverter,
         linkRepository: LinkRepository,
         log: Log,
         userPreferenceRepository: UserPreferenceRepository,
-    ): ActionStateContext =
-        ActionStateContext(
+    ): OutputStateContext =
+        OutputStateContext(
             billing = billing,
             context = context,
             coordinateConverter = coordinateConverter,

@@ -491,6 +491,26 @@ class HttpClientExtensionsTest {
     }
 
     @Test
+    fun rethrowExceptionsAsNetworkException_whenResponseIs451_throwsUnrecoverableException() = runTest {
+        val engine = MockEngine { respond("test content", HttpStatusCode(451, "Unavailable for legal reasons")) }
+        val threw = HttpClient(engine) {
+            expectSuccess = true
+            rethrowExceptionsAsNetworkException(log)
+        }.use { client ->
+            try {
+                client.get(url)
+                null
+            } catch (tr: Exception) {
+                tr
+            }
+        }
+        assertTrue(threw is UnrecoverableNetworkException)
+        assertTrue(threw is UnavailableForLegalReasonsNetworkException)
+        assertTrue(threw?.cause is ResponseException)
+        assertFalse(threw?.cause is ServerResponseException)
+    }
+
+    @Test
     fun rethrowExceptionsAsNetworkException_whenResponseIs5xx_throwsRecoverableException() = runTest {
         for (status in listOf(
             HttpStatusCode.InternalServerError,

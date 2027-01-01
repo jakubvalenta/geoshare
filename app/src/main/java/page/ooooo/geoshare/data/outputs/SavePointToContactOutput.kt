@@ -1,10 +1,9 @@
 package page.ooooo.geoshare.data.outputs
 
 import android.content.Context
+import android.content.res.Resources
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountBox
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.res.stringResource
 import page.ooooo.geoshare.R
 import page.ooooo.geoshare.data.android.AppDetails
 import page.ooooo.geoshare.data.android.insertOrEditContactAddress
@@ -17,40 +16,28 @@ import javax.inject.Inject
  * When executed, this output saves a [Point] in the address field of a contact.
  */
 class SavePointToContactOutput @Inject constructor(
+    override val value: Point,
     private val coordinateConverter: CoordinateConverter,
-) :
-    PointOutput.WithoutLocation,
-    Output.HasErrorText,
-    Output.HasAutomationErrorText {
+) : BasicOutput<Point> {
+    override val id = "SavePointToContactOutput(value=$value)"
+    override val category = OutputCategory.SAVE_TO_CONTACT
+    override val smallIcon = ImageVectorIconDescriptor(Icons.Default.AccountBox)
 
-    override val id = "SavePointToContactOutput"
-
-    override suspend fun execute(value: Point, context: Context) =
+    override suspend fun execute(context: Context) =
         context.insertOrEditContactAddress(
             CoordinateFormatter.formatDecCoords(
                 coordinateConverter.toWGS84(value)
             ),
-        ).let { success -> if (success) ActionResult.SUCCEEDED else ActionResult.FAILED }
+        ).let { success -> if (success) OutputResult.SUCCEEDED else OutputResult.FAILED }
 
-    @Composable
-    override fun label(appDetails: AppDetails) =
-        stringResource(R.string.output_save_to_contact)
-
-    override fun getMenuIcon(appDetails: AppDetails) =
-        ImageVectorIconDescriptor(Icons.Default.AccountBox)
-
-    @Composable
-    override fun errorText(appDetails: AppDetails) =
-        stringResource(R.string.output_save_to_contact_failed)
-
-    @Composable
-    override fun automationErrorText(appDetails: AppDetails) =
-        stringResource(R.string.output_save_to_contact_automation_failed)
+    override fun getLabel(appDetails: AppDetails, resources: Resources) =
+        resources.getString(R.string.output_save_to_contact)
 
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
         if (javaClass != other?.javaClass) return false
-        return other is SavePointToContactOutput
+        other as SavePointToContactOutput
+        return value == other.value
     }
 
     override fun hashCode() = javaClass.hashCode()

@@ -36,6 +36,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.LinkAnnotation
@@ -60,7 +61,6 @@ import page.ooooo.geoshare.data.geo.Points
 import page.ooooo.geoshare.data.geo.Source
 import page.ooooo.geoshare.data.geo.WGS84Point
 import page.ooooo.geoshare.data.log.DefaultLog
-import page.ooooo.geoshare.data.outputs.Action
 import page.ooooo.geoshare.data.outputs.Output
 import page.ooooo.geoshare.data.preferences.CoordinateFormat
 import page.ooooo.geoshare.data.uri.DefaultUriQuote
@@ -78,7 +78,7 @@ fun ResultPoints(
     coordinateConverter: CoordinateConverter,
     coordinateFormat: StateFlow<CoordinateFormat>,
     initialExpanded: Boolean = false,
-    onExecute: (action: Action<*>) -> Unit,
+    onExecute: (output: Output<*>) -> Unit,
     onNavigateToFaqScreen: (itemId: FaqItemId?) -> Unit,
     onCopyPoint: (point: Point, pointCount: Int, pointIndex: Int) -> Unit,
     onOpenPoint: (point: Point, pointCount: Int, pointIndex: Int) -> Unit,
@@ -111,7 +111,7 @@ fun ResultPoints(
             ResultPointsChips(
                 appDetails = appDetails,
                 state = state,
-                onExecute = { output -> onExecute(output.toAction(points)) },
+                onExecute = { output -> onExecute(output) },
             )
         }
     }
@@ -248,6 +248,8 @@ private fun ResultPointsChips(
     state: StateFlow<ResultPointsState>,
     onExecute: (output: Output<Points>) -> Unit,
 ) {
+    val resources = LocalResources.current
+
     val appDetails by appDetails.collectAsStateWithLifecycle()
     val state by state.collectAsStateWithLifecycle()
 
@@ -257,8 +259,8 @@ private fun ResultPointsChips(
                 key(output.id) {
                     StyledChip(
                         onClick = { onExecute(output) },
-                        label = { Text(output.label(appDetails)) },
-                        icon = output.getIcon(appDetails)?.let {
+                        label = { Text(output.getLabel(appDetails, resources)) },
+                        icon = output.getLargeIcon(appDetails)?.let {
                             { IconFromDescriptor(it, contentDescription = null) }
                         },
                     )
@@ -355,30 +357,35 @@ private fun DefaultPreview() {
                 log = log,
                 uriQuote = uriQuote,
             )
+            val points = persistentListOf(
+                WGS84Point(NaivePoint.genRandomPoint()),
+                WGS84Point(name = "Central Park", source = Source.GENERATED),
+                WGS84Point(NaivePoint.genRandomPoint()),
+                WGS84Point(
+                    NaivePoint.example,
+                    name = @Suppress("GrazieInspectionRunner", "SpellCheckingInspection")
+                    "RAI - Romantic & Intimate, Calea Victoriei 202 București, Bucuresti 010098",
+                ),
+                WGS84Point(45.4772309, 9.2295862, source = Source.API),
+                WGS84Point(45.4772270, 9.2292124, source = Source.API),
+                WGS84Point(45.4776002, 9.2293737, source = Source.API),
+                WGS84Point(45.4774959, 9.2295256, source = Source.API),
+                WGS84Point(45.4774770, 9.2295534, source = Source.API),
+                WGS84Point(45.4773774, 9.2295549, source = Source.API),
+                WGS84Point(45.4774959, 9.2293841, source = Source.API),
+                WGS84Point(45.4773606, 9.2295265, source = Source.API),
+                WGS84Point(45.4774817, 9.2293589, source = Source.API),
+                WGS84Point(45.4773591, 9.2293890, source = Source.API),
+                WGS84Point(45.4773774, 9.2293573, source = Source.API),
+            )
             ResultPoints(
                 appDetails = MutableStateFlow(getFakeAppDetails(context)),
-                state = MutableStateFlow(ResultPointsState(chipsOutputs = outputRepository.pointsChipsOutputs)),
-                points = persistentListOf(
-                    WGS84Point(NaivePoint.genRandomPoint()),
-                    WGS84Point(name = "Central Park", source = Source.GENERATED),
-                    WGS84Point(NaivePoint.genRandomPoint()),
-                    WGS84Point(
-                        NaivePoint.example,
-                        name = @Suppress("GrazieInspectionRunner", "SpellCheckingInspection")
-                        "RAI - Romantic & Intimate, Calea Victoriei 202 București, Bucuresti 010098",
-                    ),
-                    WGS84Point(45.4772309, 9.2295862, source = Source.API),
-                    WGS84Point(45.4772270, 9.2292124, source = Source.API),
-                    WGS84Point(45.4776002, 9.2293737, source = Source.API),
-                    WGS84Point(45.4774959, 9.2295256, source = Source.API),
-                    WGS84Point(45.4774770, 9.2295534, source = Source.API),
-                    WGS84Point(45.4773774, 9.2295549, source = Source.API),
-                    WGS84Point(45.4774959, 9.2293841, source = Source.API),
-                    WGS84Point(45.4773606, 9.2295265, source = Source.API),
-                    WGS84Point(45.4774817, 9.2293589, source = Source.API),
-                    WGS84Point(45.4773591, 9.2293890, source = Source.API),
-                    WGS84Point(45.4773774, 9.2293573, source = Source.API),
+                state = MutableStateFlow(
+                    ResultPointsState(
+                        chipsOutputs = outputRepository.getPointsChipsOutputs(points)
+                    )
                 ),
+                points = points,
                 coordinateConverter = coordinateConverter,
                 coordinateFormat = MutableStateFlow(CoordinateFormat.DEC),
                 initialExpanded = true,
@@ -413,30 +420,35 @@ private fun DarkPreview() {
                 log = log,
                 uriQuote = uriQuote,
             )
+            val points = persistentListOf(
+                WGS84Point(NaivePoint.genRandomPoint()),
+                WGS84Point(name = "Central Park", source = Source.GENERATED),
+                WGS84Point(NaivePoint.genRandomPoint()),
+                WGS84Point(
+                    NaivePoint.example,
+                    name = @Suppress("GrazieInspectionRunner", "SpellCheckingInspection")
+                    "RAI - Romantic & Intimate, Calea Victoriei 202 București, Bucuresti 010098",
+                ),
+                WGS84Point(45.4772309, 9.2295862, source = Source.API),
+                WGS84Point(45.4772270, 9.2292124, source = Source.API),
+                WGS84Point(45.4776002, 9.2293737, source = Source.API),
+                WGS84Point(45.4774959, 9.2295256, source = Source.API),
+                WGS84Point(45.4774770, 9.2295534, source = Source.API),
+                WGS84Point(45.4773774, 9.2295549, source = Source.API),
+                WGS84Point(45.4774959, 9.2293841, source = Source.API),
+                WGS84Point(45.4773606, 9.2295265, source = Source.API),
+                WGS84Point(45.4774817, 9.2293589, source = Source.API),
+                WGS84Point(45.4773591, 9.2293890, source = Source.API),
+                WGS84Point(45.4773774, 9.2293573, source = Source.API),
+            )
             ResultPoints(
                 appDetails = MutableStateFlow(getFakeAppDetails(context)),
-                state = MutableStateFlow(ResultPointsState(chipsOutputs = outputRepository.pointsChipsOutputs)),
-                points = persistentListOf(
-                    WGS84Point(NaivePoint.genRandomPoint()),
-                    WGS84Point(name = "Central Park", source = Source.GENERATED),
-                    WGS84Point(NaivePoint.genRandomPoint()),
-                    WGS84Point(
-                        NaivePoint.example,
-                        name = @Suppress("GrazieInspectionRunner", "SpellCheckingInspection")
-                        "RAI - Romantic & Intimate, Calea Victoriei 202 București, Bucuresti 010098",
-                    ),
-                    WGS84Point(45.4772309, 9.2295862, source = Source.API),
-                    WGS84Point(45.4772270, 9.2292124, source = Source.API),
-                    WGS84Point(45.4776002, 9.2293737, source = Source.API),
-                    WGS84Point(45.4774959, 9.2295256, source = Source.API),
-                    WGS84Point(45.4774770, 9.2295534, source = Source.API),
-                    WGS84Point(45.4773774, 9.2295549, source = Source.API),
-                    WGS84Point(45.4774959, 9.2293841, source = Source.API),
-                    WGS84Point(45.4773606, 9.2295265, source = Source.API),
-                    WGS84Point(45.4774817, 9.2293589, source = Source.API),
-                    WGS84Point(45.4773591, 9.2293890, source = Source.API),
-                    WGS84Point(45.4773774, 9.2293573, source = Source.API),
+                state = MutableStateFlow(
+                    ResultPointsState(
+                        chipsOutputs = outputRepository.getPointsChipsOutputs(points)
+                    )
                 ),
+                points = points,
                 coordinateConverter = coordinateConverter,
                 coordinateFormat = MutableStateFlow(CoordinateFormat.DEC),
                 initialExpanded = true,
@@ -467,14 +479,19 @@ private fun CoordinateFormatPreview() {
                 log = log,
                 uriQuote = uriQuote,
             )
+            val points = persistentListOf(
+                WGS84Point(NaivePoint.genRandomPoint()),
+                WGS84Point(NaivePoint.genRandomPoint()),
+                WGS84Point(NaivePoint.genRandomPoint(name = "Berlin, Germany", z = 13.0)),
+            )
             ResultPoints(
                 appDetails = MutableStateFlow(getFakeAppDetails(context)),
-                state = MutableStateFlow(ResultPointsState(chipsOutputs = outputRepository.pointsChipsOutputs)),
-                points = persistentListOf(
-                    WGS84Point(NaivePoint.genRandomPoint()),
-                    WGS84Point(NaivePoint.genRandomPoint()),
-                    WGS84Point(NaivePoint.genRandomPoint(name = "Berlin, Germany", z = 13.0)),
+                state = MutableStateFlow(
+                    ResultPointsState(
+                        chipsOutputs = outputRepository.getPointsChipsOutputs(points)
+                    )
                 ),
+                points = points,
                 coordinateConverter = coordinateConverter,
                 coordinateFormat = MutableStateFlow(CoordinateFormat.DEG_MIN_SEC),
                 initialExpanded = true,
@@ -505,14 +522,19 @@ private fun CollapsedPreview() {
                 log = log,
                 uriQuote = uriQuote,
             )
+            val points = persistentListOf(
+                WGS84Point(NaivePoint.genRandomPoint()),
+                WGS84Point(NaivePoint.genRandomPoint()),
+                WGS84Point(NaivePoint.genRandomPoint()),
+            )
             ResultPoints(
                 appDetails = MutableStateFlow(getFakeAppDetails(context)),
-                state = MutableStateFlow(ResultPointsState(chipsOutputs = outputRepository.pointsChipsOutputs)),
-                points = persistentListOf(
-                    WGS84Point(NaivePoint.genRandomPoint()),
-                    WGS84Point(NaivePoint.genRandomPoint()),
-                    WGS84Point(NaivePoint.genRandomPoint()),
+                state = MutableStateFlow(
+                    ResultPointsState(
+                        chipsOutputs = outputRepository.getPointsChipsOutputs(points)
+                    )
                 ),
+                points = points,
                 coordinateConverter = coordinateConverter,
                 coordinateFormat = MutableStateFlow(CoordinateFormat.DEC),
                 onCopyPoint = { _, _, _ -> },
