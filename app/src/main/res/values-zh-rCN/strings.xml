@@ -270,7 +270,7 @@
     <string name="conversion_succeeded_check_name_only">无法找到坐标，使用地名。</string>
     <string name="conversion_succeeded_check_name_only_points">无法找到某些点的坐标。</string>
     <string name="faq_name_only_text_2">GPX 路线中不包括仅根据名称识别的点。</string>
-    <string name="billing_feature_custom_link_description">在喜爱的（或私密的）web 地图中打开位置。</string>
+    <string name="billing_feature_custom_link_description">在喜爱的（或私密的）网络地图中打开位置。</string>
     <string name="billing_feature_all">基础版全部功能</string>
     <string name="billing_feature_custom_link">自定义网络地图</string>
     <string name="billing_manage_subscription_description">取消、暂停或更改付款方式</string>
@@ -331,7 +331,7 @@
         <item quantity="one">%1$d hour</item>
         <item quantity="other">%1$d 小时</item>
     </plurals>
-    <string name="off">关</string>
+    <string name="off">已关闭</string>
     <string name="user_preferences_cache_description">为加速同一地图链接的重复处理，应用可以在有限时间中记住结果坐标。这段时间中，应用会返回记住的坐标而不是再次连接地图服务并获取新坐标。</string>
     <string name="user_preferences_cache_title">缓存</string>
     <string name="network_exception_unavailable_for_legal_reasons">因法律原因不可用</string>
