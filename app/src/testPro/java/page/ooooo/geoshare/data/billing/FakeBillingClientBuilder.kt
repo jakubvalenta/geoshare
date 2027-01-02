@@ -36,6 +36,8 @@ import com.android.billingclient.api.PurchasesResponseListener
 import com.android.billingclient.api.PurchasesUpdatedListener
 import com.android.billingclient.api.QueryProductDetailsParams
 import com.android.billingclient.api.QueryPurchasesParams
+import com.android.billingclient.api.SubscriptionManagementActionFlowParams
+import com.android.billingclient.api.SubscriptionManagementActionFlowResponseListener
 
 open class FakeBillingClient : BillingClient() {
     var purchasesUpdatedListener: PurchasesUpdatedListener? = null
@@ -49,6 +51,18 @@ open class FakeBillingClient : BillingClient() {
     }
 
     override fun launchBillingFlow(p0: Activity, p1: BillingFlowParams): BillingResult {
+        throw NotImplementedError()
+    }
+
+    override fun getSupportedSubscriptionManagementActions(): Set<SubscriptionManagementActionFlowParams.SubscriptionManagementAction?> {
+        throw NotImplementedError()
+    }
+
+    override fun launchSubscriptionManagementActionFlow(
+        p0: Activity,
+        p1: SubscriptionManagementActionFlowParams,
+        p2: SubscriptionManagementActionFlowResponseListener,
+    ) {
         throw NotImplementedError()
     }
 

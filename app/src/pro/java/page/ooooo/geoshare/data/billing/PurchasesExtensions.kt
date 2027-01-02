@@ -12,13 +12,11 @@ fun List<Purchase>.getBillingStatus(products: List<BillingProduct>, refundableDu
     for (purchase in this) {
         when (purchase.purchaseState) {
             PurchaseState.PURCHASED -> {
-                val product = purchase.products.firstNotNullOfOrNull { productId ->
-                    products.firstOrNull { billingProduct -> billingProduct.id == productId }
-                }
-                if (product != null) {
+                val knownProduct = purchase.productsList.getKnownProduct(products)
+                if (knownProduct != null) {
                     return BillingStatus.Purchased(
-                        product = product,
-                        expired = product.type == BillingProduct.Type.SUBSCRIPTION && !purchase.isAutoRenewing,
+                        product = knownProduct.product,
+                        expired = knownProduct.product.type == BillingProduct.Type.SUBSCRIPTION && knownProduct.purchaseProduct.isAutoRenewing != true,
                         refundable = purchase.purchaseTime > System.currentTimeMillis() - refundableDuration.inWholeMilliseconds,
                         token = purchase.purchaseToken,
                     )
@@ -31,4 +29,16 @@ fun List<Purchase>.getBillingStatus(products: List<BillingProduct>, refundableDu
         }
     }
     return BillingStatus.NotPurchased
+}
+
+private data class KnownProduct(val product: BillingProduct, val purchaseProduct: Purchase.Product)
+
+private fun List<Purchase.Product>.getKnownProduct(products: List<BillingProduct>): KnownProduct? {
+    for (purchaseProduct in this) {
+        val product = products.firstOrNull { product -> product.id == purchaseProduct.productId }
+        if (product != null) {
+            return KnownProduct(product, purchaseProduct)
+        }
+    }
+    return null
 }

@@ -55,11 +55,15 @@ class BillingImplTest {
         val purchaseTimeValue = System.currentTimeMillis()
         val billingClient = object : FakeBillingClient() {
             override fun queryPurchasesAsync(p0: QueryPurchasesParams, p1: PurchasesResponseListener) {
+                val product = mock<Purchase.Product> {
+                    on { productId } doReturn "test_lifetime"
+                    on { isAutoRenewing } doReturn false
+                }
                 p1.onQueryPurchasesResponse(
                     BillingResult.newBuilder().setResponseCode(BillingResponseCode.OK).build(),
                     listOf(
                         mock<Purchase> {
-                            on { products } doReturn listOf("test_lifetime")
+                            on { productsList } doReturn listOf(product)
                             on { purchaseState } doReturn Purchase.PurchaseState.PURCHASED
                             on { purchaseTime } doReturn purchaseTimeValue
                             on { purchaseToken } doReturn "test_purchased"
@@ -103,11 +107,15 @@ class BillingImplTest {
         )) {
             val billingClient = object : FakeBillingClient() {
                 override fun queryPurchasesAsync(p0: QueryPurchasesParams, p1: PurchasesResponseListener) {
+                    val product = mock<Purchase.Product> {
+                        on { productId } doReturn "test_lifetime"
+                        on { isAutoRenewing } doReturn false
+                    }
                     p1.onQueryPurchasesResponse(
                         BillingResult.newBuilder().setResponseCode(BillingResponseCode.OK).build(),
                         listOf(
                             mock<Purchase> {
-                                on { products } doReturn listOf("test_lifetime")
+                                on { productsList } doReturn listOf(product)
                                 on { purchaseState } doReturn Purchase.PurchaseState.PURCHASED
                                 on { purchaseTime } doReturn purchaseTimeValue
                                 on { purchaseToken } doReturn "test_purchased"
@@ -147,11 +155,15 @@ class BillingImplTest {
         val purchaseTimeValue = System.currentTimeMillis()
         val billingClient = object : FakeBillingClient() {
             override fun queryPurchasesAsync(p0: QueryPurchasesParams, p1: PurchasesResponseListener) {
+                val product = mock<Purchase.Product> {
+                    on { productId } doReturn "test_lifetime"
+                    on { isAutoRenewing } doReturn false
+                }
                 p1.onQueryPurchasesResponse(
                     BillingResult.newBuilder().setResponseCode(BillingResponseCode.ERROR).build(),
                     listOf(
                         mock<Purchase> {
-                            on { products } doReturn listOf("test_lifetime")
+                            on { productsList } doReturn listOf(product)
                             on { purchaseState } doReturn Purchase.PurchaseState.PURCHASED
                             on { purchaseTime } doReturn purchaseTimeValue
                             on { purchaseToken } doReturn "test_purchased"
@@ -190,11 +202,15 @@ class BillingImplTest {
         val purchaseTimeValue = System.currentTimeMillis()
         val billingClient = object : FakeBillingClient() {
             override fun queryPurchasesAsync(p0: QueryPurchasesParams, p1: PurchasesResponseListener) {
+                val product = mock<Purchase.Product> {
+                    on { productId } doReturn "test_lifetime"
+                    on { isAutoRenewing } doReturn false
+                }
                 p1.onQueryPurchasesResponse(
                     BillingResult.newBuilder().setResponseCode(BillingResponseCode.OK).build(),
                     listOf(
                         mock<Purchase> {
-                            on { products } doReturn listOf("test_lifetime")
+                            on { productsList } doReturn listOf(product)
                             on { purchaseState } doReturn Purchase.PurchaseState.PURCHASED
                             on { purchaseTime } doReturn purchaseTimeValue
                             on { purchaseToken } doReturn "test_purchased"
@@ -237,15 +253,18 @@ class BillingImplTest {
         val purchaseTimeValue = System.currentTimeMillis()
         val billingClient = object : FakeBillingClient() {
             override fun queryPurchasesAsync(p0: QueryPurchasesParams, p1: PurchasesResponseListener) {
+                val product = mock<Purchase.Product> {
+                    on { productId } doReturn "test_monthly"
+                    on { isAutoRenewing } doReturn false
+                }
                 p1.onQueryPurchasesResponse(
                     BillingResult.newBuilder().setResponseCode(BillingResponseCode.OK).build(),
                     listOf(
                         mock<Purchase> {
-                            on { products } doReturn listOf("test_monthly")
+                            on { productsList } doReturn listOf(product)
                             on { purchaseState } doReturn Purchase.PurchaseState.PURCHASED
                             on { purchaseTime } doReturn purchaseTimeValue
                             on { purchaseToken } doReturn "test_purchased"
-                            on { isAutoRenewing } doReturn false
                         },
                     )
                 )
@@ -285,11 +304,15 @@ class BillingImplTest {
         val purchaseTimeValue = System.currentTimeMillis() - 49.hours.inWholeMilliseconds
         val billingClient = object : FakeBillingClient() {
             override fun queryPurchasesAsync(p0: QueryPurchasesParams, p1: PurchasesResponseListener) {
+                val product = mock<Purchase.Product> {
+                    on { productId } doReturn "test_lifetime"
+                    on { isAutoRenewing } doReturn false
+                }
                 p1.onQueryPurchasesResponse(
                     BillingResult.newBuilder().setResponseCode(BillingResponseCode.OK).build(),
                     listOf(
                         mock<Purchase> {
-                            on { products } doReturn listOf("test_lifetime")
+                            on { productsList } doReturn listOf(product)
                             on { purchaseState } doReturn Purchase.PurchaseState.PURCHASED
                             on { purchaseTime } doReturn purchaseTimeValue
                             on { purchaseToken } doReturn "test_purchased"
@@ -332,11 +355,15 @@ class BillingImplTest {
         val purchaseTimeValue = System.currentTimeMillis()
         val billingClient = object : FakeBillingClient() {
             override fun queryPurchasesAsync(p0: QueryPurchasesParams, p1: PurchasesResponseListener) {
+                val product = mock<Purchase.Product> {
+                    on { productId } doReturn "spam"
+                    on { isAutoRenewing } doReturn false
+                }
                 p1.onQueryPurchasesResponse(
                     BillingResult.newBuilder().setResponseCode(BillingResponseCode.OK).build(),
                     listOf(
                         mock<Purchase> {
-                            on { products } doReturn listOf("spam")
+                            on { productsList } doReturn listOf(product)
                             on { purchaseState } doReturn Purchase.PurchaseState.PENDING
                             on { purchaseTime } doReturn purchaseTimeValue
                             on { purchaseToken } doReturn "test_purchased"
@@ -371,11 +398,15 @@ class BillingImplTest {
         val purchaseTimeValue = System.currentTimeMillis()
         val billingClient = object : FakeBillingClient() {
             override fun queryPurchasesAsync(p0: QueryPurchasesParams, p1: PurchasesResponseListener) {
+                val product = mock<Purchase.Product> {
+                    on { productId } doReturn "test_lifetime"
+                    on { isAutoRenewing } doReturn false
+                }
                 p1.onQueryPurchasesResponse(
                     BillingResult.newBuilder().setResponseCode(BillingResponseCode.OK).build(),
                     listOf(
                         mock<Purchase> {
-                            on { products } doReturn listOf("test_lifetime")
+                            on { productsList } doReturn listOf(product)
                             on { purchaseState } doReturn Purchase.PurchaseState.UNSPECIFIED_STATE
                             on { purchaseTime } doReturn purchaseTimeValue
                             on { purchaseToken } doReturn "test_purchased"
@@ -410,24 +441,35 @@ class BillingImplTest {
         val purchaseTimeValue = System.currentTimeMillis()
         val billingClient = object : FakeBillingClient() {
             override fun queryPurchasesAsync(p0: QueryPurchasesParams, p1: PurchasesResponseListener) {
+                val productSpam1 = mock<Purchase.Product> {
+                    on { productId } doReturn "spam_1"
+                    on { isAutoRenewing } doReturn false
+                }
+                val productMonthly = mock<Purchase.Product> {
+                    on { productId } doReturn "test_monthly"
+                    on { isAutoRenewing } doReturn true
+                }
+                val productSpam2 = mock<Purchase.Product> {
+                    on { productId } doReturn "spam_2"
+                    on { isAutoRenewing } doReturn false
+                }
                 p1.onQueryPurchasesResponse(
                     BillingResult.newBuilder().setResponseCode(BillingResponseCode.OK).build(),
                     listOf(
                         mock<Purchase> {
-                            on { products } doReturn listOf("spam_1")
+                            on { productsList } doReturn listOf(productSpam1)
                             on { purchaseState } doReturn Purchase.PurchaseState.PURCHASED
                             on { purchaseTime } doReturn purchaseTimeValue
                             on { purchaseToken } doReturn "test_purchased"
                         },
                         mock<Purchase> {
-                            on { products } doReturn listOf("test_monthly")
+                            on { productsList } doReturn listOf(productMonthly)
                             on { purchaseState } doReturn Purchase.PurchaseState.PURCHASED
                             on { purchaseTime } doReturn purchaseTimeValue
                             on { purchaseToken } doReturn "test_purchased"
-                            on { isAutoRenewing } doReturn true
                         },
                         mock<Purchase> {
-                            on { products } doReturn listOf("spam_2")
+                            on { productsList } doReturn listOf(productSpam2)
                             on { purchaseState } doReturn Purchase.PurchaseState.PURCHASED
                             on { purchaseTime } doReturn purchaseTimeValue
                             on { purchaseToken } doReturn "test_purchased"
@@ -470,11 +512,15 @@ class BillingImplTest {
         val purchaseTimeValue = System.currentTimeMillis()
         val billingClient = object : FakeBillingClient() {
             override fun queryPurchasesAsync(p0: QueryPurchasesParams, p1: PurchasesResponseListener) {
+                val product = mock<Purchase.Product> {
+                    on { productId } doReturn "spam"
+                    on { isAutoRenewing } doReturn false
+                }
                 p1.onQueryPurchasesResponse(
                     BillingResult.newBuilder().setResponseCode(BillingResponseCode.OK).build(),
                     listOf(
                         mock<Purchase> {
-                            on { products } doReturn listOf("spam")
+                            on { productsList } doReturn listOf(product)
                             on { purchaseState } doReturn Purchase.PurchaseState.PURCHASED
                             on { purchaseTime } doReturn purchaseTimeValue
                             on { purchaseToken } doReturn "test_purchased"
@@ -513,11 +559,15 @@ class BillingImplTest {
         ).iterator()
         val billingClient = object : FakeBillingClient() {
             override fun queryPurchasesAsync(p0: QueryPurchasesParams, p1: PurchasesResponseListener) {
+                val product = mock<Purchase.Product> {
+                    on { productId } doReturn responseProductIds.next()
+                    on { isAutoRenewing } doReturn false
+                }
                 p1.onQueryPurchasesResponse(
                     BillingResult.newBuilder().setResponseCode(BillingResponseCode.OK).build(),
                     listOf(
                         mock<Purchase> {
-                            on { products } doReturn listOf(responseProductIds.next())
+                            on { productsList } doReturn listOf(product)
                             on { purchaseState } doReturn Purchase.PurchaseState.PURCHASED
                             on { purchaseTime } doReturn purchaseTimeValue
                             on { purchaseToken } doReturn "test_purchased"
@@ -564,11 +614,15 @@ class BillingImplTest {
         ).iterator()
         val billingClient = object : FakeBillingClient() {
             override fun queryPurchasesAsync(p0: QueryPurchasesParams, p1: PurchasesResponseListener) {
+                val product = mock<Purchase.Product> {
+                    on { productId } doReturn "test_lifetime"
+                    on { isAutoRenewing } doReturn false
+                }
                 p1.onQueryPurchasesResponse(
                     BillingResult.newBuilder().setResponseCode(BillingResponseCode.OK).build(),
                     listOf(
                         mock<Purchase> {
-                            on { products } doReturn listOf("test_lifetime")
+                            on { productsList } doReturn listOf(product)
                             on { purchaseState } doReturn responsePurchaseStates.next()
                             on { purchaseTime } doReturn purchaseTimeValue
                             on { purchaseToken } doReturn "test_purchased"
@@ -611,11 +665,15 @@ class BillingImplTest {
         ).iterator()
         val billingClient = object : FakeBillingClient() {
             override fun queryPurchasesAsync(p0: QueryPurchasesParams, p1: PurchasesResponseListener) {
+                val product = mock<Purchase.Product> {
+                    on { productId } doReturn responseProductIds.next()
+                    on { isAutoRenewing } doReturn false
+                }
                 p1.onQueryPurchasesResponse(
                     BillingResult.newBuilder().setResponseCode(BillingResponseCode.OK).build(),
                     listOf(
                         mock<Purchase> {
-                            on { products } doReturn listOf(responseProductIds.next())
+                            on { productsList } doReturn listOf(product)
                             on { purchaseState } doReturn Purchase.PurchaseState.PURCHASED
                             on { purchaseTime } doReturn purchaseTimeValue
                             on { purchaseToken } doReturn "test_purchased"
@@ -1052,11 +1110,15 @@ class BillingImplTest {
             }
 
             override fun launchBillingFlow(p0: Activity, p1: BillingFlowParams): BillingResult {
+                val product = mock<Purchase.Product> {
+                    on { productId } doReturn "test_lifetime"
+                    on { isAutoRenewing } doReturn false
+                }
                 purchasesUpdatedListener?.onPurchasesUpdated(
                     BillingResult.newBuilder().setResponseCode(BillingResponseCode.OK).build(),
                     listOf(
                         mock<Purchase> {
-                            on { products } doReturn listOf("test_lifetime")
+                            on { productsList } doReturn listOf(product)
                             on { purchaseState } doReturn Purchase.PurchaseState.PURCHASED
                             on { purchaseTime } doReturn System.currentTimeMillis()
                             on { purchaseToken } doReturn "test_purchased"
@@ -1113,7 +1175,7 @@ class BillingImplTest {
                     mock<ProductDetails> {
                         on { productId } doReturn "test_lifetime"
                         on { oneTimePurchaseOfferDetails } doReturn oneTimePurchaseOfferDetailsParam
-                        on { zza() } doReturn "test_package_name"
+                        on { packageName } doReturn "test_package_name"
                     }
                 },
             ),
@@ -1127,11 +1189,15 @@ class BillingImplTest {
             }
 
             override fun launchBillingFlow(p0: Activity, p1: BillingFlowParams): BillingResult {
+                val product = mock<Purchase.Product> {
+                    on { productId } doReturn "test_lifetime"
+                    on { isAutoRenewing } doReturn false
+                }
                 purchasesUpdatedListener?.onPurchasesUpdated(
                     BillingResult.newBuilder().setResponseCode(BillingResponseCode.OK).build(),
                     listOf(
                         mock<Purchase> {
-                            on { products } doReturn listOf("test_lifetime")
+                            on { productsList } doReturn listOf(product)
                             on { purchaseState } doReturn Purchase.PurchaseState.PURCHASED
                             on { purchaseTime } doReturn System.currentTimeMillis()
                             on { purchaseToken } doReturn "test_purchased"
@@ -1225,6 +1291,10 @@ class BillingImplTest {
                 }
 
                 override fun launchBillingFlow(p0: Activity, p1: BillingFlowParams): BillingResult {
+                    val product = mock<Purchase.Product> {
+                        on { productId } doReturn "test_lifetime"
+                        on { isAutoRenewing } doReturn false
+                    }
                     purchasesUpdatedListener?.onPurchasesUpdated(
                         BillingResult
                             .newBuilder()
@@ -1233,7 +1303,7 @@ class BillingImplTest {
                             .build(),
                         listOf(
                             mock<Purchase> {
-                                on { products } doReturn listOf("test_lifetime")
+                                on { productsList } doReturn listOf(product)
                                 on { purchaseState } doReturn Purchase.PurchaseState.PURCHASED
                                 on { purchaseTime } doReturn System.currentTimeMillis()
                                 on { purchaseToken } doReturn "test_purchased"
@@ -1309,39 +1379,43 @@ class BillingImplTest {
                 }
 
                 override fun launchBillingFlow(p0: Activity, p1: BillingFlowParams): BillingResult {
+                    val product = mock<Purchase.Product> {
+                        on { productId } doReturn "test_lifetime"
+                        on { isAutoRenewing } doReturn false
+                    }
                     purchasesUpdatedListener?.onPurchasesUpdated(
                         BillingResult.newBuilder().setResponseCode(BillingResponseCode.OK).build(),
                         listOf(
                             mock<Purchase> {
-                                on { products } doReturn listOf("test_lifetime")
+                                on { productsList } doReturn listOf(product)
                                 on { purchaseState } doReturn Purchase.PurchaseState.PURCHASED
                                 on { purchaseTime } doReturn System.currentTimeMillis()
                                 on { purchaseToken } doReturn "test_purchased_1"
                                 on { isAcknowledged } doReturn false
                             },
                             mock<Purchase> {
-                                on { products } doReturn listOf("test_lifetime")
+                                on { productsList } doReturn listOf(product)
                                 on { purchaseState } doReturn Purchase.PurchaseState.PENDING
                                 on { purchaseTime } doReturn System.currentTimeMillis()
                                 on { purchaseToken } doReturn "test_pending"
                                 on { isAcknowledged } doReturn false
                             },
                             mock<Purchase> {
-                                on { products } doReturn listOf("test_lifetime")
+                                on { productsList } doReturn listOf(product)
                                 on { purchaseState } doReturn Purchase.PurchaseState.UNSPECIFIED_STATE
                                 on { purchaseTime } doReturn System.currentTimeMillis()
                                 on { purchaseToken } doReturn "test_unspecified_state"
                                 on { isAcknowledged } doReturn false
                             },
                             mock<Purchase> {
-                                on { products } doReturn listOf("test_lifetime")
+                                on { productsList } doReturn listOf(product)
                                 on { purchaseState } doReturn Purchase.PurchaseState.PURCHASED
                                 on { purchaseTime } doReturn System.currentTimeMillis()
                                 on { purchaseToken } doReturn "test_purchased_2"
                                 on { isAcknowledged } doReturn false
                             },
                             mock<Purchase> {
-                                on { products } doReturn listOf("test_lifetime")
+                                on { productsList } doReturn listOf(product)
                                 on { purchaseState } doReturn Purchase.PurchaseState.PURCHASED
                                 on { purchaseTime } doReturn System.currentTimeMillis()
                                 on { purchaseToken } doReturn "test_purchased_acknowledged"
@@ -1422,11 +1496,15 @@ class BillingImplTest {
                 }
 
                 override fun launchBillingFlow(p0: Activity, p1: BillingFlowParams): BillingResult {
+                    val product = mock<Purchase.Product> {
+                        on { productId } doReturn "test_lifetime"
+                        on { isAutoRenewing } doReturn false
+                    }
                     purchasesUpdatedListener?.onPurchasesUpdated(
                         BillingResult.newBuilder().setResponseCode(BillingResponseCode.OK).build(),
                         listOf(
                             mock<Purchase> {
-                                on { products } doReturn listOf("test_lifetime")
+                                on { productsList } doReturn listOf(product)
                                 on { purchaseToken } doReturn "test_purchased"
                                 on { purchaseState } doReturn Purchase.PurchaseState.PURCHASED
                                 on { purchaseTime } doReturn System.currentTimeMillis()
@@ -1520,16 +1598,19 @@ class BillingImplTest {
                 }
 
                 override fun launchBillingFlow(p0: Activity, p1: BillingFlowParams): BillingResult {
+                    val product = mock<Purchase.Product> {
+                        on { productId } doReturn "test_monthly"
+                        on { isAutoRenewing } doReturn true
+                    }
                     purchasesUpdatedListener?.onPurchasesUpdated(
                         BillingResult.newBuilder().setResponseCode(BillingResponseCode.OK).build(),
                         listOf(
                             mock<Purchase> {
-                                on { products } doReturn listOf("test_monthly")
+                                on { productsList } doReturn listOf(product)
                                 on { purchaseToken } doReturn "test_purchased"
                                 on { purchaseState } doReturn Purchase.PurchaseState.PURCHASED
                                 on { purchaseTime } doReturn System.currentTimeMillis() - 49.hours.inWholeMilliseconds
                                 on { isAcknowledged } doReturn false
-                                on { isAutoRenewing } doReturn true
                             },
                         )
                     )
@@ -1609,11 +1690,15 @@ class BillingImplTest {
                 }
 
                 override fun launchBillingFlow(p0: Activity, p1: BillingFlowParams): BillingResult {
+                    val product = mock<Purchase.Product> {
+                        on { productId } doReturn "spam"
+                        on { isAutoRenewing } doReturn false
+                    }
                     purchasesUpdatedListener?.onPurchasesUpdated(
                         BillingResult.newBuilder().setResponseCode(BillingResponseCode.OK).build(),
                         listOf(
                             mock<Purchase> {
-                                on { products } doReturn listOf("spam")
+                                on { productsList } doReturn listOf(product)
                                 on { purchaseToken } doReturn "test_purchased"
                                 on { purchaseState } doReturn Purchase.PurchaseState.PURCHASED
                                 on { purchaseTime } doReturn System.currentTimeMillis()
@@ -1684,11 +1769,15 @@ class BillingImplTest {
             }
 
             override fun queryPurchasesAsync(p0: QueryPurchasesParams, p1: PurchasesResponseListener) {
+                val product = mock<Purchase.Product> {
+                    on { productId } doReturn purchasedProductIds.next()
+                    on { isAutoRenewing } doReturn false
+                }
                 p1.onQueryPurchasesResponse(
                     BillingResult.newBuilder().setResponseCode(BillingResponseCode.OK).build(),
                     listOf(
                         mock<Purchase> {
-                            on { products } doReturn listOf(purchasedProductIds.next())
+                            on { productsList } doReturn listOf(product)
                             on { purchaseState } doReturn Purchase.PurchaseState.PURCHASED
                             on { purchaseTime } doReturn purchaseTimeValue
                             on { purchaseToken } doReturn "test_purchased"
@@ -1754,15 +1843,18 @@ class BillingImplTest {
 
             override fun queryPurchasesAsync(p0: QueryPurchasesParams, p1: PurchasesResponseListener) {
                 val (productId, autoRenewing) = purchasedProductIdsAndAutoRenewing.next()
+                val product = mock<Purchase.Product> {
+                    on { this.productId } doReturn productId
+                    on { isAutoRenewing } doReturn autoRenewing
+                }
                 p1.onQueryPurchasesResponse(
                     BillingResult.newBuilder().setResponseCode(BillingResponseCode.OK).build(),
                     listOf(
                         mock<Purchase> {
-                            on { products } doReturn listOf(productId)
+                            on { productsList } doReturn listOf(product)
                             on { purchaseState } doReturn Purchase.PurchaseState.PURCHASED
                             on { purchaseTime } doReturn purchaseTimeValue
                             on { purchaseToken } doReturn "test_purchased"
-                            on { isAutoRenewing } doReturn autoRenewing
                         },
                     )
                 )
