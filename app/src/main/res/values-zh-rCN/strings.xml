@@ -272,7 +272,7 @@
     <string name="faq_name_only_text_2">GPX 路线中不包括仅根据名称识别的点。</string>
     <string name="billing_feature_custom_link_description">在喜爱的（或私密的）web 地图中打开位置。</string>
     <string name="billing_feature_all">基础版全部功能</string>
-    <string name="billing_feature_custom_link">自定义 web 地图</string>
+    <string name="billing_feature_custom_link">自定义网络地图</string>
     <string name="billing_manage_subscription_description">取消、暂停或更改付款方式</string>
     <string name="billing_intro_not_purchased">升级到</string>
     <string name="billing_intro_purchased">您拥有</string>
@@ -327,4 +327,8 @@
     <string name="network_exception_content_convert">无效的响应内容</string>
     <string name="copy">复制</string>
     <string name="load_more">加载更多</string>
+    <plurals name="hours">
+        <item quantity="one">%1$d hour</item>
+        <item quantity="other">%1$d 小时</item>
+    </plurals>
 </resources>
