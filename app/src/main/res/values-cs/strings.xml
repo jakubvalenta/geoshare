@@ -355,4 +355,6 @@
     <string name="network_exception_content_convert">Neplatný obsah odpovědi</string>
     <string name="copy">Kopírovat</string>
     <string name="load_more">Načíst další</string>
+    <string name="user_preferences_cache_description">Pro zrychlení opakovaného zpracování stejného odkazu na mapu si může aplikace po omezenou dobu zapamatovat výsledné souřadnice. Během této doby aplikace zobrazí zapamatované souřadnice, místo toho, aby se znovu spojila s mapovou službou a získala aktuální souřadnice.</string>
+    <string name="network_exception_unavailable_for_legal_reasons">Nedostupné z právních důvodů</string>
 </resources>
