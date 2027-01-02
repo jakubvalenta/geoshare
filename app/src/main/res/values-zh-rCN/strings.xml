@@ -331,4 +331,8 @@
         <item quantity="one">%1$d hour</item>
         <item quantity="other">%1$d 小时</item>
     </plurals>
+    <string name="off">关</string>
+    <string name="user_preferences_cache_description">为加速同一地图链接的重复处理，应用可以在有限时间中记住结果坐标。这段时间中，应用会返回记住的坐标而不是再次连接地图服务并获取新坐标。</string>
+    <string name="user_preferences_cache_title">缓存</string>
+    <string name="network_exception_unavailable_for_legal_reasons">因法律原因不可用</string>
 </resources>
